@@ -183,7 +183,6 @@ async function sheet(name) {
 }
 const chips = document.getElementById("chips"), grid = document.getElementById("grid");
 let apps = DEF_APPS, prof = DEF_PROF, cats = [], cur = "전체";
-try { cur = localStorage.getItem("gaegul-cat") || "전체"; } catch (e) {}
 function renderApps() {
   cats = ["전체", ...new Set(apps.map(a => a[1]).filter(Boolean))];
   if (!cats.includes(cur)) cur = "전체";
@@ -203,7 +202,7 @@ function renderProf() {
 }
 chips.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  cur = b.dataset.c; try { localStorage.setItem("gaegul-cat", cur); } catch (e) {}
+  cur = b.dataset.c;
   renderApps();
 });
 renderApps(); renderProf();
