@@ -25,6 +25,7 @@ h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.5px}
 h2{font-size:20px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:420px){.grid{grid-template-columns:1fr}}
+label.f[hidden]{display:none}
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:15px}
 select,input[type=number]{font:inherit;font-size:17px;padding:11px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:48px}
 .toggles{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -40,6 +41,7 @@ select,input[type=number]{font:inherit;font-size:17px;padding:11px 12px;border-r
 table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:9px 4px;border-bottom:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+td.sub{text-align:left!important;padding-top:14px}
 tr.sum td{border-bottom:0;font-size:16px;font-weight:900}
 .minus td:last-child{color:var(--red)}
 .tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--yel2);margin-left:6px;white-space:nowrap}
@@ -92,11 +94,24 @@ footer{padding:10px 0 40px;font-size:14px;color:var(--mute)}
    <summary>＋ 더 자세히 (명세서가 있으면)</summary>
    <div class="grid" style="margin-top:8px">
     <label class="f">그 밖의 수당 (월)<input type="number" id="extraPay" min="0" step="1000" value="0" inputmode="numeric"><span class="hint">시간외 정액분 등, 세금 붙는 돈</span></label>
-    <label class="f">그 밖의 공제 (월)<input type="number" id="extraDed" min="0" step="1000" value="0" inputmode="numeric"><span class="hint">급식비, 공제회, 친목회비 등</span></label>
+    <label class="f">그 밖의 공제 (월)<input type="number" id="extraDed" min="0" step="1000" value="0" inputmode="numeric"><span class="hint">위에 없는 공제 (단체보험 등)</span></label>
     <label class="f">기준소득월액<input type="number" id="pensionBase" min="0" step="1000" placeholder="모르면 비워 두세요" inputmode="numeric"><span class="hint">명세서 연금 칸 옆에 있어요</span></label>
     <label class="f">교원연구비 (월)<input type="number" id="research" min="0" step="1000" inputmode="numeric"><span class="hint">학교급·지역마다 달라요</span></label>
    </div>
   </details>
+  <h2 style="margin-top:20px">③ 매달 빠지는 돈 (내 상황에 맞게)</h2>
+  <div class="toggles" style="margin-top:0">
+   <label class="tg"><input type="radio" name="mealMode" value="day" checked>급식비: 한 끼 × 일수</label>
+   <label class="tg"><input type="radio" name="mealMode" value="fixed">급식비: 매달 같은 금액</label>
+  </div>
+  <div class="grid" style="margin-top:12px">
+   <label class="f" id="mealPriceL">급식 한 끼 단가<input type="number" id="mealPrice" min="0" step="10" value="0" inputmode="numeric"><span class="hint">학교 안내문에 있어요 (예: 5,000원)</span></label>
+   <label class="f" id="mealDaysL">이번 달 급식 일수<input type="number" id="mealDays" min="0" max="31" value="0" inputmode="numeric"><span class="hint">방학이 있는 달은 줄어요</span></label>
+   <label class="f" id="mealFixedL" hidden>급식비 (월)<input type="number" id="mealFixed" min="0" step="1000" value="0" inputmode="numeric"></label>
+   <label class="f">교직원공제회 (장기저축)<input type="number" id="ktcu" min="0" step="1000" value="0" inputmode="numeric"><span class="hint">저축이라 나중에 돌려받아요</span></label>
+   <label class="f">친목회비 · 경조사비<input type="number" id="club" min="0" step="1000" value="0" inputmode="numeric"></label>
+   <label class="f">교원단체 회비<input type="number" id="union" min="0" step="1000" value="0" inputmode="numeric"><span class="hint">교총 · 노조 등 가입한 경우</span></label>
+  </div>
  </section>
 
  <section class="result" aria-live="polite">
@@ -115,7 +130,7 @@ footer{padding:10px 0 40px;font-size:14px;color:var(--mute)}
  <section class="card">
   <h2>매달은 아니지만 따로 나오는 돈 (세전)</h2>
   <table id="bonusT"></table>
-  <p class="note">성과상여금은 등급에 따라 크게 달라서 넣지 않았어요.</p>
+  <p class="note">성과상여금은 호봉과 관계없이 정교사 모두 같은 기준 호봉으로 계산해요. 금액은 2026년 3월 지급분, 차등지급률 50% 기준이에요. 학교가 차등지급률을 높이면 S와 B 차이가 커지고, 다음 해 금액은 3월쯤 안내로 확정돼요. 평가 기간에 실제로 근무한 기간이 짧으면 못 받거나 줄어들 수 있어요.</p>
  </section>
 
  <p class="note">⚠️ 어림 계산이에요. 소득세는 간이세액표를 계산식으로 따라가서 몇 천 원 차이가 날 수 있고, 공제대상가족이 3명 이상이면 차이가 더 날 수 있어요. 건강보험 · 연금은 전년도 보수로 정해지는 기준을 이번 달 월급으로 어림했어요. 정확한 금액은 급여명세서를 확인하세요.</p>
@@ -186,17 +201,27 @@ function calc(){
   const care = floor10(health * (0.9448 / 7.19));
   const itax = Math.max(0, simpleTax(taxable, fam) - kidCredit(+$("kids820").value));
   const ltax = floor10(itax * 0.1);
-  const extraDed = +$("extraDed").value || 0;
-  const deds = [["공무원연금 기여금", pension, "기준소득월액 9%"],["건강보험", health, "3.595%"],["장기요양보험", care, "건보료의 13.14%"],["소득세", itax, "간이세액표"],["지방소득세", ltax, "소득세의 10%"], extraDed>0 && ["그 밖의 공제", extraDed, ""]].filter(Boolean);
-  const dsum = deds.reduce((s, d) => s + d[1], 0);
+  const fixedMode = document.querySelector('input[name=mealMode]:checked').value === "fixed";
+  $("mealPriceL").hidden = fixedMode; $("mealDaysL").hidden = fixedMode; $("mealFixedL").hidden = !fixedMode;
+  const meal = fixedMode ? (+$("mealFixed").value || 0) : (+$("mealPrice").value || 0) * (+$("mealDays").value || 0);
+  const taxes = [["공무원연금 기여금", pension, "기준소득월액 9%"],["건강보험", health, "3.595%"],["장기요양보험", care, "건보료의 13.14%"],["소득세", itax, "간이세액표"],["지방소득세", ltax, "소득세의 10%"]];
+  const mine = [["교직원 급식비", meal, fixedMode ? "매달 같은 금액" : "한 끼 × 일수"],["교직원공제회", +$("ktcu").value || 0, "저축"],["친목회비 · 경조사비", +$("club").value || 0, ""],["교원단체 회비", +$("union").value || 0, ""],["그 밖의 공제", +$("extraDed").value || 0, ""]].filter(d => d[1] > 0);
+  const tsum = taxes.reduce((s, d) => s + d[1], 0), msum = mine.reduce((s, d) => s + d[1], 0);
+  const dsum = tsum + msum;
   $("net").innerHTML = Math.round((gross - dsum)/10000).toLocaleString() + "<small>만 원 쯤</small>";
   $("gross").textContent = "세전 " + won(gross);
   $("ded").textContent = "공제 " + won(dsum);
   $("payT").innerHTML = pays.map(p => `<tr><td>${p[0]}${p[2]?"":'<span class="tag">비과세</span>'}</td><td>${won(p[1])}</td></tr>`).join("") + `<tr class="sum"><td>합계</td><td>${won(gross)}</td></tr>`;
-  $("dedT").innerHTML = deds.map(d => `<tr class="minus"><td>${d[0]} <span class="hint">${d[2]}</span></td><td>-${won(d[1])}</td></tr>`).join("") + `<tr class="sum minus"><td>합계</td><td>-${won(dsum)}</td></tr>`;
+  const row = d => `<tr class="minus"><td>${d[0]} <span class="hint">${d[2]}</span></td><td>-${won(d[1])}</td></tr>`;
+  $("dedT").innerHTML = `<tr><td colspan="2" class="sub"><b>세금 · 보험</b></td></tr>` + taxes.map(row).join("") + `<tr class="sum minus"><td>소계</td><td>-${won(tsum)}</td></tr>`
+   + (mine.length ? `<tr><td colspan="2" class="sub"><b>내가 고른 공제</b></td></tr>` + mine.map(row).join("") + `<tr class="sum minus"><td>소계</td><td>-${won(msum)}</td></tr>` : `<tr><td colspan="2" class="sub hint">급식비 · 공제회비 등은 ③에 넣으면 여기에 나와요.</td></tr>`)
+   + `<tr class="sum minus"><td>빠지는 돈 합계</td><td>-${won(dsum)}</td></tr>`;
   const jg = base * jeonggeunRate(y);
   $("bonusT").innerHTML = `<tr><td>정근수당 <span class="hint">1월 · 7월, 봉급의 ${Math.round(jeonggeunRate(y)*100)}%</span></td><td>${won(jg)} × 2번</td></tr>
-   <tr><td>명절휴가비 <span class="hint">설 · 추석, 봉급의 60%</span></td><td>${won(base*0.6)} × 2번</td></tr>`;
+   <tr><td>명절휴가비 <span class="hint">설 · 추석, 봉급의 60%</span></td><td>${won(base*0.6)} × 2번</td></tr>
+   <tr><td>성과상여금 S등급 <span class="hint">3월 말, 상위 30%</span></td><td>${won(5256010)}</td></tr>
+   <tr><td>성과상여금 A등급 <span class="hint">3월 말, 중간 50%</span></td><td>${won(4401380)}</td></tr>
+   <tr><td>성과상여금 B등급 <span class="hint">3월 말, 하위 20%</span></td><td>${won(3760400)}</td></tr>`;
 }
 document.querySelectorAll("select,input").forEach(el => el.addEventListener("input", calc));
 calc();
