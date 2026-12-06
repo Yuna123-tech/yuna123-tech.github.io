@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교사 1년 업무 달력 · 개굴쌤</title>
+<meta name="description" content="신규 선생님을 위한 월별 학교 업무 체크리스트와 꿀팁. 이번 달 할 일을 체크하고, 내 할 일도 추가해요.">
+<link rel="icon" href="../frog.png">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fffdf6,#151614);--ink:light-dark(#1b1c1a,#f3f1ea);--mute:light-dark(#6d6b63,#a9a79f);
+ --card:light-dark(#ffffff,#1f201d);--line:light-dark(#ebe7da,#34352f);
+ --yel:#F5C84C;--yel2:light-dark(#fff3c7,#3a3220);--dark:#1b1c1a;
+ --c1:light-dark(#e6f4ea,#1f3326);--t1:light-dark(#2e7d4a,#8fd3a6);
+ --c2:light-dark(#e8effd,#1e2a40);--t2:light-dark(#2f5fb8,#9dbaf0);
+ --c3:light-dark(#f3e9fb,#2f2440);--t3:light-dark(#7a3fb0,#c9a6ec);
+ --c4:light-dark(#fff0e0,#3a2c1c);--t4:light-dark(#b45f10,#f0b97a)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{background:var(--yel);color:var(--dark);padding:26px 0 30px;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;gap:14px}
+.top img{width:74px;height:74px;flex:none}
+.kick{display:inline-block;background:var(--dark);color:var(--yel);font-weight:800;font-size:13px;padding:4px 11px;border-radius:999px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.5px}
+.sub{margin:0;font-weight:600;font-size:15px;opacity:.85}
+.back{display:inline-block;margin-top:14px;font-weight:800;font-size:14px;color:var(--dark);text-decoration:none;border-bottom:2px solid}
+.months{display:flex;gap:8px;overflow-x:auto;padding:18px 2px 6px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:none;font:inherit;font-weight:800;font-size:16px;min-width:56px;min-height:48px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;position:relative}
+.months button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.months button .now{position:absolute;top:-8px;right:-4px;background:#e5484d;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px}
+.months button.done::after{content:"✓";position:absolute;bottom:-6px;right:-2px;background:var(--yel);color:var(--dark);font-size:11px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin:14px 0}
+.mh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mh h2{margin:0;font-size:26px}
+.focus{margin:6px 0 14px;font-weight:700;color:var(--mute)}
+.bar{height:12px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:999px;transition:width .3s}
+.pct{font-weight:900;font-size:15px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 6px}
+.filters button{font:inherit;font-weight:800;font-size:14px;min-height:38px;padding:0 13px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul.items{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.item{border:2px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--bg)}
+.row{display:flex;align-items:flex-start;gap:12px}
+.row input{width:24px;height:24px;margin:2px 0 0;accent-color:#3f8f5c;flex:none;cursor:pointer}
+.row label{flex:1;font-weight:700;cursor:pointer}
+.item.checked label{color:var(--mute);text-decoration:line-through}
+.cat{font-size:12px;font-weight:800;padding:2px 8px;border-radius:7px;margin-right:6px;white-space:nowrap}
+.k1{background:var(--c1);color:var(--t1)}.k2{background:var(--c2);color:var(--t2)}.k3{background:var(--c3);color:var(--t3)}.k4{background:var(--c4);color:var(--t4)}.k5{background:var(--yel2);color:var(--ink)}
+.tipbtn{font:inherit;font-size:13px;font-weight:800;border:0;background:var(--yel2);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer;flex:none}
+.tip{margin:10px 0 0 36px;padding:10px 12px;border-radius:12px;background:var(--yel2);font-size:15px}
+.del{font:inherit;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;flex:none}
+form.add{display:flex;gap:8px;margin-top:16px}
+form.add input{flex:1;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+form.add button,.reset{font:inherit;font-weight:900;border:0;border-radius:14px;padding:0 16px;min-height:48px;background:var(--yel);color:var(--dark);cursor:pointer}
+.note{font-size:14px;color:var(--mute);margin:18px 0 6px}
+.reset{background:transparent;border:2px solid var(--line);color:var(--mute);font-size:14px;min-height:40px}
+footer{padding:10px 0 40px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <img src="../frog.png" alt="개굴쌤 개구리">
+   <div>
+    <span class="kick">신규 선생님 필수 · 개굴쌤 업무 꿀팁</span>
+    <h1>교사 1년 업무 달력</h1>
+    <p class="sub">달마다 할 일 체크하고, 까먹기 쉬운 꿀팁도 같이 봐요</p>
+   </div>
+  </div>
+  <a class="back" href="../">← 개굴쌤 웹앱 모음</a>
+ </div>
+</header>
+
+<main class="wrap">
+ <nav class="months" role="tablist" aria-label="달 고르기" id="months"></nav>
+ <section class="card" id="card" aria-live="polite"></section>
+ <p class="note">학교와 교육청마다 시기가 조금씩 달라요. 우리 학교 일정에 맞게 '내 할 일'을 더해서 쓰세요. 체크한 내용은 이 기기의 브라우저에만 저장돼요.</p>
+ <button class="reset" id="reset" type="button">올해 체크 모두 지우기</button>
+</main>
+<footer class="wrap">만든 사람 개굴쌤 🐸 · 교사의 바이브코딩</footer>
+
+<script>
+const CAT = {학급:"k1", 업무:"k2", 나이스:"k3", 돈:"k4", 내:"k5"};
+const DATA = {
+ 3:{focus:"새 학년 시작! 학급 세우기와 기본 서류의 달", items:[
+  ["학급","학급 규칙 · 1인 1역 · 자리 정하기","첫 주에 규칙을 아이들과 같이 정하면 1년이 편해요. 자리 바꾸기 주기도 미리 알려 주세요."],
+  ["학급","학생 기초 조사서 받고 정리하기","알레르기 · 건강 정보 · 비상연락처는 따로 표시해 두고, 보건 선생님과 공유할 내용을 확인해요."],
+  ["업무","업무 분장 받은 업무의 작년 문서 찾아보기","에듀파인 문서등록대장에서 작년 담당자 이름이나 업무 키워드로 검색하면 1년 흐름이 보여요."],
+  ["업무","첫 기안 올려 보기","작년 같은 문서를 '재작성'으로 열어 날짜와 내용만 바꾸면 형식 실수를 줄일 수 있어요. 결재선은 업무 담당 부장님께 꼭 확인!"],
+  ["나이스","학적 · 출결 기본 확인","전입 · 전출생과 이름 오타를 먼저 확인해요. 출결은 매일 입력하는 습관이 제일 편해요."],
+  ["학급","학부모 상담 주간 준비 (3~4월)","상담 신청서, 상담 기록 양식, 대기 공간을 미리 준비해요."]]},
+ 4:{focus:"상담과 행사가 몰리는 달",items:[
+  ["학급","학부모 상담 기록 정리","상담 내용은 짧게라도 바로 적어 두세요. 2학기 상담 때 큰 도움이 돼요."],
+  ["업무","현장체험학습 계획 기안 (학교 일정에 따라)","답사, 안전 계획, 버스 · 보험 확인을 순서대로 해요. 작년 기안을 꼭 참고하세요."],
+  ["나이스","출결 월말 마감 확인","질병 결석 · 체험학습은 증빙 서류가 있는지 함께 확인해요."],
+  ["학급","과학의 날 · 장애인의 날 등 계기 교육","교과 진도와 묶으면 수업 시간을 아낄 수 있어요."]]},
+ 5:{focus:"행사의 달, 수업 진도 점검",items:[
+  ["학급","어린이날 · 어버이날 · 스승의 날 계기 교육","행사 준비물은 4월 말에 미리 주문해 두면 여유로워요."],
+  ["업무","현장체험학습 · 수련회 준비와 결과 보고","다녀온 뒤 결과 보고와 정산 서류까지 챙겨야 끝이에요."],
+  ["학급","1학기 수업 진도 중간 점검","평가 계획에 맞춰 단원별 평가를 했는지 체크해요."],
+  ["나이스","출결 월말 마감","매달 말 출결 마감 공지를 놓치지 않게 달력에 표시해 두세요."]]},
+ 6:{focus:"1학기 평가 마무리 준비",items:[
+  ["학급","수행평가 결과 정리","평가 기록은 그때그때 남겨야 생기부 쓸 때 편해요."],
+  ["나이스","교과 평가 입력 시작","학교 마감일보다 일주일 먼저 끝낸다는 생각으로 해요."],
+  ["업무","1학기 업무 결과 · 예산 집행 확인","남은 예산이 있으면 담당 부서와 집행 계획을 확인해요."],
+  ["학급","여름철 안전 · 감염병 예방 교육","교육 실시 기록이 필요한 경우가 많으니 날짜를 적어 두세요."]]},
+ 7:{focus:"1학기 생기부 마감과 방학 준비",items:[
+  ["나이스","1학기 생활기록부 입력 · 점검","맞춤법, 금지 어구, 글자 수를 마감 전에 한 번 더 확인해요."],
+  ["학급","방학 생활 안내 · 가정통신문","방학 중 연락 방법과 안전 수칙을 함께 안내해요."],
+  ["업무","방학 중 근무 · 연수 계획 확인","방학 중 근무일과 신청한 연수 일정을 정리해요."],
+  ["돈","방학 중 연수비 · 출장 처리 확인","출장을 다녀오면 복무와 여비 처리를 미루지 말고 바로 해요."]]},
+ 8:{focus:"2학기 준비, 짧고 바쁜 달",items:[
+  ["학급","2학기 자리 · 1인 1역 새로 정하기","2학기 첫날 분위기를 새로 잡는 데 좋아요."],
+  ["업무","2학기 교육과정 · 평가 계획 확인","1학기 평가 계획을 그대로 쓰지 말고 바뀐 점을 확인해요."],
+  ["나이스","전입생 · 전출생 학적 확인","방학 동안 바뀐 학적이 있는지 첫 주에 확인해요."]]},
+ 9:{focus:"2학기 상담과 행사 시작",items:[
+  ["학급","2학기 학부모 상담 준비","1학기 상담 기록을 다시 보고 달라진 점을 중심으로 이야기해요."],
+  ["업무","가을 체험학습 · 운동회 준비 (학교 일정에 따라)","행사 업무는 역할 분담표를 먼저 받아 두면 헷갈리지 않아요."],
+  ["나이스","출결 월말 마감","추석 연휴 전후 결석 처리를 확인해요."]]},
+ 10:{focus:"행사와 수업을 균형 있게",items:[
+  ["학급","한글날 계기 교육","우리말 수업 웹앱과 묶으면 좋아요."],
+  ["업무","공개수업 · 수업 나눔 준비","지도안은 작년 공문 형식을 확인하고 써요."],
+  ["학급","2학기 수업 진도 점검","남은 주 수와 단원 수를 비교해서 계획을 다시 짜요."]]},
+ 11:{focus:"학년말을 미리 준비하는 달",items:[
+  ["학급","2학기 수행평가 정리","12월에 몰리지 않게 지금부터 기록을 모아요."],
+  ["업무","내년 교육과정 · 업무 설문 응답","내년에 원하는 학년 · 업무 희망 조사가 오면 마감일을 확인해요."],
+  ["돈","연말정산 미리 준비 (영수증 · 기부금 등)","공제 자료는 미리 모아 두면 1월에 훨씬 편해요. 정확한 일정은 학교 안내를 따르세요."]]},
+ 12:{focus:"생기부 마감과 1년 마무리",items:[
+  ["나이스","2학기 · 학년말 생활기록부 입력 · 점검","행동특성 및 종합의견은 1년 관찰 기록을 바탕으로 써요. 마감 전 동료와 교차 점검하면 좋아요."],
+  ["나이스","교과 평가 · 출결 최종 확인","출결 통계와 실제 기록이 맞는지 확인해요."],
+  ["업무","1년 업무 결과 보고 · 문서 정리","내년 담당자를 위해 업무 폴더와 문서 목록을 정리해 두세요."],
+  ["학급","학급 문집 · 1년 돌아보기 활동","아이들 작품은 개인정보가 나오지 않게 관리해요."]]},
+ 1:{focus:"연말정산과 겨울방학",items:[
+  ["돈","연말정산 (학교 안내가 오면)","안내가 오면 홈택스 간소화 자료를 내려받고, 빠진 영수증은 따로 챙겨요."],
+  ["업무","방학 중 근무 · 연수","새 학년 준비에 도움이 되는 연수를 골라 들어요."],
+  ["학급","새 학년 수업 아이디어 모으기","올해 잘 된 수업을 메모해 두면 3월이 편해요."]]},
+ 2:{focus:"새 학년 준비의 달",items:[
+  ["업무","새 학년 업무 분장 확인","받은 업무의 작년 문서를 문서등록대장에서 미리 찾아봐요."],
+  ["학급","새 학년 교실 · 교육과정 준비","학급 명렬표, 시간표, 첫 주 계획을 준비해요."],
+  ["나이스","학년말 · 진급 처리 확인","학교 안내에 맞춰 진급 · 졸업 처리를 확인해요."],
+  ["학급","종업식 · 졸업식 준비","통지표와 배부 자료를 미리 확인해요."]]}
+};
+const ORDER = [3,4,5,6,7,8,9,10,11,12,1,2];
+const KEY = "gaegul-calendar-v1";
+let state = {}; try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const nowM = new Date().getMonth() + 1;
+let cur = nowM, filter = "전체";
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function list(m){ const mine = (state["mine"+m]||[]).map((t,i)=>["내",t,"",i]); return DATA[m].items.map((x,i)=>[...x,i]).concat(mine); }
+function idOf(m,x){ return x[0]==="내" ? `m${m}-mine-${x[1]}` : `m${m}-${x[3]}`; }
+function prog(m){ const L=list(m); const d=L.filter(x=>state[idOf(m,x)]).length; return [d,L.length]; }
+function renderMonths(){
+ const nav=document.getElementById("months"); nav.innerHTML="";
+ ORDER.forEach(m=>{ const b=document.createElement("button"); const [d,n]=prog(m);
+  b.setAttribute("role","tab"); b.setAttribute("aria-selected", m===cur); b.innerHTML=`${m}월`+(m===nowM?'<span class="now">이번 달</span>':"");
+  if(n && d===n) b.classList.add("done");
+  b.onclick=()=>{cur=m; filter="전체"; render();}; nav.appendChild(b); });
+ const sel=nav.querySelector('[aria-selected=true]'); if(sel) sel.scrollIntoView({inline:"center",block:"nearest"});
+}
+function render(){
+ renderMonths();
+ const [d,n]=prog(cur); const pct=n?Math.round(d*100/n):0;
+ const cats=["전체",...new Set(list(cur).map(x=>x[0]))];
+ const L=list(cur).filter(x=>filter==="전체"||x[0]===filter);
+ const card=document.getElementById("card");
+ card.innerHTML=`<div class="mh"><h2>${cur}월</h2><span class="pct">${d} / ${n} 완료</span></div>
+ <p class="focus">${DATA[cur].focus}</p><div class="bar"><i style="width:${pct}%"></i></div>
+ <div class="filters">${cats.map(c=>`<button type="button" aria-pressed="${c===filter}" data-f="${c}">${c==="내"?"내 할 일":c}</button>`).join("")}</div>
+ <ul class="items">${L.map(x=>{const id=idOf(cur,x);const on=!!state[id];
+  return `<li class="item${on?" checked":""}"><div class="row"><input type="checkbox" id="${esc(id)}" ${on?"checked":""}>
+  <label for="${esc(id)}"><span class="cat ${CAT[x[0]]}">${x[0]==="내"?"내 할 일":x[0]}</span>${esc(x[1])}</label>
+  ${x[2]?`<button type="button" class="tipbtn" aria-expanded="false">💡 꿀팁</button>`:`<button type="button" class="del" aria-label="삭제" data-i="${x[3]}">×</button>`}</div>
+  ${x[2]?`<div class="tip" hidden>${esc(x[2])}</div>`:""}</li>`}).join("")}</ul>
+ <form class="add"><input id="newItem" placeholder="${cur}월 할 일 추가 (예: 협의회 자료)" maxlength="60" aria-label="내 할 일 추가"><button>추가</button></form>`;
+ card.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;render();});
+ card.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{ if(c.checked) state[c.id]=1; else delete state[c.id]; save(); render(); });
+ card.querySelectorAll(".tipbtn").forEach(b=>b.onclick=()=>{const t=b.closest(".item").querySelector(".tip");t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden);});
+ card.querySelectorAll(".del").forEach(b=>b.onclick=()=>{const k="mine"+cur;const arr=state[k]||[];const t=arr[+b.dataset.i];delete state[`m${cur}-mine-${t}`];arr.splice(+b.dataset.i,1);state[k]=arr;save();render();});
+ card.querySelector("form.add").onsubmit=e=>{e.preventDefault();const v=document.getElementById("newItem").value.trim();if(!v)return;const k="mine"+cur;(state[k]=state[k]||[]);if(!state[k].includes(v))state[k].push(v);save();render();};
+}
+document.getElementById("reset").onclick=()=>{ if(!confirm("체크한 내용과 내 할 일을 모두 지울까요?")) return; state={}; save(); render(); };
+render();
+</script>
+</body>
+</html>
