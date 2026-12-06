@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교사 월급 실수령액 계산기 2026 · 개굴쌤</title>
+<meta name="description" content="호봉, 담임, 가족만 고르면 2026년 기준 교사 월급 실수령액과 공제 내역을 어림 계산해요.">
+<link rel="icon" href="../frog.png">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fffdf6,#151614);--ink:light-dark(#1b1c1a,#f3f1ea);--mute:light-dark(#6d6b63,#a9a79f);
+ --card:light-dark(#ffffff,#1f201d);--line:light-dark(#ebe7da,#34352f);
+ --yel:#F5C84C;--yel2:light-dark(#fff3c7,#3a3220);--dark:#1b1c1a;--red:light-dark(#c2410c,#f59e6b);--grn:light-dark(#2e7d4a,#8fd3a6)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+header{background:var(--yel);color:var(--dark);padding:26px 0 30px;border-radius:0 0 28px 28px}
+.top{display:flex;align-items:center;gap:14px}
+.top img{width:74px;height:74px;flex:none}
+.kick{display:inline-block;background:var(--dark);color:var(--yel);font-weight:800;font-size:13px;padding:4px 11px;border-radius:999px}
+h1{font-size:30px;line-height:1.2;margin:8px 0 4px;letter-spacing:-.5px}
+.sub{margin:0;font-weight:600;font-size:15px;opacity:.85}
+.back{display:inline-block;margin-top:14px;font-weight:800;font-size:14px;color:var(--dark);text-decoration:none;border-bottom:2px solid}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin:16px 0}
+h2{font-size:20px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:15px}
+select,input[type=number]{font:inherit;font-size:17px;padding:11px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:48px}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tg{display:flex;align-items:center;gap:8px;font-weight:800;border:2px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:44px}
+.tg input{width:20px;height:20px;accent-color:#3f8f5c}
+.hint{font-size:13px;color:var(--mute);font-weight:600}
+.result{background:var(--dark);color:#fff;border-radius:22px;padding:22px;margin:16px 0}
+.result .lbl{color:var(--yel);font-weight:800;font-size:15px}
+.big{font-size:44px;font-weight:900;letter-spacing:-1px;line-height:1.1;margin:4px 0}
+.big small{font-size:22px}
+.mini{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.mini span{background:#ffffff1a;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+tr.sum td{border-bottom:0;font-size:16px;font-weight:900}
+.minus td:last-child{color:var(--red)}
+.tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--yel2);margin-left:6px;white-space:nowrap}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+.note{font-size:14px;color:var(--mute);margin:10px 0}
+.src{font-size:13px;color:var(--mute)}
+.src a{color:inherit}
+footer{padding:10px 0 40px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <img src="../frog.png" alt="개굴쌤 개구리">
+   <div>
+    <span class="kick">2026년 기준 · 개굴쌤 돈 꿀팁</span>
+    <h1>교사 월급 실수령액 계산기</h1>
+    <p class="sub">호봉 · 담임 · 가족만 고르면 통장에 들어올 돈을 어림해 줘요</p>
+   </div>
+  </div>
+  <a class="back" href="../">← 개굴쌤 웹앱 모음</a>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="card" aria-labelledby="h-in">
+  <h2 id="h-in">① 내 정보 고르기</h2>
+  <div class="grid">
+   <label class="f">호봉<select id="hobong"></select></label>
+   <label class="f">교육 경력 (근무연수)<select id="years">
+    <option value="0">2년 미만</option><option value="2">2년 이상 5년 미만</option><option value="5">5년 이상 6년 미만</option>
+    <option value="6">6년 이상 7년 미만</option><option value="7">7년 이상 8년 미만</option><option value="8">8년 이상 9년 미만</option>
+    <option value="9">9년 이상 10년 미만</option><option value="10">10년 이상 15년 미만</option><option value="15">15년 이상 20년 미만</option>
+    <option value="20">20년 이상 25년 미만</option><option value="25">25년 이상</option></select></label>
+  </div>
+  <div class="toggles">
+   <label class="tg"><input type="checkbox" id="homeroom" checked>담임</label>
+   <label class="tg"><input type="checkbox" id="bojik">보직(부장)</label>
+  </div>
+  <h2 style="margin-top:20px">② 가족</h2>
+  <div class="grid">
+   <label class="f">배우자<select id="spouse"><option value="0">없음</option><option value="1">있음</option></select></label>
+   <label class="f">자녀 수<select id="kids"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+   <label class="f">그 밖의 부양가족<select id="others"><option>0</option><option>1</option><option>2</option><option>3</option></select><span class="hint">부모님 등 (가족수당 받는 경우)</span></label>
+   <label class="f">8~20세 자녀 수<select id="kids820"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select><span class="hint">소득세 자녀 공제에 써요</span></label>
+  </div>
+  <details>
+   <summary>＋ 더 자세히 (명세서가 있으면)</summary>
+   <div class="grid" style="margin-top:8px">
+    <label class="f">그 밖의 수당 (월)<input type="number" id="extraPay" min="0" step="1000" value="0" inputmode="numeric"><span class="hint">시간외 정액분 등, 세금 붙는 돈</span></label>
+    <label class="f">그 밖의 공제 (월)<input type="number" id="extraDed" min="0" step="1000" value="0" inputmode="numeric"><span class="hint">급식비, 공제회, 친목회비 등</span></label>
+    <label class="f">기준소득월액<input type="number" id="pensionBase" min="0" step="1000" placeholder="모르면 비워 두세요" inputmode="numeric"><span class="hint">명세서 연금 칸 옆에 있어요</span></label>
+    <label class="f">교원연구비 (월)<input type="number" id="research" min="0" step="1000" inputmode="numeric"><span class="hint">학교급·지역마다 달라요</span></label>
+   </div>
+  </details>
+ </section>
+
+ <section class="result" aria-live="polite">
+  <div class="lbl">매달 통장에 들어오는 돈 (어림)</div>
+  <div class="big" id="net">-</div>
+  <div class="mini"><span id="gross">세전 -</span><span id="ded">공제 -</span></div>
+ </section>
+
+ <section class="card">
+  <h2>받는 돈</h2>
+  <table id="payT"></table>
+  <h2 style="margin-top:20px">빠지는 돈</h2>
+  <table id="dedT"></table>
+ </section>
+
+ <section class="card">
+  <h2>매달은 아니지만 따로 나오는 돈 (세전)</h2>
+  <table id="bonusT"></table>
+  <p class="note">성과상여금은 등급에 따라 크게 달라서 넣지 않았어요.</p>
+ </section>
+
+ <p class="note">⚠️ 어림 계산이에요. 소득세는 간이세액표를 계산식으로 따라가서 몇 천 원 차이가 날 수 있고, 공제대상가족이 3명 이상이면 차이가 더 날 수 있어요. 건강보험 · 연금은 전년도 보수로 정해지는 기준을 이번 달 월급으로 어림했어요. 정확한 금액은 급여명세서를 확인하세요.</p>
+ <p class="src">기준: <a href="https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/" target="_blank" rel="noopener">2026년 교원 봉급표(인사혁신처)</a> · 공무원수당 등에 관한 규정(교직수당 25만, 담임 20만, 보직 15만, 정액급식비 16만, 정근수당 가산금, 가족수당) · <a href="https://www.nhis.or.kr/renewal_popup/poster/20260204_poster_longdesc_1.html" target="_blank" rel="noopener">2026 건강보험료율 7.19% · 장기요양 0.9448%(건보공단)</a> · 공무원연금 기여금 기준소득월액의 9% · 근로소득 간이세액표(2026.3.1 시행, 자녀 공제 포함)</p>
+</main>
+<footer class="wrap">만든 사람 개굴쌤 🐸 · 교사의 바이브코딩</footer>
+
+<script>
+const PAY = [2041500,2103300,2166000,2228500,2291500,2354400,2416600,2478600,2495600,2516700,2538300,2585900,2657500,2773700,2889700,3006200,3121000,3241500,3361200,3481000,3600700,3733600,3865300,3997500,4129400,4261900,4400100,4538000,4682100,4826800,4971100,5115200,5261600,5407500,5553600,5699100,5825700,5952500,6079500,6205700];
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+const floor10 = n => Math.floor(n / 10) * 10;
+const sel = $("hobong");
+PAY.forEach((p, i) => { const o = document.createElement("option"); o.value = i + 1; o.textContent = `${i + 1}호봉 · ${(p / 10000).toFixed(1)}만 원`; sel.appendChild(o); });
+sel.value = 9;
+
+function jeonggeunRate(y){ return y>=10?0.5: y>=9?0.45: y>=8?0.4: y>=7?0.35: y>=6?0.3: y>=5?0.25: y>=2?0.2:0.1; }
+function gasan(y){ return y>=25?130000: y>=20?110000: y>=15?80000: y>=10?60000: y>=5?50000:30000; }
+
+// 근로소득 간이세액표를 계산식으로 따라가기 (월 과세급여, 공제대상가족 수)
+function simpleTax(m, fam){
+  if (m < 1060000) return 0;
+  const T = m * 12;
+  const ded = T<=5e6? T*0.7 : T<=15e6? 3.5e6+(T-5e6)*0.4 : T<=45e6? 7.5e6+(T-15e6)*0.15 : T<=1e8? 12e6+(T-45e6)*0.05 : Math.min(2e7, 14.75e6+(T-1e8)*0.02);
+  const inc = T - ded;
+  const person = 1.5e6 * fam;
+  const pen = Math.min(Math.max(m, 400000), 6370000) * 0.045 * 12;
+  let sp;
+  const over30 = Math.max(0, T - 3e7), over40 = Math.max(0, T - 4e7);
+  if (fam <= 1) sp = T<=3e7? 3.1e6+T*0.04 : T<=4.5e7? 3.1e6+T*0.04-over30*0.05 : T<=7e7? 3.1e6+T*0.015 : 3.1e6+T*0.005;
+  else if (fam == 2) sp = T<=3e7? 3.6e6+T*0.04 : T<=4.5e7? 3.6e6+T*0.04-over30*0.05 : T<=7e7? 3.6e6+T*0.02 : 3.6e6+T*0.01;
+  else { const b = T<=3e7? 3.6e6+T*0.04 : T<=4.5e7? 3.6e6+T*0.04-over30*0.05 : T<=7e7? 3.6e6+T*0.02 : 3.6e6+T*0.01; sp = b + 1680800; }
+  const base = Math.max(0, inc - person - pen - sp);
+  const calc = base<=14e6? base*0.06 : base<=5e7? base*0.15-1.26e6 : base<=8.8e7? base*0.24-5.76e6 : base<=1.5e8? base*0.35-15.44e6 : base*0.38-19.94e6;
+  let credit = calc<=1.3e6? calc*0.55 : 715000+(calc-1.3e6)*0.3;
+  const lim = T<=3.3e7? 740000 : T<=7e7? Math.max(740000-(T-3.3e7)*0.008, 660000) : Math.max(660000-(T-7e7)*0.5, 500000);
+  credit = Math.min(credit, lim);
+  return floor10(Math.max(0, calc - credit) / 12);
+}
+function kidCredit(k){ return k<=0?0: k==1?20830: k==2?45830: 45830+(k-2)*33330; }
+
+function calc(){
+  const h = +sel.value, y = +$("years").value;
+  const base = PAY[h-1];
+  const spouse = +$("spouse").value, kids = +$("kids").value, others = +$("others").value;
+  const kidFee = [0,50000,130000,250000,370000][kids] ?? 0;
+  const family = spouse*40000 + Math.min(others, Math.max(0, 4 - spouse - kids))*20000 + kidFee;
+  const researchIn = $("research").value;
+  const research = researchIn === "" ? (y < 5 ? 75000 : 60000) : +researchIn;
+  const pays = [
+    ["봉급 (" + h + "호봉)", base, true],
+    ["교직수당", 250000, true],
+    $("homeroom").checked && ["담임수당", 200000, true],
+    $("bojik").checked && ["보직교사수당", 150000, true],
+    ["정근수당 가산금", gasan(y), true],
+    family > 0 && ["가족수당", family, true],
+    +$("extraPay").value > 0 && ["그 밖의 수당", +$("extraPay").value, true],
+    ["정액급식비", 160000, false],
+    ["교원연구비", research, false]
+  ].filter(Boolean);
+  const gross = pays.reduce((s, p) => s + p[1], 0);
+  const taxable = pays.filter(p => p[2]).reduce((s, p) => s + p[1], 0);
+  const fam = 1 + spouse + kids + others;
+  const pbIn = $("pensionBase").value;
+  const pensionBase = pbIn === "" ? taxable + base * (1.2 + 2 * jeonggeunRate(y)) / 12 : +pbIn;
+  const pension = floor10(pensionBase * 0.09);
+  const health = floor10(taxable * 0.03595);
+  const care = floor10(health * (0.9448 / 7.19));
+  const itax = Math.max(0, simpleTax(taxable, fam) - kidCredit(+$("kids820").value));
+  const ltax = floor10(itax * 0.1);
+  const extraDed = +$("extraDed").value || 0;
+  const deds = [["공무원연금 기여금", pension, "기준소득월액 9%"],["건강보험", health, "3.595%"],["장기요양보험", care, "건보료의 13.14%"],["소득세", itax, "간이세액표"],["지방소득세", ltax, "소득세의 10%"], extraDed>0 && ["그 밖의 공제", extraDed, ""]].filter(Boolean);
+  const dsum = deds.reduce((s, d) => s + d[1], 0);
+  $("net").innerHTML = Math.round((gross - dsum)/10000).toLocaleString() + "<small>만 원 쯤</small>";
+  $("gross").textContent = "세전 " + won(gross);
+  $("ded").textContent = "공제 " + won(dsum);
+  $("payT").innerHTML = pays.map(p => `<tr><td>${p[0]}${p[2]?"":'<span class="tag">비과세</span>'}</td><td>${won(p[1])}</td></tr>`).join("") + `<tr class="sum"><td>합계</td><td>${won(gross)}</td></tr>`;
+  $("dedT").innerHTML = deds.map(d => `<tr class="minus"><td>${d[0]} <span class="hint">${d[2]}</span></td><td>-${won(d[1])}</td></tr>`).join("") + `<tr class="sum minus"><td>합계</td><td>-${won(dsum)}</td></tr>`;
+  const jg = base * jeonggeunRate(y);
+  $("bonusT").innerHTML = `<tr><td>정근수당 <span class="hint">1월 · 7월, 봉급의 ${Math.round(jeonggeunRate(y)*100)}%</span></td><td>${won(jg)} × 2번</td></tr>
+   <tr><td>명절휴가비 <span class="hint">설 · 추석, 봉급의 60%</span></td><td>${won(base*0.6)} × 2번</td></tr>`;
+}
+document.querySelectorAll("select,input").forEach(el => el.addEventListener("input", calc));
+calc();
+</script>
+</body>
+</html>
