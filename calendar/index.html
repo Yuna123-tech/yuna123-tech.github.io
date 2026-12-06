@@ -153,6 +153,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 const nowM = new Date().getMonth() + 1;
 let cur = nowM, filter = "전체";
 const linkName = u => /instagram\.com|youtu/.test(u) ? "📺 소개 영상 보기" : "🔗 바로 열기";
+const links = (u, n) => { const us = (u||"").split(/\s+/).filter(Boolean), ns = (n||"").split("|").map(t=>t.trim());
+ return us.map((x,i)=>`<a class="golink" href="${esc(x)}" target="_blank" rel="noopener">${esc(ns[i]||linkName(x))} →</a>`).join(""); };
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function list(m){ const mine = (state["mine"+m]||[]).map((t,i)=>["내",t,"",i]); return (DATA[m]?DATA[m].items:[]).map(x=>[x[0],x[1],x[2]||"",-1,x[3]||"",x[4]||""]).concat(mine); }
 function idOf(m,x){ return x[0]==="내" ? `m${m}-mine-${x[1]}` : `m${m}-t-${x[1]}`; }
@@ -178,7 +180,7 @@ function render(){
   return `<li class="item${on?" checked":""}"><div class="row"><input type="checkbox" id="${esc(id)}" ${on?"checked":""}>
   <label for="${esc(id)}"><span class="cat ${CAT[x[0]]}">${x[0]==="내"?"내 할 일":x[0]}</span>${esc(x[1])}</label>
   ${x[0]==="내"?`<button type="button" class="del" aria-label="삭제" data-i="${x[3]}">×</button>`:(x[2]||x[4])?`<button type="button" class="tipbtn" aria-expanded="false">💡 꿀팁</button>`:""}</div>
-  ${x[0]!=="내"&&(x[2]||x[4])?`<div class="tip" hidden>${esc(x[2])}${x[4]?`<a class="golink" href="${esc(x[4])}" target="_blank" rel="noopener">${esc(x[5]||linkName(x[4]))} →</a>`:""}</div>`:""}</li>`}).join("")}</ul>
+  ${x[0]!=="내"&&(x[2]||x[4])?`<div class="tip" hidden>${esc(x[2])}${links(x[4],x[5])}</div>`:""}</li>`}).join("")}</ul>
  <form class="add"><input id="newItem" placeholder="${cur}월 할 일 추가 (예: 협의회 자료)" maxlength="60" aria-label="내 할 일 추가"><button>추가</button></form>`;
  card.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;render();});
  card.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{ if(c.checked) state[c.id]=1; else delete state[c.id]; save(); render(); });
