@@ -59,6 +59,24 @@ form.add button,.reset{font:inherit;font-weight:900;border:0;border-radius:14px;
 .note{font-size:14px;color:var(--mute);margin:18px 0 6px}
 .reset{background:transparent;border:2px solid var(--line);color:var(--mute);font-size:14px;min-height:40px}
 footer{padding:10px 0 40px;font-size:14px;color:var(--mute)}
+.take{display:grid;gap:10px;margin:18px 0}
+.take h2{margin:0;font-size:20px}
+.take a,.take button{display:flex;align-items:center;gap:10px;font:inherit;font-weight:900;font-size:16px;text-decoration:none;color:var(--dark);background:var(--yel);border:0;border-radius:16px;padding:14px 16px;min-height:52px;cursor:pointer;text-align:left}
+.take .alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.take small{display:block;font-weight:600;font-size:13px;opacity:.75}
+.take [hidden]{display:none!important}
+#printAll{display:none}
+@media print{
+ header,main>*:not(#printAll),footer{display:none!important}
+ body{background:#fff;color:#000;font-size:12px}
+ #printAll{display:block}
+ #printAll h1{font-size:20px;margin:0 0 8px}
+ #printAll section{break-inside:avoid;border:1px solid #999;border-radius:8px;padding:8px 10px;margin:0 0 8px}
+ #printAll h3{margin:0 0 4px;font-size:15px}
+ #printAll ul{list-style:none;margin:0;padding:0}
+ #printAll li{padding:2px 0}
+ #printAll .pt{color:#555;font-size:11px;margin-left:18px}
+}
 </style>
 </head>
 <body>
@@ -79,6 +97,14 @@ footer{padding:10px 0 40px;font-size:14px;color:var(--mute)}
 <main class="wrap">
  <nav class="months" role="tablist" aria-label="달 고르기" id="months"></nav>
  <section class="card" id="card" aria-live="polite"></section>
+ <section class="take" aria-labelledby="h-take">
+  <h2 id="h-take">내 것으로 가져가기</h2>
+  <a id="gcal" href="#" target="_blank" rel="noopener">📅 <span>이 달 할 일, 구글 캘린더에 넣기<small>매년 그달 1일에 다시 알려 줘요</small></span></a>
+  <button class="alt" id="ics" type="button">🗓️ <span>1년 치 한 번에 캘린더 파일로 받기 (.ics)<small>아이폰 · 갤럭시 · 아웃룩 캘린더에 넣을 수 있어요</small></span></button>
+  <a class="alt" id="sheetCopy" href="#" target="_blank" rel="noopener" hidden>📋 <span>구글 시트로 사본 만들기<small>내 드라이브에 체크리스트가 생겨요. 고치기 · 공유 · 인쇄 자유</small></span></a>
+  <button class="alt" id="print" type="button">🖨️ <span>1년 치 인쇄 · PDF로 저장<small>교무수첩에 붙여 두기 좋아요</small></span></button>
+ </section>
+ <div id="printAll"></div>
  <p class="note">학교와 교육청마다 시기가 조금씩 달라요. 우리 학교 일정에 맞게 '내 할 일'을 더해서 쓰세요. 체크한 내용은 이 기기의 브라우저에만 저장돼요.</p>
  <button class="reset" id="reset" type="button">올해 체크 모두 지우기</button>
 </main>
@@ -171,7 +197,7 @@ function renderMonths(){
  const sel=nav.querySelector('[aria-selected=true]'); if(sel) sel.scrollIntoView({inline:"center",block:"nearest"});
 }
 function render(){
- renderMonths();
+ renderMonths(); if (typeof updateTake === 'function') try { updateTake(); } catch (e) {}
  const [d,n]=prog(cur); const pct=n?Math.round(d*100/n):0;
  const cats=["전체",...new Set(list(cur).map(x=>x[0]))];
  const L=list(cur).filter(x=>filter==="전체"||x[0]===filter);
@@ -191,6 +217,27 @@ function render(){
  card.querySelectorAll(".del").forEach(b=>b.onclick=()=>{const k="mine"+cur;const arr=state[k]||[];const t=arr[+b.dataset.i];delete state[`m${cur}-mine-${t}`];arr.splice(+b.dataset.i,1);state[k]=arr;save();render();});
  card.querySelector("form.add").onsubmit=e=>{e.preventDefault();const v=document.getElementById("newItem").value.trim();if(!v)return;const k="mine"+cur;(state[k]=state[k]||[]);if(!state[k].includes(v))state[k].push(v);save();render();};
 }
+const COPY_URL = ""; // 구글 시트 사본 링크 (/copy) 가 생기면 여기에 넣기
+const SITE = "https://yuna123-tech.github.io/calendar/";
+function nextFirst(m){ const now=new Date(); let y=now.getFullYear(); if(m < now.getMonth()+1) y++; return [y,m]; }
+const pad=n=>String(n).padStart(2,"0");
+function monthText(m){ return list(m).map(x=>"□ "+x[1]).join("\n"); }
+function gcalUrl(m){ const [y]=nextFirst(m); const d1=`${y}${pad(m)}01`, d2=`${y}${pad(m)}02`;
+ const p=new URLSearchParams({action:"TEMPLATE",text:`📋 ${m}월 학교 할 일 (개굴쌤 업무 달력)`,dates:`${d1}/${d2}`,details:`${DATA[m].focus}\n\n${monthText(m)}\n\n꿀팁 보기: ${SITE}`,recur:"RRULE:FREQ=YEARLY"});
+ return "https://calendar.google.com/calendar/render?"+p.toString(); }
+function icsEsc(t){ return t.replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\;"); }
+function makeIcs(){ const st=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+ const ev=ORDER.map(m=>{ const [y]=nextFirst(m); const d1=`${y}${pad(m)}01`, d2=`${y}${pad(m)}02`;
+  return ["BEGIN:VEVENT",`UID:gaegul-cal-${m}@yuna123-tech.github.io`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${d1}`,`DTEND;VALUE=DATE:${d2}`,"RRULE:FREQ=YEARLY",
+   `SUMMARY:${icsEsc(`📋 ${m}월 학교 할 일 (개굴쌤 업무 달력)`)}`,`DESCRIPTION:${icsEsc(`${DATA[m].focus}\n\n${monthText(m)}\n\n꿀팁 보기: ${SITE}`)}`,
+   "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT9H",`DESCRIPTION:${icsEsc(m+"월 학교 할 일")}`,"END:VALARM","END:VEVENT"].join("\r\n"); });
+ return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//gaegul-ssam//calendar//KO","CALSCALE:GREGORIAN","X-WR-CALNAME:교사 1년 업무 달력",...ev,"END:VCALENDAR"].join("\r\n"); }
+function buildPrint(){ document.getElementById("printAll").innerHTML = `<h1>교사 1년 업무 달력 · 개굴쌤</h1>` + ORDER.map(m=>`<section><h3>${m}월 · ${esc(DATA[m].focus)}</h3><ul>${list(m).map(x=>`<li>${state[idOf(m,x)]?"☑":"☐"} ${esc(x[1])}${x[2]?`<div class="pt">💡 ${esc(x[2])}</div>`:""}</li>`).join("")}</ul></section>`).join("") + `<p>${SITE}</p>`; }
+function updateTake(){ document.getElementById("gcal").href = gcalUrl(cur); document.querySelector("#gcal span").firstChild.textContent = `${cur}월 할 일, 구글 캘린더에 넣기`;
+ const sc=document.getElementById("sheetCopy"); if(COPY_URL){ sc.href=COPY_URL; sc.hidden=false; } }
+document.getElementById("ics").onclick=()=>{ const b=new Blob([makeIcs()],{type:"text/calendar;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="교사_1년_업무_달력.ics"; document.body.appendChild(a); a.click(); a.remove(); };
+document.getElementById("print").onclick=()=>{ buildPrint(); window.print(); };
+window.addEventListener("beforeprint", buildPrint);
 const SHEET_ID = "1RQTZ4pCKO0816V1Jo_3o8fP4PKw5HU1E7EjnephrQdA";
 function parseCSV(t){const rows=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"')q=true;else if(c===","){row.push(f);f="";}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f="";}else f+=c;}if(f!==""||row.length){row.push(f);rows.push(row);}return rows.map(r=>r.map(x=>x.trim())).filter(r=>r.some(x=>x));}
 async function loadSheet(){
