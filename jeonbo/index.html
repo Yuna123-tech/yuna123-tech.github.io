@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j3aoYRnuKpeWwUXDycUXXVkpXjGJWIgfkvS/WJVPg/w='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lRga9FQP7s1z8qfznodaVdDIj5zTD69uWoMElwxprYQ='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <title>전보 도우미 · 전보내신서 빠짐없이</title>
@@ -81,7 +81,7 @@ details{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}summa
 .btn.main{background:var(--ink);color:#fff}.btn.ghost{border-color:var(--line);color:var(--mut)}.btn:disabled{opacity:.5}
 .navb{display:flex;justify-content:space-between;margin:6px 0 30px}
 .opt{border:1px solid var(--line);border-radius:12px;padding:6px 14px 12px;margin:10px 0}.opt ol{padding-left:20px}
-.opt h3 small{font-weight:400;color:var(--acc)}
+.opt.key{border:2px solid var(--acc);background:#f7fbf8}.other{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border:1.5px dashed var(--acc);border-radius:12px;padding:10px 14px;margin:10px 0}.other span{flex:1;min-width:200px;color:var(--mut);font-size:14px}.opt h3 small{font-weight:400;color:var(--acc)}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:90vw}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 16px 40px}
 @media (max-width:760px){
@@ -109,7 +109,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 16px 40px}
    localStorage·쿠키·서버 전송 없음. 창을 닫거나 새로고침하면 사라져요.
    외부 요청은 사용자가 직접 Gemini 키를 넣고 '규정 읽기'를 누를 때만 일어나며,
    그때도 규정 파일만 보내고 개인 입력값은 보내지 않아요. */
-let CFG = JSON.parse(JSON.stringify(BUSAN));
+let DEFAULT = BUSAN;
+let CFG = JSON.parse(JSON.stringify(DEFAULT));
 const S = {};
 function reset() {
   Object.assign(S, { school: "", ym: "", gradeOverride: "", away: 0, leaveAdd: 0, merge: false, prevSchool: "", prevMonths: 0,
@@ -292,6 +293,7 @@ const VIEWS = {
     <h2>전보내신서, 빠뜨리는 정보 없이 잘 쓰자</h2>
     <p>NEIS 전보내신서 탭 순서대로 확인하면서 급지점 · 근평 순위점 · 가산점을 미리 계산하고, 놓치기 쉬운 항목을 점검해요.</p>
     <div class="rulebox"><b>지금 적용 중인 규정</b><span>${esc(CFG.region)} ${esc(CFG.year)}학년도 (${esc(CFG.effective.replace(/-/g, "."))}.자 전보)</span><small>${esc(CFG.source || "")}</small></div>
+    <div class="other"><b>${esc(CFG.region)} 선생님이 아니신가요?</b><span>우리 지역 규정 PDF를 넣으면 AI가 읽어서 바꿔 줘요.</span><button class="btn" data-go="rules">우리 지역 규정 넣기 →</button></div>
     <ol class="how"><li>왼쪽 순서대로 입력하면 위쪽 점수가 바로 바뀌어요.</li><li>'내신서 점검'에서 NEIS 탭별로 하나씩 체크하세요.</li><li>'결과 보기'에서 인쇄하거나 이미지로 저장할 수 있어요.</li></ol>
     <button class="btn main" data-go="base">시작하기 →</button>
   </section>
@@ -299,7 +301,7 @@ const VIEWS = {
     <h3>🔒 개인정보는 이렇게 지켜요</h3>
     <ul><li>이름 · 생년월일 · 주소 같은 개인정보는 묻지 않아요.</li><li>입력한 내용은 이 창 안에만 있고 <b>어디에도 저장하거나 보내지 않아요.</b> 창을 닫거나 새로고침하면 모두 지워져요.</li>
     <li>NEIS에 자동으로 입력하지 않아요. NEIS는 선생님이 직접 확인하며 입력하세요.</li><li>외부 글꼴 · 분석 도구 · 광고를 쓰지 않아요.</li></ul>
-    <p class="muted">${esc(CFG.region)} 외 지역이거나 새 학년도 규정이면 <a href="#" data-go="rules">다른 지역 · 내년</a>에서 규정을 바꿀 수 있어요.</p>
+    
   </section>
   <section class="card warn"><b>참고용이에요.</b> 계산은 공개된 규정으로 어림한 값이고, 실제 전보 결과와는 다를 수 있어요. 최종 확인은 공문 · NEIS · 교감 선생님과 해 주세요.</section>`,
 
@@ -423,20 +425,23 @@ const VIEWS = {
   rules: () => `
   <section class="card">
     <h2>다른 지역 · 내년 규정으로 바꾸기</h2>
-    <p>지금 규정: <b>${esc(CFG.region)} ${esc(CFG.year)}학년도</b></p>
-    <div class="opt"><h3>방법 1. AI에게 규정 정리 맡기기 <small>(키 필요 없음 · 추천)</small></h3>
-      <ol><li>아래 <b>요청문 복사</b>를 누르세요.</li><li>제미나이 · 제미나이 노트북 · ChatGPT 등에 우리 지역 <b>인사관리세부기준</b>과 <b>전보서류작성요령</b> PDF를 올리고, 복사한 요청문을 붙여 넣으세요.</li><li>AI가 준 JSON을 아래 칸에 붙여 넣고 <b>적용</b>을 누르세요.</li></ol>
+    <p>지금 규정: <b>${esc(CFG.region)} ${esc(CFG.year)}학년도</b> <small class="muted">${esc(CFG.source || "")}</small></p>
+    <p class="muted small">여기서 바꾼 규정은 이 창에서만 쓰이고, 창을 닫으면 기본 규정으로 돌아와요.</p>
+    <div class="opt key"><h3>방법 1. 내 Gemini API 키로 규정 PDF 바로 읽기</h3>
+      <ol><li>우리 지역 <b>인사관리세부기준</b>과 <b>전보서류작성요령</b> PDF를 고르세요. (한글 파일은 PDF로 바꿔서)</li><li>Gemini API 키를 넣고 <b>규정 읽기</b> → 결과가 아래 칸에 채워지면 <b>적용</b>.</li></ol>
+      <label class="f">규정 PDF (여러 개 가능)<input id="pdfs" type="file" accept="application/pdf" multiple></label>
+      <label class="f">Gemini API 키<input id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><small>키는 Google AI Studio에서 무료로 만들 수 있어요.</small></label>
+      <details><summary>모델 바꾸기</summary><label class="f">모델<input id="model" autocomplete="off" spellcheck="false" value="gemini-3.5-flash" list="dlModel"><datalist id="dlModel"><option value="gemini-3.5-flash"><option value="gemini-3.6-flash"><option value="gemini-2.5-flash"></datalist><small>안 되면 Google AI Studio에서 쓸 수 있는 모델 이름으로 바꾸세요.</small></label></details>
+      <button class="btn main" id="runAI">규정 읽기</button>
+      <p class="muted small">🔒 키와 PDF는 이 창 메모리에만 있어요. 버튼을 누를 때 <b>Google Gemini API로 규정 PDF만</b> 보내고, 선생님이 입력한 점수 · 학교는 보내지 않아요. 키는 요청이 끝나면 바로 지워져요.</p></div>
+    <div class="opt"><h3>방법 2. 키 없이: AI 채팅에 맡기기</h3>
+      <ol><li><b>요청문 복사</b>를 누르세요.</li><li>제미나이 · 제미나이 노트북 · ChatGPT 등에 규정 PDF를 올리고 요청문을 붙여 넣으세요.</li><li>AI가 준 JSON을 아래 칸에 붙여 넣고 <b>적용</b>.</li></ol>
       <button class="btn" id="cpPrompt">📋 요청문 복사</button></div>
-    <div class="opt"><h3>방법 2. 규정 파일(JSON) 열기</h3><p class="muted">다른 선생님이 만들어 둔 규정 파일이 있으면 열어서 바로 써요.</p><input type="file" id="cfgFile" accept=".json,application/json"></div>
-    <label class="f">규정 JSON<textarea id="cfgText" rows="6" spellcheck="false" placeholder='{"region": "...", ...}'></textarea></label>
-    <div class="actions"><button class="btn main" id="apply">적용</button><button class="btn" id="dl">지금 규정 파일로 받기</button><button class="btn ghost" id="toBusan">부산 2027로 되돌리기</button></div>
+    <div class="opt"><h3>방법 3. 규정 파일(JSON) 열기</h3><p class="muted">다른 선생님이 만들어 둔 규정 파일이 있으면 열어서 바로 써요.</p><input type="file" id="cfgFile" accept=".json,application/json"></div>
+    <label class="f">규정 JSON (읽은 결과)<textarea id="cfgText" rows="6" spellcheck="false" placeholder='{"region": "...", ...}'></textarea></label>
+    <div class="actions"><button class="btn main" id="apply">적용</button><button class="btn" id="dl">지금 규정 파일로 받기</button><button class="btn ghost" id="toBusan">기본 규정으로 되돌리기</button></div>
     <p id="cfgMsg" class="tip" hidden></p>
-    <details class="opt"><summary>방법 3. 내 Gemini API 키로 바로 읽기 (선택)</summary>
-      <p class="muted">키와 PDF는 이 창의 메모리에만 있고, 버튼을 누를 때 <b>Google Gemini API로 규정 PDF만</b> 보내요. 선생님이 입력한 점수 · 학교 정보는 보내지 않아요. 키는 요청이 끝나면 바로 지워져요. 학교 · 개인 계정 정책을 먼저 확인하세요.</p>
-      <label class="f">Gemini API 키<input id="apikey" type="password" autocomplete="off" spellcheck="false"></label>
-      <label class="f">모델<input id="model" autocomplete="off" spellcheck="false" value="gemini-3.5-flash" list="dlModel"><datalist id="dlModel"><option value="gemini-3.5-flash"><option value="gemini-3.6-flash"><option value="gemini-2.5-flash"></datalist><small>모델 이름은 바뀔 수 있어요. 안 되면 Google AI Studio에서 쓸 수 있는 이름으로 바꾸세요.</small></label>
-      <label class="f">규정 PDF (여러 개 가능, 한글 파일은 PDF로 바꿔서)<input id="pdfs" type="file" accept="application/pdf" multiple></label>
-      <button class="btn" id="runAI">규정 읽기</button></details>
+    <p class="muted small">AI가 읽은 규정은 틀릴 수 있어요. 적용한 뒤 급지점표 · 가산점 상한이 공문과 같은지 꼭 확인하세요.</p>
   </section>${navBtns("sum", "start")}`
 };
 
@@ -575,7 +580,7 @@ const BIND = {
     on("#apply", "click", () => applyCfg($("#cfgText").value));
     on("#cfgFile", "change", e => { const f = e.target.files[0]; if (!f) return; if (f.size > 3e6) return cfgMsg("파일이 너무 커요."); const r = new FileReader(); r.onload = () => { $("#cfgText").value = r.result; applyCfg(r.result); }; r.readAsText(f); });
     on("#dl", "click", () => { const b = new Blob([JSON.stringify(CFG, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `전보규정_${CFG.region}_${CFG.year}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
-    on("#toBusan", "click", () => { CFG = JSON.parse(JSON.stringify(BUSAN)); reset(); cfgMsg("부산 2027 규정으로 되돌렸어요."); render(); });
+    on("#toBusan", "click", () => { CFG = JSON.parse(JSON.stringify(DEFAULT)); reset(); cfgMsg(`기본 규정(${CFG.region} ${CFG.year})으로 되돌렸어요.`); render(); });
     on("#runAI", "click", runAI);
   }
 };
@@ -659,7 +664,7 @@ async function runAI() {
     const j = await res.json();
     if (!res.ok) throw new Error((j.error && j.error.message) || res.status);
     const txt = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || "").join("") || "";
-    $("#cfgText").value = txt; cfgMsg("다 읽었어요. 내용을 훑어본 뒤 '적용'을 누르세요.");
+    $("#cfgText").value = txt; applyCfg(txt);
   } catch (e) { cfgMsg("실패했어요: " + String(e.message || e).slice(0, 160)); }
   finally { keyEl.value = ""; btn.disabled = false; btn.textContent = "규정 읽기"; }
 }
@@ -670,6 +675,11 @@ $("#dlAll").innerHTML = "";
 const refreshDl = () => { $("#dlAll").innerHTML = schoolOptions(""); };
 const _render = render; render = function () { refreshDl(); _render(); };
 render();
+/* 관리자가 사이트에 올린 rules.json이 있으면 그걸 기본 규정으로 써요(같은 사이트 안 파일만, 개인 정보는 보내지 않음). */
+fetch("rules.json", { cache: "no-store", credentials: "omit" }).then(r => (r.ok ? r.json() : null)).then(c => {
+  if (!c || validate(c).length) return;
+  DEFAULT = normalize(c); CFG = JSON.parse(JSON.stringify(DEFAULT)); reset(); render();
+}).catch(() => {});
 </script>
 </body>
 </html>
