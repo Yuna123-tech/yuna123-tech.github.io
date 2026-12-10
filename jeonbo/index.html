@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-51RuWBW7xEiIRXgLmrQyGapyCuPwW/vpxmirzhXuPeE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+do6zGf2z56XCXgs5i22OH2bTKKJD4Ka64lTwRl/IL0='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -152,8 +152,8 @@ body{line-height:1.65}
 .whys{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.whys span{background:var(--acc2);color:var(--acc);font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
 .acts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px}.acts .in{color:var(--acc);font-weight:700;font-size:14px}.maps{font-size:12.5px;color:var(--mut)}.maps a{font-weight:600}
 .sc{text-align:center}.sc b{display:block;font-size:22px;color:var(--acc)}.sc small{font-size:11px;color:var(--mut)}
-.hl{list-style:none;padding:0;margin:8px 0}.hl li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;background:#fff}.hl li.empty{background:#faf9f4;border-style:dashed}
-.hn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}.hb{flex:1;min-width:0}.hb b{font-size:16px}.hl input{flex:1}
+.hlist{list-style:none;padding:0;margin:8px 0}.hlist li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0;background:#fff}.hlist li.empty{background:#faf9f4;border-style:dashed}
+.hn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}.hb{flex:1;min-width:0}.hb b{font-size:16px}.hlist input{flex:1}
 .hx{display:flex;gap:4px}.hx button{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:12px}.hx button:disabled{opacity:.3}
 .pickcols{grid-template-columns:1fr}
 footer .src{font-size:11px}
@@ -1094,7 +1094,7 @@ VIEWS.hope = () => {
     <p class="lead">희망학교 <b>${CFG.hopeSchools || 10}곳</b>과 희망구역 <b>${nz || "5"}개</b>를 모두 적어야 해요.</p>
     <div class="explain small"><b>처음이라면</b><ul class="who"><li>사정 점수가 높은 사람부터 희망 순서대로 배정돼요. 그래서 <b>가장 가고 싶은 곳을 1지망</b>에 쓰세요.</li><li>10곳 모두 안 되면 <b>희망구역</b> 순서로 배정될 수 있어요. 구역도 가고 싶은 순서로 쓰세요.</li></ul></div>
     <datalist id="dlMine">${schoolOptions(office || "")}</datalist>
-    <ol class="hl">${S.hope.map((k, i) => { const s = bySchoolKey(k); const g = k && GEO[k]; const c = k && commute(k); return `<li class="${s ? "" : "empty"}"><span class="hn">${i + 1}</span>
+    <ol class="hlist">${S.hope.map((k, i) => { const s = bySchoolKey(k); const g = k && GEO[k]; const c = k && commute(k); return `<li class="${s ? "" : "empty"}"><span class="hn">${i + 1}</span>
       ${s ? `<div class="hb"><b>${esc(s.n)}</b> <span class="badge g${esc(s.g)}">${esc(s.g)}</span> <span class="muted small">${esc(s.z)}구역${c && c.km != null ? ` · 🏠 ${c.km.toFixed(1)}km` : ""}${basicRow(s) ? ` · 👥 ${basicRow(s).G ?? 0}명` : ""}</span>${s.note ? `<em class="note">${esc(s.note)}</em>` : ""}</div>
         <div class="hx"><button data-up="${i}" ${i ? "" : "disabled"} aria-label="위로">▲</button><button data-dn="${i}" ${i < S.hope.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button><button data-rm="${i}" aria-label="빼기">✕</button></div>`
       : `<input data-hope="${i}" list="dlMine" autocomplete="off" placeholder="학교 이름 입력 또는 '학교 고르기'에서 담기">`}</li>`; }).join("")}</ol>
