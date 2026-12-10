@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8iSQedPKF8mkmd76Hs0+xRkDnrT00kmxycy3vWmvuE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZAAJvu68Uw7wfoNsw3PcIXeKf1/fuH2Cc5lGF0dv6Nc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -144,6 +144,7 @@ body{line-height:1.65}
 .crit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}.crit b{font-size:15px}.crit select{width:auto;margin-left:6px;padding:4px 8px;font-size:13px}.crit small{display:block}
 .w4{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.w4 button{border:0;background:#fff;font:inherit;font-size:12.5px;padding:6px 9px;cursor:pointer;border-left:1px solid var(--line)}.w4 button:first-child{border-left:0}.w4 button.on{background:var(--ink);color:#fff;font-weight:700}
 .basis{display:flex;flex-wrap:wrap;gap:4px;font-size:12.5px;color:var(--mut);margin:8px 0 0}.basis span{background:#f1eee4;border-radius:99px;padding:1px 8px;color:var(--ink)}.basis i{font-style:normal;color:var(--acc);font-weight:700}
+.fillbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#fffbea;border:1px solid var(--hi);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px;font-weight:600}
 .resh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.resh h3{margin:0}
 .rlist{list-style:none;padding:0;margin:10px 0 0}
 .rc{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
@@ -1053,7 +1054,7 @@ VIEWS.pick = () => {
       <div class="row2 tight"><input id="newTag" placeholder="새 특징 이름 (예: 주차 편함)"><button class="btn" id="addTag">＋ 특징 추가</button></div></details>
   </section></div>
   <div><section class="card res"><div class="resh"><h3>내 조건으로 정렬한 학교 <small class="muted">${R.list.length}곳</small></h3>
-    ${R.list.length ? `<button class="btn main" id="fill10">위에서부터 희망 빈 칸 채우기</button>` : ""}</div>
+    </div>
     ${R.crit && R.crit.length ? `<p class="basis">정렬 기준: ${R.crit.slice().sort((a, b) => (P[b] || 0) - (P[a] || 0)).map(k => `<span>${esc((CRIT.find(c => c[0] === k) || [0, k.replace("tag:", "🏷 ")])[1].replace(/^\S+\s/, ""))} <i>${WLAB[P[k]]}</i></span>`).join("")}</p>` : `<p class="basis">정렬 기준을 아직 고르지 않았어요. 3번에서 골라 주세요.</p>`}
     ${!office ? `<p class="muted">지금 학교(또는 교육지원청)를 먼저 골라 주세요.</p>` : !R.list.length ? `<p class="muted">조건에 맞는 학교가 없어요. 빼기 조건을 줄여 보세요.</p>` :
       `<ol class="rlist">${R.list.slice(0, S.showN).map(card).join("")}</ol>${R.list.length > S.showN ? `<button class="btn ghost wide" id="more">더 보기 (${R.list.length - S.showN}곳)</button>` : ""}`}
@@ -1085,7 +1086,6 @@ BIND.pick = () => {
   on("#addTag", "click", () => { const t = $("#newTag").value.trim(); if (!t) return; if (!(t in S.tagText)) S.tagText[t] = ""; render(); setTimeout(() => { const el = $(`[data-tag="${CSS.escape(t)}"]`); if (el) { el.closest("details").open = true; el.focus(); } }, 0); });
   on("[data-add]", "click", e => { addHope(e.currentTarget.dataset.add); render(); });
   on("#more", "click", () => { S.showN += 20; render(); });
-  on("#fill10", "click", () => { const L = pickList().list; let n = 0; for (const x of L) { const i = S.hope.findIndex(v => !v); if (i < 0) break; if (!S.hope.includes(x.k)) { S.hope[i] = x.k; n++; } } alertMsg(n ? `빈 칸 ${n}곳을 정렬 순서대로 채웠어요. '희망 순서 정하기'에서 순서를 다듬으세요.` : "채울 빈 칸이 없어요."); render(); });
 };
 
 VIEWS.hope = () => {
@@ -1096,6 +1096,7 @@ VIEWS.hope = () => {
     <p class="lead">희망학교 <b>${CFG.hopeSchools || 10}곳</b>과 희망구역 <b>${nz || "5"}개</b>를 모두 적어야 해요.</p>
     <div class="explain small"><b>처음이라면</b><ul class="who"><li>사정 점수가 높은 사람부터 희망 순서대로 배정돼요. 그래서 <b>가장 가고 싶은 곳을 1지망</b>에 쓰세요.</li><li>10곳 모두 안 되면 <b>희망구역</b> 순서로 배정될 수 있어요. 구역도 가고 싶은 순서로 쓰세요.</li></ul></div>
     <datalist id="dlMine">${schoolOptions(office || "")}</datalist>
+    ${S.hope.some(k => !k) ? `<div class="fillbox"><span>빈 칸이 ${S.hope.filter(k => !k).length}개 있어요.</span><button class="btn main sm" id="fill10">4번 '학교 고르기' 정렬 순서로 채우기</button></div>` : ""}
     <ol class="hlist">${S.hope.map((k, i) => { const s = bySchoolKey(k); const g = k && GEO[k]; const c = k && commute(k); return `<li class="${s ? "" : "empty"}"><span class="hn">${i + 1}</span>
       ${s ? `<div class="hb"><b>${esc(s.n)}</b> <span class="badge g${esc(s.g)}">${esc(s.g)}</span> <span class="muted small">${esc(s.z)}구역${c && c.km != null ? ` · 🏠 ${c.km.toFixed(1)}km` : ""}${basicRow(s) ? ` · 👥 ${basicRow(s).G ?? 0}명` : ""}</span>${s.note ? `<em class="note">${esc(s.note)}</em>` : ""}</div>
         <div class="hx"><button data-up="${i}" ${i ? "" : "disabled"} aria-label="위로">▲</button><button data-dn="${i}" ${i < S.hope.length - 1 ? "" : "disabled"} aria-label="아래로">▼</button><button data-rm="${i}" aria-label="빼기">✕</button></div>`
@@ -1105,11 +1106,12 @@ VIEWS.hope = () => {
     ${nz ? `<button class="btn" id="zoneAuto">희망학교 순서로 구역 채우기</button>` : ""}
   </section><div>
   <section class="card result ${hc.warns.length ? "no" : "yes"}"><h3>${hc.warns.length ? "확인할 것" : "✅ 빠진 곳 없어요"}</h3>${hc.warns.length ? `<ul class="warns">${hc.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "<p>NEIS '관내 내신별 희망지 관리' 탭에 이 순서대로 넣으면 돼요.</p>"}</section>
-  <section class="card"><h3>고르기 어려우면</h3><p class="small">'학교 고르기'에서 내 조건으로 정렬한 뒤 <b>담기</b>를 누르면 여기로 들어와요.</p><button class="btn" data-go="pick">← 학교 고르기</button></section>
+  <section class="card"><h3>고르기 어려우면</h3><p class="small">'학교 고르기'에서 하나씩 <b>담기</b>를 누르거나, 위쪽 노란 칸의 버튼으로 빈 칸을 정렬 순서대로 한 번에 채울 수 있어요.</p><button class="btn" data-go="pick">← 학교 고르기</button></section>
   </div></div>
   ${navBtns("pick", "check")}`;
 };
 BIND.hope = () => {
+  on("#fill10", "click", () => { const L = pickList().list; let n = 0; for (const x of L) { const i = S.hope.findIndex(v => !v); if (i < 0) break; if (!S.hope.includes(x.k)) { S.hope[i] = x.k; n++; } } alertMsg(n ? `빈 칸 ${n}곳을 4번 정렬 순서대로 채웠어요. ▲▼로 순서를 다듬으세요.` : "채울 학교가 없어요. 4번에서 조건을 확인해 주세요."); render(); });
   on("[data-hope]", "change", e => { const k = parseSchoolInput(e.target.value); if (k && S.hope.includes(k)) { alertMsg("이미 담은 학교예요."); return render(); } S.hope[+e.target.dataset.hope] = k; render(); });
   const mv = (i, j) => { [S.hope[i], S.hope[j]] = [S.hope[j], S.hope[i]]; render(); };
   on("[data-up]", "click", e => { const i = +e.currentTarget.dataset.up; mv(i, i - 1); });
