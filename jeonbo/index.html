@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZAAJvu68Uw7wfoNsw3PcIXeKf1/fuH2Cc5lGF0dv6Nc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UBckj58aucGyQ54Moa1dfX42t4J6TXkAaDyPIdbKwm8='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -408,7 +408,7 @@ const VIEWS = {
     <label class="f">지금 근무하는 학교<input id="school" list="dlAll" placeholder="학교 이름 (예: 대연)" autocomplete="off" value="${me ? esc(me.n + " · " + me.o) : ""}"></label>
     <div class="out">${me ? schoolBadge(me) + (me.prev ? `<div class="tip">제7조 ②: 급지가 올라간 학교는 조정 전에 전입했으면 전입 당시 급지(<b>${esc(me.prev)}</b>)를 적용해요.</div>` : "") : "<span class='muted'>학교를 고르면 급지와 구역이 나와요.</span>"}</div>
     <label class="f">적용 급지 (NEIS 급지정보와 다르면 직접 고르기)<select id="gover"><option value="">자동</option>${CFG.grades.map(g => `<option ${S.gradeOverride === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></label>
-    <div class="f">현임교 발령 연월<div class="row2 tight"><select id="ymY"><option value="">년</option>${Array.from({ length: 20 }, (_, i) => +CFG.effective.slice(0, 4) - i).map(y => `<option ${S.ym.slice(0, 4) == y ? "selected" : ""}>${y}</option>`).join("")}</select><select id="ymM"><option value="">월</option>${Array.from({ length: 12 }, (_, i) => i + 1).map(m => `<option value="${String(m).padStart(2, "0")}" ${S.ym.slice(5) === String(m).padStart(2, "0") ? "selected" : ""}>${m}월</option>`).join("")}</select></div><small>제8조 ①1: 3월 중에 발령되었으면 3월 1일 자 발령으로 봐요.</small></div>
+    <div class="f">현임교 발령 연월<div class="row2 tight"><select id="ymY"><option value="">년</option>${Array.from({ length: +CFG.effective.slice(0, 4) - 1984 }, (_, i) => +CFG.effective.slice(0, 4) - i).map(y => `<option ${S.ym.slice(0, 4) == y ? "selected" : ""}>${y}</option>`).join("")}</select><select id="ymM"><option value="">월</option>${Array.from({ length: 12 }, (_, i) => i + 1).map(m => `<option value="${String(m).padStart(2, "0")}" ${S.ym.slice(5) === String(m).padStart(2, "0") ? "selected" : ""}>${m}월</option>`).join("")}</select></div><small>제8조 ①1: 3월 중에 발령되었으면 3월 1일 자 발령으로 봐요.</small></div>
     <div class="row2">
       <label class="f">근무 기간에서 빠지는 기간 (개월)<input id="away" type="number" min="0" inputmode="numeric" value="${esc(S.away)}"><small>제8조 ①2: 휴직 · 파견 · 직위해제 등 실제로 근무하지 않은 기간 (관내 파견 · 6개월 이내 파견은 근무로 봐요)</small></label>
       <label class="f">그중 근무로 넣을 육아휴직 (최대 6)<input id="leaveAdd" type="number" min="0" max="6" inputmode="numeric" value="${esc(S.leaveAdd)}"><small>제8조 ①2 단서: 2022.3.1. 이후 육아휴직은 원하면 6개월까지 근무로 넣을 수 있어요</small></label>
