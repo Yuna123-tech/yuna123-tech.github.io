@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lRga9FQP7s1z8qfznodaVdDIj5zTD69uWoMElwxprYQ='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+NKEVpKMNPOcLGwDDBX+KYHc5W7bdPOYppmjaHyHquI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <title>전보 도우미 · 전보내신서 빠짐없이</title>
@@ -11,7 +11,7 @@
 :root{--bg:#f4f1e8;--card:#fffdf8;--ink:#1d2a26;--mut:#6b756f;--line:#e2ddcf;--acc:#2f7d5b;--acc2:#e6f2ea;--hi:#f2c94c;--warn:#b4532a;--warnbg:#fdf0e8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
-header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:var(--ink);color:#fff;padding:10px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:20px;letter-spacing:-.5px}
 header h1 i{font-style:normal;background:var(--hi);color:var(--ink);border-radius:6px;padding:0 6px;margin-left:6px;font-size:13px;vertical-align:2px}
 header p{margin:0;opacity:.8;font-size:14px}
@@ -19,14 +19,18 @@ header p{margin:0;opacity:.8;font-size:14px}
 #score{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;justify-content:center;background:var(--card);border-bottom:2px solid var(--line);padding:8px 10px;flex-wrap:wrap}
 #score div{text-align:center;min-width:64px}#score small{display:block;color:var(--mut);font-size:11px}#score b{font-size:20px}
 #score span{color:var(--mut)}#score .tot b{color:var(--acc);font-size:24px}
-.wrap{display:grid;grid-template-columns:230px 1fr;gap:20px;max-width:1080px;margin:20px auto;padding:0 16px}
-#rail{display:flex;flex-direction:column;gap:4px;position:sticky;top:76px;align-self:start}
+.wrap{display:grid;grid-template-columns:220px 1fr;gap:20px;max-width:1440px;margin:16px auto;padding:0 24px}
+.cols{display:grid;grid-template-columns:1fr;gap:0 14px;align-items:start}
+.bgrid{display:grid;grid-template-columns:1fr;column-gap:28px}.ckgrid{display:grid;grid-template-columns:1fr;gap:0 12px;align-items:start}
+.ghostcard{border-style:dashed;background:transparent}
+@media (min-width:1100px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.bgrid,.ckgrid{grid-template-columns:1fr 1fr}.navb{max-width:none}}
+#rail{display:flex;flex-direction:column;gap:2px;position:sticky;top:76px;align-self:start}
 .step{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:9px 10px;border-radius:10px;font:inherit;color:var(--ink);cursor:pointer}
 .step b{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;flex:none}
-.step span{flex:1}.step:hover{background:#0000000a}
+.step span{flex:1;white-space:nowrap}.step:hover{background:#0000000a}
 .step.on{background:var(--ink);color:#fff}.step.on b{background:var(--hi);color:var(--ink)}
 .dot{display:block;flex:none;width:8px;height:8px;border-radius:50%;background:transparent}.dot.ok{background:var(--acc)}.step.on .dot.ok{background:var(--hi)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
 .card h2{margin:0 0 10px;font-size:21px;letter-spacing:-.4px}.card h2 small{font-size:13px;color:var(--mut);font-weight:400}
 .card h3{margin:16px 0 8px;font-size:16px}
 .hero h2{font-size:25px}
@@ -54,8 +58,8 @@ details{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}summa
 .tbl{border-collapse:collapse;width:100%;font-size:14px}.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:center}.tbl th{background:#f1eee4}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.seg button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .tabh{background:var(--ink);color:#fff;display:inline-block;padding:3px 10px;border-radius:8px;font-size:13px!important;margin-top:20px!important}
-.brow{display:grid;grid-template-columns:1fr 210px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.brow small{display:block;color:var(--mut);font-size:12.5px}.brow .multi{grid-column:1/-1}
+.brow{display:grid;grid-template-columns:1fr 170px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.brow.wide{grid-column:1/-1}.brow.wide .multi{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 16px}.brow small{display:block;color:var(--mut);font-size:12.5px}.brow .multi{grid-column:1/-1}
 .unit{display:flex;align-items:center;gap:6px}.unit span{color:var(--mut);font-size:14px;flex:none}
 .warns{padding-left:20px;margin:6px 0}.warns li{color:var(--warn);margin:3px 0}
 .hope{padding:0;list-style:none;counter-reset:h;margin:0}
@@ -67,7 +71,7 @@ details{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}summa
 .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;display:flex;gap:4px;align-items:center}
 .chip small{color:var(--mut);font-size:11px}.chip i{color:var(--warn);font-style:normal;font-weight:700}.chip:hover{border-color:var(--acc)}
 .prog{height:10px;background:var(--line);border-radius:99px;position:relative;margin:10px 0 16px}.prog i{display:block;height:100%;background:var(--acc);border-radius:99px}.prog span{position:absolute;right:0;top:-22px;font-size:13px;color:var(--mut)}
-.ck{border:1px solid var(--line);border-radius:12px;padding:6px 14px 10px;margin:10px 0}.ck h3{display:flex;gap:8px;align-items:center;margin:8px 0}
+.ck{border:1px solid var(--line);border-radius:12px;padding:4px 14px 10px;margin:6px 0}.ck h3{display:flex;gap:8px;align-items:center;margin:8px 0}
 .ck h3 span{width:24px;height:24px;border-radius:6px;background:var(--hi);display:grid;place-items:center;font-size:13px}
 .ck.hl{background:#fffbea;border-color:var(--hi)}
 .hint{font-size:13px;background:var(--acc2);border-radius:8px;padding:6px 10px;margin:6px 0 0}
@@ -85,8 +89,14 @@ details{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}summa
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;max-width:90vw}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 16px 40px}
 @media (max-width:760px){
- .wrap{grid-template-columns:1fr;margin-top:10px}
- #rail{flex-direction:row;overflow-x:auto;position:sticky;top:58px;z-index:4;background:var(--bg);padding:6px 0;gap:4px}
+ body{font-size:15px}
+ header{padding:8px 14px;gap:2px 10px}header h1{font-size:18px}header p{font-size:12.5px}.lock{font-size:11px;padding:2px 8px}
+ .wrap{grid-template-columns:1fr;margin-top:0;padding:0 10px;gap:8px}
+ .card{padding:14px;border-radius:14px;margin-bottom:10px}.card h2{font-size:18px}.hero h2{font-size:20px}
+ .f{margin:8px 0}input,select,textarea{padding:9px 10px}
+ .sched li{grid-template-columns:48px 1fr 44px;gap:8px}.sumhope{columns:1}
+ .navb{margin:4px 0 20px}.btn{padding:9px 13px}
+ #rail{flex-direction:row;overflow-x:auto;position:sticky;top:52px;scrollbar-width:none;margin:0 -10px;padding-left:10px!important;z-index:4;background:var(--bg);padding:6px 0;gap:4px}
  .step{flex:none;padding:6px 10px;font-size:13px}.step b{width:22px;height:22px;font-size:11px}.dot{display:none}
  .row2,.row3{grid-template-columns:1fr}.row2.tight{grid-template-columns:1fr 1fr}.brow{grid-template-columns:1fr}
  .sumgrid{grid-template-columns:repeat(2,1fr)}.sumgrid .tot{grid-column:1/-1}
@@ -124,6 +134,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
 const r1 = x => Math.round(x * 1000) / 1000;
+const dot = d => { const [y, m, dd] = String(d).split("-"); return `${y}.${+m}.${+dd}.`; };
 const fmt = x => (Math.round(x * 100) / 100).toString();
 
 /* ---------- 계산 ---------- */
@@ -288,26 +299,26 @@ function render() {
   $("header h1 i").textContent = CFG.region + " " + CFG.year; const v = $("#view"); const fn = VIEWS[cur]; v.innerHTML = fn(); (BIND[cur] || (() => {}))(); scoreBar(); nav();
 }
 const VIEWS = {
-  start: () => `
+  start: () => `<div class="cols">
   <section class="card hero">
     <h2>전보내신서, 빠뜨리는 정보 없이 잘 쓰자</h2>
     <p>NEIS 전보내신서 탭 순서대로 확인하면서 급지점 · 근평 순위점 · 가산점을 미리 계산하고, 놓치기 쉬운 항목을 점검해요.</p>
-    <div class="rulebox"><b>지금 적용 중인 규정</b><span>${esc(CFG.region)} ${esc(CFG.year)}학년도 (${esc(CFG.effective.replace(/-/g, "."))}.자 전보)</span><small>${esc(CFG.source || "")}</small></div>
+    <div class="rulebox"><b>지금 적용 중인 규정</b><span>${esc(CFG.region)} ${esc(CFG.year)}학년도 (${dot(CFG.effective)}자 전보)</span><small>${esc(CFG.source || "")}</small></div>
     <div class="other"><b>${esc(CFG.region)} 선생님이 아니신가요?</b><span>우리 지역 규정 PDF를 넣으면 AI가 읽어서 바꿔 줘요.</span><button class="btn" data-go="rules">우리 지역 규정 넣기 →</button></div>
     <ol class="how"><li>왼쪽 순서대로 입력하면 위쪽 점수가 바로 바뀌어요.</li><li>'내신서 점검'에서 NEIS 탭별로 하나씩 체크하세요.</li><li>'결과 보기'에서 인쇄하거나 이미지로 저장할 수 있어요.</li></ol>
     <button class="btn main" data-go="base">시작하기 →</button>
-  </section>
+  </section><div>
   <section class="card safe">
     <h3>🔒 개인정보는 이렇게 지켜요</h3>
     <ul><li>이름 · 생년월일 · 주소 같은 개인정보는 묻지 않아요.</li><li>입력한 내용은 이 창 안에만 있고 <b>어디에도 저장하거나 보내지 않아요.</b> 창을 닫거나 새로고침하면 모두 지워져요.</li>
     <li>NEIS에 자동으로 입력하지 않아요. NEIS는 선생님이 직접 확인하며 입력하세요.</li><li>외부 글꼴 · 분석 도구 · 광고를 쓰지 않아요.</li></ul>
     
   </section>
-  <section class="card warn"><b>참고용이에요.</b> 계산은 공개된 규정으로 어림한 값이고, 실제 전보 결과와는 다를 수 있어요. 최종 확인은 공문 · NEIS · 교감 선생님과 해 주세요.</section>`,
+  <section class="card warn"><b>참고용이에요.</b> 계산은 공개된 규정으로 어림한 값이고, 실제 전보 결과와는 다를 수 있어요. 최종 확인은 공문 · NEIS · 교감 선생님과 해 주세요.</section></div></div>`,
 
   base: () => {
     const sv = service(), me = bySchoolKey(S.school);
-    return `
+    return `<div class="cols">
   <section class="card">
     <h2>1. 전보 대상인지, 급지점은 몇 점인지</h2>
     <label class="f">지금 근무하는 학교<input id="school" list="dlAll" placeholder="학교 이름 (예: 대연)" autocomplete="off" value="${me ? esc(me.n + " · " + me.o) : ""}"></label>
@@ -324,13 +335,13 @@ const VIEWS = {
       <label class="f">전임교 근무 (개월)<input id="prevMonths" type="number" min="0" value="${esc(S.prevMonths)}"></label></div>
       <small class="muted">합산하면 전임교 급지의 근무연한을 기준으로 하고, 두 학교 중 낮은 급지점을 적용해요.</small>
     </details>
-  </section>
+  </section><div>
   ${sv && sv.g ? `<section class="card result ${sv.eligible ? "yes" : "no"}">
     <h3>${sv.eligible ? "✅ 정기전보 대상이에요" : "⏳ 아직 정기전보 대상이 아니에요"}</h3>
     <p>${esc(CFG.effective.slice(0, 4))}.${+CFG.effective.slice(5, 7)}.${+CFG.effective.slice(8, 10)}. 기준 근무 <b>${Math.floor(sv.months / 12)}년 ${sv.months % 12}개월</b> (필요: ${esc(sv.g)} 급지 ${sv.need / 12}년${S.merge && sv.prev ? ", 전임교 기준" : ""})</p>
     ${sv.eligible ? `<p>급지점 <b class="big">${fmt(sv.points)}점</b> <small>(${esc(sv.ptsGrade)} 급지 · ${Math.min(4, Math.floor(sv.months / 12))}년 구간)</small></p>` : `<p>최초 정기전보 예상: <b>${sv.due}.3.1.자</b></p>`}
-  </section>` : ""}
-  <section class="card mini"><h3>급지점표</h3>${gpTable()}</section>
+  </section>` : `<section class="card ghostcard"><p class="muted">학교와 발령 연월을 넣으면 여기에 전보 대상 여부와 급지점이 나와요.</p></section>`}
+  <section class="card mini"><h3>급지점표</h3>${gpTable()}</section></div></div>
   ${navBtns("start", "rank")}`;
   },
 
@@ -360,7 +371,7 @@ const VIEWS = {
   <section class="card">
     <h2>3. 가산점 빠짐없이 챙기기</h2>
     <p class="muted">해당하는 것만 입력하세요. NEIS에서 어느 탭에 넣는지도 같이 보여 줘요. ${esc(CFG.yearRule || "")}</p>
-    ${Object.entries(groups).map(([tab, list]) => `<h3 class="tabh">NEIS [${esc(tab)}] 탭</h3>${list.map(bonusRow).join("")}`).join("")}
+    ${Object.entries(groups).map(([tab, list]) => `<h3 class="tabh">NEIS [${esc(tab)}] 탭</h3><div class="bgrid">${list.map(bonusRow).join("")}</div>`).join("")}
   </section>
   <section class="card result"><h3>가산점 합계 <b class="big">${fmt(bc.total)}점</b></h3>
     ${bc.warns.length ? `<ul class="warns">${bc.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "<p class='muted'>겹치거나 넘치는 항목은 없어요.</p>"}</section>
@@ -370,7 +381,7 @@ const VIEWS = {
   hope: () => {
     const me = bySchoolKey(S.school), hc = hopeCheck(), nz = zoneCount();
     const zs = me ? zonesOf(me.o) : [];
-    return `
+    return `<div class="cols">
   <section class="card">
     <h2>4. 희망학교 ${CFG.hopeSchools || 10}곳 · 희망구역</h2>
     ${me ? "" : `<p class="tip">먼저 '전보 대상 · 급지점'에서 지금 학교를 골라 주세요.</p>`}
@@ -378,13 +389,13 @@ const VIEWS = {
     <ol class="hope">${S.hope.map((k, i) => { const s = bySchoolKey(k); return `<li><input data-hope="${i}" list="dlMine" autocomplete="off" placeholder="${i + 1}지망" value="${s ? esc(s.n + " · " + s.o) : ""}"><span>${s ? schoolBadge(s) : ""}</span></li>`; }).join("")}</ol>
     <h3>희망구역 ${nz ? nz + "개" : ""}</h3>
     <div class="zones">${Array.from({ length: nz }, (_, i) => `<label>${i + 1}순위<select data-zone="${i}"><option value="">선택</option>${zs.map(z => `<option ${S.zones[i] == z ? "selected" : ""} value="${z}">${esc(me.o)} ${z}구역</option>`).join("")}</select></label>`).join("")}</div>
-  </section>
+  </section><div>
   <section class="card result ${hc.warns.length ? "no" : "yes"}"><h3>${hc.warns.length ? "확인할 것" : "✅ 빠진 곳 없어요"}</h3>${hc.warns.length ? `<ul class="warns">${hc.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</section>
   <section class="card"><h3>학교 찾아보기</h3>
     <div class="row3"><select id="fo"><option value="">교육지원청 전체</option>${CFG.offices.map(o => `<option ${(me && me.o === o) ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
     <select id="fz"><option value="">구역 전체</option>${[1, 2, 3, 4, 5].map(z => `<option value="${z}">${z}구역</option>`).join("")}</select>
     <select id="fg"><option value="">급지 전체</option>${CFG.grades.map(g => `<option>${esc(g)}</option>`).join("")}</select></div>
-    <div id="flist" class="flist"></div></section>
+    <div id="flist" class="flist"></div></section></div></div>
   ${navBtns("bonus", "check")}`;
   },
 
@@ -395,8 +406,8 @@ const VIEWS = {
     <h2>5. NEIS 내신서 탭별 점검</h2>
     <p class="muted">NEIS 전보내신서 탭 순서 그대로예요. 확인한 것만 체크하세요. (체크는 저장되지 않아요)</p>
     <div class="prog"><i style="width:${all.length ? (done / all.length) * 100 : 0}%"></i><span>${done}/${all.length}</span></div>
-    ${allowanceBox()}
-    ${(CFG.checklist || []).map(([t, list], i) => `<div class="ck"><h3><span>${i + 1}</span>${esc(t)}</h3>${list.map((x, j) => `<label class="chk"><input type="checkbox" data-ck="${i}-${j}" ${S.checks[i + "-" + j] ? "checked" : ""}> ${esc(x)}</label>`).join("")}${tabHints(t)}</div>`).join("")}
+    <div class="ckgrid">${allowanceBox()}
+    ${(CFG.checklist || []).map(([t, list], i) => `<div class="ck"><h3><span>${i + 1}</span>${esc(t)}</h3>${list.map((x, j) => `<label class="chk"><input type="checkbox" data-ck="${i}-${j}" ${S.checks[i + "-" + j] ? "checked" : ""}> ${esc(x)}</label>`).join("")}${tabHints(t)}</div>`).join("")}</div>
   </section>
   ${navBtns("hope", "sched")}`;
   },
@@ -457,13 +468,13 @@ function bonusRow(b) {
   else if (b.type === "multi") ctl = `<div class="multi">${b.options.map((o, i) => `<label class="chk"><input type="checkbox" data-bm="${b.id}" value="${i}" ${(v || []).includes(i) ? "checked" : ""}> ${esc(o[0])} <small>${o[1]}점</small></label>`).join("")}</div>`;
   else if (b.type === "check") ctl = `<label class="chk"><input type="checkbox" data-bc="${b.id}" ${v ? "checked" : ""}> 해당 (${b.pts}점)</label>`;
   else ctl = `<div class="unit"><input type="number" min="0" inputmode="numeric" data-b="${b.id}" value="${esc(v ?? "")}"><span>${b.type === "month" ? "개월" : "년"}</span></div>`;
-  return `<div class="brow"><div><b>${esc(b.label)}</b><small>${esc(b.hint || "")}${b.cap != null ? ` · 최대 ${b.cap}점` : ""}</small></div>${ctl}</div>`;
+  return `<div class="brow${b.type === "multi" ? " wide" : ""}"><div><b>${esc(b.label)}</b><small>${esc(b.hint || "")}${b.cap != null ? ` · 최대 ${b.cap}점` : ""}</small></div>${ctl}</div>`;
 }
 function allowanceBox() {
   const a = S.allowance, yes = a.exp && a.age;
   return `<div class="ck hl"><h3><span>!</span>교직수당가산금(1) 대상인가요?</h3>
    <label class="chk"><input type="checkbox" id="alExp" ${a.exp ? "checked" : ""}> 교육경력 30년 이상</label>
-   <label class="chk"><input type="checkbox" id="alAge" ${a.age ? "checked" : ""}> ${esc(CFG.effective.slice(0,4))}.${+CFG.effective.slice(5,7)}.${+CFG.effective.slice(8,10)}. 기준 만 55세 이상</label>
+   <label class="chk"><input type="checkbox" id="alAge" ${a.age ? "checked" : ""}> ${dot(CFG.effective)} 기준 만 55세 이상</label>
    <p>→ NEIS 전보기본사항에서 <b>${yes ? "'예'" : "'아니오'"}</b> 선택 ${yes ? "(전보 우대 가산점 1점 대상)" : ""}</p>
    <small class="muted">잘못 표시하면 엉뚱한 곳으로 전보될 수 있다고 안내돼 있어요.</small></div>`;
 }
