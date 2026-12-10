@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+do6zGf2z56XCXgs5i22OH2bTKKJD4Ka64lTwRl/IL0='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8iSQedPKF8mkmd76Hs0+xRkDnrT00kmxycy3vWmvuE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -143,9 +143,10 @@ body{line-height:1.65}
 .tgl{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px;cursor:pointer;background:#fff}.tgl input{width:15px;height:15px;margin:0}
 .crit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}.crit b{font-size:15px}.crit select{width:auto;margin-left:6px;padding:4px 8px;font-size:13px}.crit small{display:block}
 .w4{display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.w4 button{border:0;background:#fff;font:inherit;font-size:12.5px;padding:6px 9px;cursor:pointer;border-left:1px solid var(--line)}.w4 button:first-child{border-left:0}.w4 button.on{background:var(--ink);color:#fff;font-weight:700}
+.basis{display:flex;flex-wrap:wrap;gap:4px;font-size:12.5px;color:var(--mut);margin:8px 0 0}.basis span{background:#f1eee4;border-radius:99px;padding:1px 8px;color:var(--ink)}.basis i{font-style:normal;color:var(--acc);font-weight:700}
 .resh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.resh h3{margin:0}
 .rlist{list-style:none;padding:0;margin:10px 0 0}
-.rc{display:grid;grid-template-columns:34px 1fr 54px;gap:10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
+.rc{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
 .rk{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800}
 .rt b{font-size:17px}.tg{display:inline-block;background:#efe4fb;color:#6b37a8;border-radius:99px;font-size:11.5px;padding:0 8px;margin-left:4px;font-weight:700}
 .facts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;margin:6px 0}.facts .zero{color:var(--warn);font-weight:700}
@@ -158,7 +159,7 @@ body{line-height:1.65}
 .pickcols{grid-template-columns:1fr}
 footer .src{font-size:11px}
 @media (min-width:1100px){.pickcols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}}
-@media (max-width:760px){.goals,.cards3{grid-template-columns:1fr}.rc{grid-template-columns:28px 1fr 44px;padding:10px;gap:8px}.rk{width:26px;height:26px;font-size:13px}.w4 button{padding:6px 7px}.crit{flex-direction:column;align-items:flex-start}.lead{font-size:15.5px}}
+@media (max-width:760px){.goals,.cards3{grid-template-columns:1fr}.rc{grid-template-columns:28px 1fr;padding:10px;gap:8px}.rk{width:26px;height:26px;font-size:13px}.w4 button{padding:6px 7px}.crit{flex-direction:column;align-items:flex-start}.lead{font-size:15.5px}}
 
 @media print{header,#rail,#score,.navb,.actions,footer,#toast{display:none!important}.wrap{display:block;margin:0}.card{border:0;padding:0}body{background:#fff}}
 </style>
@@ -1013,13 +1014,13 @@ VIEWS.pick = () => {
       ${x.b ? `<span>🏫 ${x.b.cls2 ?? "?"}학급${x.b.diff ? ` (${x.b.diff > 0 ? "+" : ""}${x.b.diff})` : ""}</span><span class="${(x.b.G || 0) > 0 ? "" : "zero"}">👥 전입 가능 ${x.b.G ?? 0}명</span>` : ""}</div>
       ${x.why.length ? `<div class="whys">${x.why.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
       <div class="acts">${hi >= 0 ? `<span class="in">✓ ${hi + 1}지망에 담김</span>` : `<button class="btn sm main" data-add="${esc(x.k)}">＋ 희망에 담기</button>`}${g ? mapLinks(x.s, g) : ""}</div>
-    </div><div class="sc"><b>${x.score}</b><small>맞춤도</small></div></li>`;
+    </div></li>`;
   };
   return `
   <section class="card intro"><h2>4. 학교 고르기</h2>
     <p class="lead">어디를 써야 할지 모르겠다면, <b>내 조건</b>을 고르세요. 조건에 맞는 순서대로 학교를 보여 드려요.</p>
     <ol class="mini3"><li><b>1</b>집 동네</li><li><b>2</b>빼고 볼 학교</li><li><b>3</b>중요한 것</li><li><b>✓</b>마음에 들면 담기</li></ol>
-    <p class="muted small">맞춤도는 선생님이 고른 조건으로 정렬한 점수예요. <b>배정 가능성이 아니에요.</b> 실제 배정은 사정 점수 순서로 정해져요.</p>
+    <p class="muted small">고른 조건으로 <b>정렬만</b> 해요. 배정 가능성과는 관계없어요. 실제 배정은 사정 점수 순서로 정해져요.</p>
     ${me ? "" : `<div class="tip">먼저 1번에서 지금 학교를 고르면 같은 교육지원청 학교만 보여 드려요. <label>또는 교육지원청 고르기 <select id="pOff"><option value="">선택</option>${CFG.offices.map(o => `<option ${S.pickOffice === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label></div>`}
   </section>
   <div class="cols pickcols"><div>
@@ -1051,8 +1052,9 @@ VIEWS.pick = () => {
       ${[...new Set([...Object.keys(CFG.tags || {}), ...Object.keys(S.tagText)])].map(t => `<label class="f">${esc(t)}<textarea rows="2" data-tag="${esc(t)}" placeholder="예: 대연, 용호, 양정">${esc(S.tagText[t] || "")}</textarea></label>`).join("")}
       <div class="row2 tight"><input id="newTag" placeholder="새 특징 이름 (예: 주차 편함)"><button class="btn" id="addTag">＋ 특징 추가</button></div></details>
   </section></div>
-  <div><section class="card res"><div class="resh"><h3>추천 순서 <small class="muted">${R.list.length}곳</small></h3>
-    ${R.list.length ? `<button class="btn main" id="fill10">위에서부터 빈 칸 채우기</button>` : ""}</div>
+  <div><section class="card res"><div class="resh"><h3>내 조건으로 정렬한 학교 <small class="muted">${R.list.length}곳</small></h3>
+    ${R.list.length ? `<button class="btn main" id="fill10">위에서부터 희망 빈 칸 채우기</button>` : ""}</div>
+    ${R.crit && R.crit.length ? `<p class="basis">정렬 기준: ${R.crit.slice().sort((a, b) => (P[b] || 0) - (P[a] || 0)).map(k => `<span>${esc((CRIT.find(c => c[0] === k) || [0, k.replace("tag:", "🏷 ")])[1].replace(/^\S+\s/, ""))} <i>${WLAB[P[k]]}</i></span>`).join("")}</p>` : `<p class="basis">정렬 기준을 아직 고르지 않았어요. 3번에서 골라 주세요.</p>`}
     ${!office ? `<p class="muted">지금 학교(또는 교육지원청)를 먼저 골라 주세요.</p>` : !R.list.length ? `<p class="muted">조건에 맞는 학교가 없어요. 빼기 조건을 줄여 보세요.</p>` :
       `<ol class="rlist">${R.list.slice(0, S.showN).map(card).join("")}</ol>${R.list.length > S.showN ? `<button class="btn ghost wide" id="more">더 보기 (${R.list.length - S.showN}곳)</button>` : ""}`}
     <p class="muted small">시간은 직선거리로 어림한 값이에요(대중교통은 가까운 역 · 버스 기준). 학교 위치: 학교알리미 공개자료 · 역 위치: 부산교통공사 공공데이터.</p>
@@ -1083,7 +1085,7 @@ BIND.pick = () => {
   on("#addTag", "click", () => { const t = $("#newTag").value.trim(); if (!t) return; if (!(t in S.tagText)) S.tagText[t] = ""; render(); setTimeout(() => { const el = $(`[data-tag="${CSS.escape(t)}"]`); if (el) { el.closest("details").open = true; el.focus(); } }, 0); });
   on("[data-add]", "click", e => { addHope(e.currentTarget.dataset.add); render(); });
   on("#more", "click", () => { S.showN += 20; render(); });
-  on("#fill10", "click", () => { const L = pickList().list; let n = 0; for (const x of L) { const i = S.hope.findIndex(v => !v); if (i < 0) break; if (!S.hope.includes(x.k)) { S.hope[i] = x.k; n++; } } alertMsg(n ? `빈 칸 ${n}곳을 추천 순서대로 채웠어요. '희망 순서 정하기'에서 순서를 다듬으세요.` : "채울 빈 칸이 없어요."); render(); });
+  on("#fill10", "click", () => { const L = pickList().list; let n = 0; for (const x of L) { const i = S.hope.findIndex(v => !v); if (i < 0) break; if (!S.hope.includes(x.k)) { S.hope[i] = x.k; n++; } } alertMsg(n ? `빈 칸 ${n}곳을 정렬 순서대로 채웠어요. '희망 순서 정하기'에서 순서를 다듬으세요.` : "채울 빈 칸이 없어요."); render(); });
 };
 
 VIEWS.hope = () => {
