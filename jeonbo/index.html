@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jfrf+AxPDkuYWMKBsU+z8QpmZ8ZIKrXvcbW3JtHp5lQ='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gjTE18Nid7v47vrAjrjmkicNSt+WKpFkEon2fsMsfCc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -409,7 +409,7 @@ const TIPS = {
   check: ["surprise", "교직수당가산금(1) 칸은 잘못 고르기 쉬워요. 꼭 한 번 더 보세요."],
   sched: ["think", "D-day가 빨갛게 보이면 마감이 1주일 안 남았다는 뜻이에요."],
   sum: ["thumb", "다 했어요! 인쇄해서 NEIS 입력할 때 옆에 두고 보세요."] };
-function frogTip() { const t = TIPS[cur]; if (!t || typeof FROG === "undefined") return ""; return `<div class="ftip"><img src="${FROG[t[0]]}" alt=""><p><b>개굴쌤 한마디</b>${esc(t[1])}</p></div>`; }
+function frogTip() { const t = TIPS[cur]; if (!t || typeof FROG === "undefined") return ""; return `<div class="ftip"><img src="${FROG[t[0]]}" alt=""><p><b>✔ 한 번 더 체크</b>${esc(t[1])}</p></div>`; }
 function render() {
   const v = $("#view"); const fn = VIEWS[cur]; v.innerHTML = frogTip() + fn(); (BIND[cur] || (() => {}))(); scoreBar(); nav();
   /* 브라우저 자동완성 기록에도 남지 않게 */
