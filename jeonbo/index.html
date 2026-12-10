@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gjTE18Nid7v47vrAjrjmkicNSt+WKpFkEon2fsMsfCc='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DztOwJULdnFLOlhtktIvObkJS2r0/AZkC+PZs+SX+dk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -192,6 +192,7 @@ footer .src{font-size:11px}
 @media (max-width:760px){.goals,.cards3{grid-template-columns:1fr}.rc{grid-template-columns:28px 1fr;padding:10px;gap:8px}.rk{width:26px;height:26px;font-size:13px}.w4 button{padding:6px 7px}.crit{flex-direction:column;align-items:flex-start}.lead{font-size:15.5px}}
 
 @media print{header,#rail,#score,.navb,.actions,footer,#toast{display:none!important}.wrap{display:block;margin:0}.card{border:0;padding:0}body{background:#fff}}
+.tagq{margin:10px 0 4px;font-size:13px;line-height:1.5;color:#3d5a3d}.tagq>b{display:block;font-size:13.5px;color:#2f6b3a}.tagq span{display:block;color:#5b6b5b}
 </style>
 </head>
 <body>
@@ -1132,7 +1133,7 @@ VIEWS.pick = () => {
       <div class="facts">${c && c.km != null ? `<span>🏠 ${c.km.toFixed(1)}km</span><span>🚌 버스 · 지하철 ${c.transit}분 안팎</span><span>🚗 차 ${c.car}분 안팎</span>${c.walk != null ? `<span>🚶 걸어서 ${c.walk}분</span>` : ""}` : ""}${c && c.st ? `<span>🚇 ${esc(stName(c.st.n))} 걸어서 ${c.st.walk}분</span>` : ""}
       ${x.b ? `<span>🏫 ${x.b.cls2 ?? "?"}학급${x.b.diff ? ` (${x.b.diff > 0 ? "+" : ""}${x.b.diff})` : ""}</span><span>👥 전입 가능 ${x.b.G ?? 0}명</span>${x.b.B != null ? `<span>🔄 나가는 사람 ${x.b.B}명</span>` : ""}${x.b.head ? `<span>👔 부장 ${esc(x.b.head)}</span>` : ""}` : ""}</div>
       ${x.why.length ? `<div class="whys">${x.why.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
-      ${Object.keys(R.tags || {}).some(t => tagKind(t) !== "auto") ? `<div class="tagtg">${Object.keys(R.tags).filter(t => tagKind(t) !== "auto").map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div>` : ""}
+      ${Object.keys(R.tags || {}).some(t => tagKind(t) !== "auto") ? `<div class="tagq"><b>☑ 이 학교에 해당하면 체크</b><span>· 3번에서 비중을 준 조건 → 위로 올라가요</span><span>· 2번에서 ‘빼기’ 한 조건 → 목록에서 빠져요</span><span>· 다 체크했으면 목록 위 <b>🔄 다시 정렬</b></span></div><div class="tagtg">${Object.keys(R.tags).filter(t => tagKind(t) !== "auto").map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div>` : ""}
       ${g ? mapLinks(x.s, g) : ""}</div>` : ""}</li>`;
   };
   return `
