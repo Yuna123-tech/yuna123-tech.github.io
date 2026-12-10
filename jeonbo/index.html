@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+NKEVpKMNPOcLGwDDBX+KYHc5W7bdPOYppmjaHyHquI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GUD6bN0Hi/UPh/TVfead+HsPV2eWKGkLolxmPwL97uo='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
+<meta http-equiv="Cache-Control" content="no-store">
 <title>전보 도우미 · 전보내신서 빠짐없이</title>
 <style>
 :root{--bg:#f4f1e8;--card:#fffdf8;--ink:#1d2a26;--mut:#6b756f;--line:#e2ddcf;--acc:#2f7d5b;--acc2:#e6f2ea;--hi:#f2c94c;--warn:#b4532a;--warnbg:#fdf0e8}
@@ -297,6 +298,8 @@ function scoreBar() {
 
 function render() {
   $("header h1 i").textContent = CFG.region + " " + CFG.year; const v = $("#view"); const fn = VIEWS[cur]; v.innerHTML = fn(); (BIND[cur] || (() => {}))(); scoreBar(); nav();
+  /* 브라우저 자동완성 기록에도 남지 않게 */
+  $$("input,select,textarea").forEach(e => { e.setAttribute("autocomplete", "off"); e.setAttribute("spellcheck", "false"); });
 }
 const VIEWS = {
   start: () => `<div class="cols">
