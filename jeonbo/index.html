@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-omI/+WCN7Hc8310vf/5vwYrJDVaH5pIUfZqoP8m/vAY='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BI8HAzrXeV5/WLmIeinEkS35aDNWdlEYVEdg9+WIJlk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -148,6 +148,7 @@ body{line-height:1.65}
 .cr{display:flex;align-items:center;gap:6px}.x{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--mut)}.x:hover{color:var(--warn);border-color:var(--warn)}
 .crit.my b{color:#6b37a8}.addc{display:flex;gap:8px;margin:12px 0 4px}.addc input{flex:1}.chipbtn{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font:inherit;font-size:13px;cursor:pointer}
 .tagtg{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.tgl.sm{font-size:12.5px;padding:1px 8px}.tgl.sm:has(input:checked){background:#efe4fb;border-color:#b58ee0;color:#6b37a8;font-weight:700}
+.okn{color:var(--acc)!important;font-weight:600}.badn{color:var(--warn)!important;font-weight:600}
 .resh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.resh h3{margin:0}
 .rlist{list-style:none;padding:0;margin:10px 0 0}
 .rc{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
@@ -936,11 +937,20 @@ async function loadBasic(buf, src) {
 function basicRow(s, kind) { const b = s && BASIC[s.o]; if (!b) return null; return b.recs[s.n + "|" + (kind || S.kind)] || b.recs[s.n + "|초등일반"] || null; }
 
 /* ---- 학교 특징(태그): 규정 파일 + 선생님이 붙여 넣은 목록 ---- */
+/* 붙여 넣은 학교 이름을 느슨하게 알아듣기: 대연 / 대연초 / 대연초등학교 / 부산대연초등학교 / 1. 대연초(남부) 모두 OK */
+function cleanName(t) { return String(t).replace(/\(.*?\)|\[.*?\]/g, "").replace(/^\s*\d+[.)]?\s*/, "").replace(/\s/g, "").replace(/^부산(광역시)?/, "").replace(/(초등학교|초교|초)$/, "").replace(/[^가-힣A-Za-z0-9]/g, ""); }
+function matchSchool(raw, office) {
+  const n = cleanName(raw); if (!n) return null;
+  const pool = CFG.schools.filter(s => !office || s.o === office);
+  return pool.find(s => s.n === n) || CFG.schools.find(s => s.n === n) || pool.find(s => n.endsWith(s.n) && s.n.length >= 2) || null;
+}
+function splitNames(txt) { return String(txt).split(/[,，、·\/;\n\t]+|\s{2,}|\s+(?=\d+[.)])/).map(x => x.trim()).filter(Boolean).flatMap(x => { const y = x.replace(/^\d+[.)]\s*/, ""); if (!/\s/.test(y)) return [x]; const parts = y.split(/\s+/); return parts.filter(q => matchSchool(q)).length >= 2 ? parts : [x]; }); }
+function parseTagText(txt) { const me = bySchoolKey(S.school), ok = [], bad = []; for (const x of splitNames(txt)) { const s = matchSchool(x, me ? me.o : S.pickOffice); s ? ok.push(schoolKey(s)) : bad.push(x); } return { ok: [...new Set(ok)], bad }; }
 function tagSets() {
   const out = {}, me = bySchoolKey(S.school);
   const add = (t, list) => { const set = out[t] = out[t] || new Set(); for (const nm of list) { const s = findSchool(String(nm).replace(/\s/g, ""), me && me.o); if (s) set.add(schoolKey(s)); } };
   for (const [t, list] of Object.entries(CFG.tags || {})) add(t, list);
-  for (const [t, txt] of Object.entries(S.tagText)) add(t, String(txt).split(/[,\n、·\/]+/).map(x => x.trim()).filter(Boolean));
+  for (const [t, txt] of Object.entries(S.tagText)) { const set = out[t] = out[t] || new Set(); parseTagText(txt).ok.forEach(k => set.add(k)); }
   for (const [t, keys] of Object.entries(S.tagOn)) { const set = out[t] = out[t] || new Set(); for (const [k, v] of Object.entries(keys)) v ? set.add(k) : set.delete(k); }
   for (const h of S.hideCrit) if (h.startsWith("tag:")) delete out[h.slice(4)];
   return out;
@@ -1041,8 +1051,8 @@ VIEWS.pick = () => {
     <div class="addc"><input id="newTag" placeholder="새 조건 이름 (예: 주차 편함, 혁신학교)"><button class="btn main" id="addTag">＋ 조건 추가</button></div>
     ${S.hideCrit.length ? `<p class="small">지운 조건: ${S.hideCrit.map(h => `<button class="chipbtn" data-unhide="${esc(h)}">↺ ${esc(h.startsWith("tag:") ? h.slice(4) : (CRIT.find(c => c[0] === h) || [0, h])[1].replace(/^\S+\s/, ""))}</button>`).join(" ")}</p>` : ""}
     <details class="howto"><summary>📋 학교 목록 붙여 넣기 (공문 목록이 있을 때)</summary>
-      <p class="muted small">연구학교 · 교육력 제고 학교처럼 목록이 있는 조건은 학교 이름을 쉼표나 줄바꿈으로 붙여 넣으면 한 번에 표시돼요.</p>
-      ${Object.keys(R.tags || {}).map(t => `<label class="f">${esc(t)}<textarea rows="2" data-tag="${esc(t)}" placeholder="예: 대연, 용호, 양정">${esc(S.tagText[t] || "")}</textarea></label>`).join("")}</details>
+      <p class="muted small">공문 목록을 그대로 복사해 붙여 넣어도 돼요. '대연', '대연초', '대연초등학교', '1. 부산대연초등학교'처럼 써도 알아들어요. 쉼표 · 줄바꿈 · 표에서 복사한 칸 모두 괜찮아요.</p>
+      ${Object.keys(R.tags || {}).map(t => { const r = parseTagText(S.tagText[t] || ""); return `<label class="f">${esc(t)}<textarea rows="3" data-tag="${esc(t)}" placeholder="예: 대연초, 용호초등학교, 양정">${esc(S.tagText[t] || "")}</textarea>${S.tagText[t] ? `<small class="${r.bad.length ? "badn" : "okn"}">✓ ${r.ok.length}곳 알아들었어요${r.bad.length ? ` · 못 찾은 이름: ${esc(r.bad.slice(0, 8).join(", "))}${r.bad.length > 8 ? " 외" : ""} (다른 교육지원청 학교이거나 오타일 수 있어요)` : ""}</small>` : ""}</label>`; }).join("")}</details>
   </section></div>
   <div><section class="card res"><div class="resh"><h3>내 조건으로 정렬한 학교 <small class="muted">${R.list.length}곳</small></h3>
     <button class="btn sm" id="resort" hidden>🔄 체크한 조건 반영해서 다시 정렬</button></div>
