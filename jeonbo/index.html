@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vjVAuv3Wo08r4Z1cl6/9Q5rzMpl75J1bS+ftOV/dT7I='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JhfO4nmK6VCem2cR8nBmW2IBB9Zq+lBVgv77SssJvMU='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -63,7 +63,7 @@ details{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}summa
 .brow{display:grid;grid-template-columns:1fr 170px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .brow.wide{grid-column:1/-1}.brow.wide .multi{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 16px}.brow small{display:block;color:var(--mut);font-size:12.5px}.brow .multi{grid-column:1/-1}
 .unit{display:flex;align-items:center;gap:6px}.unit span{color:var(--mut);font-size:14px;flex:none}
-.ref{font-size:12.5px;color:var(--acc);background:var(--acc2);display:inline-block;border-radius:6px;padding:2px 8px;margin:0 0 6px}.no{display:inline-block;min-width:34px;text-align:center;background:var(--ink);color:#fff;border-radius:6px;font-size:12px;font-weight:700;padding:1px 6px;margin-right:6px;vertical-align:1px}.tabtag{font-style:normal;color:var(--acc)}.later{font-size:13px;color:var(--mut);padding-left:18px;margin-top:12px}
+.ref{font-size:12.5px;color:var(--acc);background:var(--acc2);display:inline-block;border-radius:6px;padding:2px 8px;margin:0 0 6px}.bno{display:inline-block;min-width:34px;text-align:center;background:var(--ink);color:#fff;border-radius:6px;font-size:12px;font-weight:700;padding:1px 6px;margin-right:6px;vertical-align:1px}.tabtag{font-style:normal;color:var(--acc)}.later{font-size:13px;color:var(--mut);padding-left:18px;margin-top:12px}
 .warns{padding-left:20px;margin:6px 0}.warns li{color:var(--warn);margin:3px 0}
 .hope{padding:0;list-style:none;counter-reset:h;margin:0}
 .hope li{display:grid;grid-template-columns:34px 1fr;gap:4px 8px;align-items:center;margin:6px 0;counter-increment:h}
@@ -550,7 +550,7 @@ function bonusRow(b) {
   else if (b.type === "multi") ctl = `<div class="multi">${b.options.map((o, i) => `<label class="chk"><input type="checkbox" data-bm="${b.id}" value="${i}" ${(v || []).includes(i) ? "checked" : ""}> ${esc(o[0])} <small>${o[1]}점</small></label>`).join("")}</div>`;
   else if (b.type === "check") ctl = `<label class="chk"><input type="checkbox" data-bc="${b.id}" ${v ? "checked" : ""}> 해당 (${b.pts}점)</label>`;
   else ctl = `<div class="unit"><input type="number" min="0" inputmode="numeric" data-b="${b.id}" value="${esc(v ?? "")}"><span>${b.type === "month" ? "개월" : "년"}</span></div>`;
-  return `<div class="brow${b.type === "multi" ? " wide" : ""}"><div>${b.no ? `<span class="no">${esc(b.no)}</span>` : ""}<b>${esc(b.label)}</b><small>${esc(b.hint || "")}${b.cap != null ? ` · 최대 ${b.cap}점` : ""}${b.tab ? ` · <i class="tabtag">NEIS ${esc(b.tab)}</i>` : ""}</small></div>${ctl}</div>`;
+  return `<div class="brow${b.type === "multi" ? " wide" : ""}"><div>${b.no ? `<span class="bno">${esc(b.no)}</span>` : ""}<b>${esc(b.label)}</b><small>${esc(b.hint || "")}${b.cap != null ? ` · 최대 ${b.cap}점` : ""}${b.tab ? ` · <i class="tabtag">NEIS ${esc(b.tab)}</i>` : ""}</small></div>${ctl}</div>`;
 }
 function allowanceBox() {
   const a = S.allowance, yes = a.exp && a.age;
