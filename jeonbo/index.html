@@ -223,6 +223,92 @@ footer .src{font-size:11px}
   .tagq>b{font-size:15.5px}
 }
 
+
+/* 2026-12: 4번 탭 안내문 가독성 및 여백 압축, 조건 한 줄 정렬 */
+.rhead{
+  font-size:14px!important;
+  font-weight:600;
+  padding:5px 8px 4px;
+  margin-top:4px;
+}
+.rhead span{font-size:14px!important}
+.pickcols{gap:8px!important}
+.pickcols .card{padding:14px!important;margin-bottom:8px}
+.pickcols .card h3{margin-bottom:6px}
+.pickcols .card p{margin:4px 0 6px}
+.pickcols .grp{margin:6px 0 4px!important}
+.pickcols .crit{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:6px!important;
+  padding:6px 0!important;
+}
+.pickcols .crit>div:first-child{
+  display:flex;
+  flex:1 1 auto;
+  min-width:0;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:3px 5px;
+}
+.pickcols .crit>div:first-child>b{
+  font-size:14px;
+  line-height:1.3;
+  min-width:0;
+}
+.pickcols .crit>div:first-child>select{
+  max-width:150px;
+  margin-left:2px;
+}
+.pickcols .crit>div:first-child>small{
+  flex-basis:100%;
+  font-size:12px;
+  line-height:1.35;
+}
+.pickcols .crit>.cr{
+  display:flex;
+  flex:0 0 auto;
+  flex-wrap:nowrap!important;
+  align-items:center;
+  gap:4px;
+  margin-left:auto;
+}
+.pickcols .crit .w4{
+  display:flex;
+  flex-wrap:nowrap!important;
+  white-space:nowrap;
+}
+.pickcols .crit .w4 button{
+  flex:0 0 auto;
+  white-space:nowrap;
+  font-size:11.5px;
+  padding:5px 6px;
+}
+.pickcols .crit .x{
+  flex:0 0 28px;
+  width:28px;
+  height:28px;
+  padding:0;
+}
+@media(max-width:760px){
+  .rhead{font-size:13.5px!important;padding:4px 6px}
+  .rhead span{font-size:13.5px!important}
+  .pickcols .card{padding:11px!important;margin-bottom:7px}
+  .pickcols .crit{gap:4px!important;padding:5px 0!important}
+  .pickcols .crit>div:first-child>b{font-size:12.5px}
+  .pickcols .crit>div:first-child>select{max-width:112px;font-size:11.5px;padding:4px}
+  .pickcols .crit .w4 button{font-size:10px;padding:5px 3px}
+  .pickcols .crit .x{width:24px;height:26px;flex-basis:24px}
+  .pickcols .crit>div:first-child>small{font-size:11px}
+}
+@media(max-width:370px){
+  .pickcols .crit .w4 button{font-size:9.5px;padding:5px 2px}
+  .pickcols .crit .x{width:22px;flex-basis:22px}
+}
+
 </style>
 </head>
 <body>
