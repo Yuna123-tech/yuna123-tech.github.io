@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tByJ18HiD7aNHzIxOPEcUJv5h4PDSTjiS0Y5OIsvEXI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6Cg+95JHOYUyPBx2eZLtkma7VZYMZKqR0ghdmqpNcb4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -284,6 +284,10 @@ footer .src{font-size:11px}
   .cols:has(> .card #school){grid-template-columns:repeat(2,minmax(0,1fr))}
   .cols:has(> .card #school) > div{min-width:0}
 }
+.cutoff-panel > summary{font-weight:700;cursor:pointer}
+.cutoff-panel #cutoffStatus{color:var(--acc);overflow-wrap:anywhere}
+.rn .cutoff-label{color:var(--ink);font-weight:650;overflow-wrap:anywhere}
+.cutoff-years{margin:5px 0 8px;padding-inline-start:1.2em;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -309,7 +313,7 @@ const S = {};
 function reset() {
   Object.assign(S, { school: "", ym: "", gradeOverride: "", away: 0, leaveAdd: 0, merge: false, prevSchool: "", prevMonths: 0,
     rankType: "elem", rank: "", rankN: "", ev1: "", ev2: "", rankManual: "",
-    bonus: {}, bonusPeriods: {}, hope: Array(CFG.hopeSchools || 10).fill(""), zones: [], checks: {}, allowance: { exp: false, age: false },
+    bonus: {}, bonusPeriods: {}, cutoffHistory: new Map(), hope: Array(CFG.hopeSchools || 10).fill(""), zones: [], checks: {}, allowance: { exp: false, age: false },
     kind: "초등일반", ttype: "정기", home: "", pickOffice: "", showN: 15, tagText: {}, tagOn: {}, hideCrit: [],
     pf: { near: 0, subway: 1, open: 2, size: 0, grade: 0, grow: 0, sizeDir: "big", gradeDir: "high" },
     flt: { grades: [...CFG.grades], zones: [], maxKm: 0, subway: false, noZero: false, noDown: false, exTags: [], tagMode: {} } });
@@ -1344,11 +1348,70 @@ function pickList() {
   L.sort((a, b) => b.score - a.score || (a.c && b.c && a.c.km != null ? a.c.km - b.c.km : 0) || a.s.n.localeCompare(b.s.n));
   return { list: L, office, crit, hasHome, hasBasic, tags };
 }
+function cutoffContext(office) {
+  return JSON.stringify([office, S.kind, S.ttype]);
+}
+function cutoffScore(text) {
+  const value = String(text).trim();
+  return /^(?:0|[1-9]\d{0,5})(?:\.\d{1,4})?$/.test(value) ? Number(value) : null;
+}
+function parseCutoffHistory(text, office) {
+  const schools = new Map(CFG.schools.filter(s => s.o === office).map(s => [cleanName(s.n), s]));
+  const groups = new Map(), errors = [];
+  const currentYear = Number(CFG.year) || Number(CFG.effective.slice(0, 4));
+  text.split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    const fields = line.split(line.includes("\t") ? "\t" : ",").map(s => s.trim().replace(/^"|"$/g, ""));
+    if (fields[0] === "학교명" && fields[1] === "학년도") return;
+    const [name, yearText, points] = fields;
+    const school = schools.get(cleanName(name || "")), year = Number(yearText), score = cutoffScore(points);
+    if (fields.length !== 3 || !school || !/^\d{4}$/.test(yearText) || year >= currentYear || year < 1900 || score === null) {
+      errors.push(i + 1);
+      return;
+    }
+    const key = schoolKey(school), years = groups.get(key) || new Map();
+    if (years.has(year) && years.get(year) !== score) { errors.push(i + 1); return; }
+    years.set(year, score);
+    groups.set(key, years);
+  });
+  const records = new Map([...groups].map(([k, years]) => [k, [...years].sort(([a], [b]) => b - a).slice(0, 3)]));
+  return { records, errors, count: [...records.values()].reduce((n, rows) => n + rows.length, 0) };
+}
+function cutoffComparison(records, score) {
+  if (!records?.length) return { label: "비교 자료 없음", details: "" };
+  if (score === null) return { label: "내 점수 확인 필요", details: "" };
+  const difference = historical => Math.round((score - historical) * 10000) / 10000;
+  const format = value => value.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
+  const label = value => value > 1 ? "높음" : value < -1 ? "낮음" : "비슷함";
+  const deltaText = value => value === 0 ? "같은 점수" : `${format(Math.abs(value))}점 ${value > 0 ? "높음" : "낮음"}`;
+  const [year, latest] = records[0];
+  return {
+    label: `${year}학년도보다 ${label(difference(latest))}`,
+    details: `<ul class="cutoff-years">${records.map(([y, points]) => `<li>${y}학년도 ${format(points)}점 · ${deltaText(difference(points))}</li>`).join("")}</ul>`
+  };
+}
+function cutoffPanel(office, history, autoScore) {
+  const kind = `${office} · ${S.kind} · ${ttype().label || S.ttype}`;
+  return `<details class="card cutoff-panel" ${history ? "open" : ""}><summary>과거 최종 배정점수 비교</summary>
+    <p class="small"><b>${esc(kind)}</b>에 해당하는 학교별 자료를 넣어 주세요. 엑셀에서 학교명·학년도·최종 배정점수 세 열을 복사하거나 쉼표로 구분해 입력할 수 있어요.</p>
+    <label class="f">학교별 과거 점수<textarea id="cutoffText" rows="4" maxlength="100000" placeholder="학교명,학년도,점수&#10;예: 대연초,2026,15.4">${esc(history?.text || "")}</textarea></label>
+    <label class="f">내 사정점수 <small>${autoScore === null ? "확인된 NEIS 점수가 있으면 직접 입력하세요." : `비워 두면 앱 계산 점수 ${fmt(autoScore)}점을 써요.`}</small><input id="cutoffOwn" inputmode="decimal" maxlength="12" value="${esc(history?.score ?? "")}"></label>
+    <div class="actions"><button class="btn" id="cutoffApply">비교 적용</button></div>
+    <p class="small" role="status" id="cutoffStatus">${history ? `${history.records.size}개 학교 · ${history.count}개 과거 점수 반영` : ""}</p>
+    <p class="muted small">학교별 최근 3개 학년도를 표시해요. 직전 자료와 1점 이내 차이는 ‘비슷함’으로 표시하며, 배정 가능성이나 확률을 산출하지 않아요. 입력은 이 페이지에서만 처리돼요.</p>
+  </details>`;
+}
 function hopeIndex(k) { return S.hope.indexOf(k); }
 function addHope(k) { if (S.hope.includes(k)) return alertMsg("이미 담았어요."); const i = S.hope.findIndex(x => !x); if (i < 0) return alertMsg(`${hopeN()}곳이 다 찼어요. '희망 순서 정하기'에서 빼고 담아 주세요.`); S.hope[i] = k; alertMsg(`${i + 1}지망에 담았어요.`); }
 
 VIEWS.pick = () => {
   const me = bySchoolKey(S.school), R = pickList(), office = R.office, F = S.flt, P = S.pf;
+  const history = office ? S.cutoffHistory.get(cutoffContext(office)) : null;
+  const serviceScore = history || office ? service() : null;
+  const rank = history || office ? rankScore() : null;
+  const bonus = history || office ? bonusCalc() : null;
+  const autoScore = serviceScore?.eligible && Number.isFinite(rank) && !bonus.pending ? r1(serviceScore.points + rank + bonus.total) : null;
+  const ownScore = history?.score ?? autoScore;
   const gus = [...new Set(dongList().map(d => d[0]))], [hg, hd] = (S.home || "|").split("|");
   const b = office && BASIC[office];
   const zs = office ? zonesOf(office) : [];
@@ -1356,9 +1419,10 @@ VIEWS.pick = () => {
   const card = (x, i) => {
     const c = x.c, hi = hopeIndex(x.k), g = geoOf(x.k), open_ = UI.openRow === x.k;
     const editableTags = Object.keys(R.tags).filter(t => tagKind(t) !== "auto");
+    const comparison = history ? cutoffComparison(history.records.get(x.k), ownScore) : null;
     return `<li class="rr${open_ ? " open" : ""}${hi >= 0 ? " inh" : ""}"><div class="rrow" data-open="${esc(x.k)}">
       <span class="rk">${i + 1}</span>
-      <span class="rn"><b>${esc(x.s.n)}</b> <span class="badge g${esc(x.g)}">${esc(x.g)}</span><small>${esc(x.s.z)}구역${x.s.note ? " · ⚠" : ""}</small></span>
+      <span class="rn"><b>${esc(x.s.n)}</b> <span class="badge g${esc(x.g)}">${esc(x.g)}</span><small>${esc(x.s.z)}구역${x.s.note ? " · ⚠" : ""}</small>${comparison ? `<small class="cutoff-label">${esc(comparison.label)}</small>` : ""}</span>
       <span class="rm">${c && c.km != null ? `🏠 ${c.km.toFixed(1)}km` : ""}${c && c.km != null ? ` · 🚌 ${c.transit}분` : c && c.st ? `🚇 ${c.st.walk}분` : ""}</span>
       <span class="rg ${x.b && !(x.b.G > 0) ? "zero" : ""}">${x.b ? `👥 ${x.b.G ?? 0}` : ""}</span>
       ${hi >= 0 ? `<span class="in">✓ ${hi + 1}</span>` : `<button class="btn sm main" data-add="${esc(x.k)}">담기</button>`}
@@ -1366,6 +1430,7 @@ VIEWS.pick = () => {
     ${open_ ? `<div class="rb">${x.s.note ? `<em class="note">${esc(x.s.note)}</em>` : ""}
       <div class="facts">${c && c.km != null ? `<span>🏠 ${c.km.toFixed(1)}km</span><span>🚌 버스 · 지하철 ${c.transit}분 안팎</span><span>🚗 차 ${c.car}분 안팎</span>${c.walk != null ? `<span>🚶 걸어서 ${c.walk}분</span>` : ""}` : ""}${c && c.st ? `<span>🚇 ${esc(stName(c.st.n))} 걸어서 ${c.st.walk}분</span>` : ""}
       ${x.b ? `<span>🏫 ${x.b.cls2 ?? "?"}학급${x.b.diff ? ` (${x.b.diff > 0 ? "+" : ""}${x.b.diff})` : ""}</span><span>👥 전입 가능 ${x.b.G ?? 0}명</span>${x.b.B != null ? `<span>🔄 나가는 사람 ${x.b.B}명</span>` : ""}${x.b.head ? `<span>👔 부장 ${esc(x.b.head)}</span>` : ""}` : ""}</div>
+      ${comparison?.details || ""}
       ${x.why.length ? `<div class="whys">${x.why.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
       ${x.tags.some(t => pastedTags[t]?.has(x.k)) ? `<p class="tag-note"><b>붙여 넣은 목록에서 자동 반영</b> · ${x.tags.filter(t => pastedTags[t]?.has(x.k)).map(esc).join(" · ")}</p>` : ""}
       ${editableTags.length ? `<details class="tagq"><summary>조건 직접 추가·수정하기</summary><p class="tag-note">목록에 없는 학교의 조건을 추가하거나 기존 체크를 수정할 때 사용하세요. 변경한 경우에만 목록 위 <b>‘체크한 조건 반영해서 다시 정렬’</b>을 눌러 주세요.</p><div class="tagtg">${editableTags.map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div></details>` : ""}
@@ -1378,6 +1443,7 @@ VIEWS.pick = () => {
     <p class="muted small">고른 조건으로 <b>줄만 세워요.</b> 어느 학교에 배정될지는 예측하지 않아요. 실제 배정은 사정 점수 순서로 정해져요.</p>
     ${me ? "" : `<div class="tip">먼저 1번에서 지금 학교를 고르면 같은 교육지원청 학교만 보여 드려요. <label>또는 교육지원청 고르기 <select id="pOff"><option value="">선택</option>${CFG.offices.map(o => `<option ${S.pickOffice === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label></div>`}
   </section>
+  ${office ? cutoffPanel(office, history, autoScore) : ""}
   <div class="cols pickcols"><div>
   <section class="card"><h3><span class="n">📄</span>전보 기초자료</h3>
     ${b ? `<p class="ok">✅ ${esc(office)} ${esc(b.year || "")} 기초자료를 쓰고 있어요 (${Object.keys(b.recs).filter(k => k.endsWith("|초등일반")).length}개 학교). 학급 수 · 전입 가능 인원이 반영돼요.</p>`
@@ -1428,6 +1494,28 @@ VIEWS.pick = () => {
   ${navBtns("bonus", "hope")}`;
 };
 BIND.pick = () => {
+  on("#cutoffApply", "click", () => {
+    const office = bySchoolKey(S.school)?.o || S.pickOffice;
+    const text = $("#cutoffText").value.trim(), own = $("#cutoffOwn").value.trim();
+    const result = parseCutoffHistory(text, office), score = own ? cutoffScore(own) : null;
+    const status = $("#cutoffStatus");
+    if (own && score === null) {
+      status.textContent = "내 사정점수는 0 이상의 숫자로 입력해 주세요.";
+      return;
+    }
+    if (result.errors.length || (text && !result.count)) {
+      status.textContent = result.errors.length ? `확인할 줄: ${result.errors.slice(0, 10).join(", ")}${result.errors.length > 10 ? " 외" : ""}. 학교명·과거 학년도·점수를 확인해 주세요. 같은 학교·학년도에 다른 점수를 두 번 입력할 수 없어요.` : "비교할 학교와 점수를 입력해 주세요.";
+      return;
+    }
+    const key = cutoffContext(office);
+    if (result.count) S.cutoffHistory.set(key, { ...result, score, text });
+    else S.cutoffHistory.delete(key);
+    const y = window.scrollY;
+    render();
+    $(".cutoff-panel").open = true;
+    window.scrollTo({ top: y, behavior: "instant" });
+    if (!result.count) $("#cutoffStatus").textContent = "비교 자료를 비웠어요.";
+  });
   on("#pOff", "change", e => { S.pickOffice = e.target.value; render(); });
   on("#basicFile", "change", async e => {
     const f = e.target.files[0]; if (!f) return;
