@@ -184,7 +184,19 @@ header h1{display:flex;align-items:center;gap:8px}#logo{width:34px;height:34px;b
 .hh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:4px}.hh h2{margin:0}
 .hopecols .hlist{margin:6px 0}.hopecols .hlist li{padding:3px 8px;margin:4px 0;gap:8px;min-height:42px}.hopecols .hn{width:26px;height:26px;font-size:13px}.hopecols .hlist input{padding:6px 10px;font-size:14px}.hopecols .hb b{font-size:15px}.hopecols .hx button{width:28px;height:28px}.hopecols .grip{width:18px;font-size:18px}
 .fillcard{background:#fffbea;border-color:var(--hi)}.fillcard p{margin:0 0 6px}
-@media (min-width:1100px){.hopecols{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)!important}}
+@media (min-width:1100px){
+  .hopecols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .hopecols > div{display:flex;flex-direction:column;min-width:0}
+  .hopecols > div > .card:last-child{flex:1 0 auto}
+}
+.hopecols > .card{min-width:0}
+.hopecols .hlist input{min-width:0}
+.hopecols .hb{overflow-wrap:anywhere}
+.hopecols .hx{flex:none}
+@media (max-width:380px){
+  .hopecols .hlist li:not(.empty){display:grid;grid-template-columns:auto auto minmax(0,1fr)}
+  .hopecols .hx{grid-column:3;justify-self:end}
+}
 .resh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.resh h3{margin:0}
 .rlist{list-style:none;padding:0;margin:10px 0 0}
 .rc{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
