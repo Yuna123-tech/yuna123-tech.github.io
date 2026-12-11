@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fWOYzrQMP21WDe0TXbOWCAYGp5Pm6Z+5NsZeXo5X2RE='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XPLdBzX5GM949zW95271V7E7ytr0Aqg5SVGG72bjCnk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -337,7 +337,6 @@ function reset() {
     bonus: {}, hope: Array(CFG.hopeSchools || 10).fill(""), zones: [], checks: {}, allowance: { exp: false, age: false },
     kind: "초등일반", ttype: "정기", home: "", pickOffice: "", showN: 15, tagText: {}, tagOn: {}, hideCrit: [],
     pf: { near: 0, subway: 1, open: 2, size: 0, grade: 0, grow: 0, sizeDir: "big", gradeDir: "high" },
-    tieOrder: ["near", "open", "subway", "size", "grade", "grow", "head", "move"],
     flt: { grades: [...CFG.grades], zones: [], maxKm: 0, subway: false, noZero: false, noDown: false, exTags: [], tagMode: {} } });
 }
 reset();
@@ -1186,19 +1185,6 @@ function tagSets() {
   return out;
 }
 
-.tiebox{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
-.tiebox summary,.contrib summary{cursor:pointer;font-weight:700;font-size:14px}
-.tiegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px}
-.tiegrid label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;min-width:0}
-.tiegrid label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tiegrid select{flex:0 0 76px;max-width:76px;padding:5px;border:1px solid var(--line);border-radius:7px;background:var(--card);font-size:12px}
-.whys.strong{border:1px solid #e5b94b;background:#fff8df;padding:8px;border-radius:8px}
-.whys.strong>b{display:block;width:100%;font-size:12px;color:#8a5a00}
-.contrib{margin-top:8px;padding:8px 10px;background:var(--soft);border-radius:8px}
-.contrib>div{display:grid;gap:4px;margin-top:6px}
-.contrib p{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;margin:0;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}
-.contrib p small{grid-column:1/-1;color:var(--muted)}
-@media(max-width:600px){.tiegrid{grid-template-columns:1fr}.tiegrid label{font-size:12px}.tiebox{padding:8px}.contrib p{font-size:11.5px}}
 /* ---- 조건으로 정렬 ---- */
 const CRIT = [
   ["near", "🏠 집에서 가까운 학교", "집 동네를 골라야 쓸 수 있어요"],
@@ -1235,28 +1221,11 @@ function pickList() {
   const rng = {}; for (const k of crit) { const v = L.map(metric[k]).filter(v => v != null); rng[k] = [Math.min(...v), Math.max(...v)]; }
   const W = crit.reduce((a, k) => a + P[k], 0) || 1;
   for (const x of L) {
-    let sc = 0; x.why = []; x.contrib = []; x.strongMatches = [];
-    for (const k of crit) {
-      const v = metric[k](x), [a, b] = rng[k];
-      const n = v == null ? 0 : b > a ? (v - a) / (b - a) : 0.5;
-      const part = P[k] * n; sc += part;
-      x.contrib.push({ key: k, label: why[k], weight: P[k], normalized: n, points: part });
-      if (n >= 0.7 && P[k] >= 2) x.why.push(why[k]);
-      if (n >= 0.7 && P[k] >= 3) x.strongMatches.push(why[k]);
-    }
+    let sc = 0; x.why = [];
+    for (const k of crit) { const v = metric[k](x); const [a, b] = rng[k]; const n = v == null ? 0 : b > a ? (v - a) / (b - a) : 0.5; sc += P[k] * n; if (n >= 0.7 && P[k] >= 2) x.why.push(why[k]); }
     x.score = Math.round(sc / W * 100);
   }
-  const tieOrder = (S.tieOrder || ["near","open","subway","size","grade","grow","head","move"]).filter(k => CRIT.some(c => c[0] === k));
-  L.sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    for (const k of tieOrder) {
-      const av = metric[k] ? metric[k](a) : null, bv = metric[k] ? metric[k](b) : null;
-      if (av == null && bv == null) continue;
-      if (av == null) return 1; if (bv == null) return -1;
-      if (av !== bv) return bv - av;
-    }
-    return a.s.n.localeCompare(b.s.n);
-  });
+  L.sort((a, b) => b.score - a.score || (a.c && b.c && a.c.km != null ? a.c.km - b.c.km : 0) || a.s.n.localeCompare(b.s.n));
   return { list: L, office, crit, hasHome, hasBasic, tags };
 }
 function hopeIndex(k) { return S.hope.indexOf(k); }
@@ -1279,9 +1248,7 @@ VIEWS.pick = () => {
     ${open_ ? `<div class="rb">${x.s.note ? `<em class="note">${esc(x.s.note)}</em>` : ""}
       <div class="facts">${c && c.km != null ? `<span>🏠 ${c.km.toFixed(1)}km</span><span>🚌 버스 · 지하철 ${c.transit}분 안팎</span><span>🚗 차 ${c.car}분 안팎</span>${c.walk != null ? `<span>🚶 걸어서 ${c.walk}분</span>` : ""}` : ""}${c && c.st ? `<span>🚇 ${esc(stName(c.st.n))} 걸어서 ${c.st.walk}분</span>` : ""}
       ${x.b ? `<span>🏫 ${x.b.cls2 ?? "?"}학급${x.b.diff ? ` (${x.b.diff > 0 ? "+" : ""}${x.b.diff})` : ""}</span><span>👥 전입 가능 ${x.b.G ?? 0}명</span>${x.b.B != null ? `<span>🔄 나가는 사람 ${x.b.B}명</span>` : ""}${x.b.head ? `<span>👔 부장 ${esc(x.b.head)}</span>` : ""}` : ""}</div>
-      ${x.strongMatches.length ? `<div class="whys strong"><b>⭐ 아주 중요 조건 충족</b>${x.strongMatches.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
       ${x.why.length ? `<div class="whys">${x.why.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
-      ${x.contrib.length ? `<details class="contrib"><summary>점수에 반영된 조건별 기여도 보기</summary><div>${x.contrib.slice().sort((a,b)=>b.points-a.points).map(c=>`<p><span>${esc(c.label)}</span><b>${Math.round(c.points*100)/100}</b><small>가중치 ${c.weight} · 조건 적합도 ${Math.round(c.normalized*100)}%</small></p>`).join("")}</div></details>` : ""}
       ${Object.keys(R.tags || {}).some(t => tagKind(t) !== "auto") ? `<div class="tagq"><b>☑ 이 학교에 해당하면 체크</b><span>· 3번에서 비중을 준 조건 → 위로 올라가요</span><span>· 2번에서 ‘빼기’ 한 조건 → 목록에서 빠져요</span><span>· 다 체크했으면 목록 위 <b>🔄 다시 정렬</b></span></div><div class="tagtg">${Object.keys(R.tags).filter(t => tagKind(t) !== "auto").map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div>` : ""}
       ${g ? mapLinks(x.s, g) : ""}</div>` : ""}</li>`;
   };
@@ -1333,11 +1300,6 @@ VIEWS.pick = () => {
   <div><section class="card res"><div class="resh"><h3>내 조건으로 정렬한 학교 <small class="muted">${R.list.length}곳</small></h3>
     <button class="btn sm" id="resort" hidden>🔄 체크한 조건 반영해서 다시 정렬</button></div>
     ${R.crit && R.crit.length ? `<p class="basis">정렬 기준: ${R.crit.slice().sort((a, b) => (P[b] || 0) - (P[a] || 0)).map(k => `<span>${esc((CRIT.find(c => c[0] === k) || [0, k.replace("tag:", "🏷 ")])[1].replace(/^\S+\s/, ""))} <i>${WLAB[P[k]]}</i></span>`).join("")}</p>` : `<p class="basis">정렬 기준을 아직 고르지 않았어요. 3번에서 골라 주세요.</p>`}
-    <details class="tiebox"><summary>⚖️ 점수가 같을 때 추가 정렬 우선순위 설정</summary>
-      <p class="muted small">추천 점수가 같은 학교끼리만 적용돼요. 1순위부터 비교하며, 항목의 순위를 바꾸면 서로 자동으로 자리를 바꿔요.</p>
-      <div class="tiegrid">${CRIT.map(([k, label]) => `<label><span>${esc(label.replace(/^\\S+\\s/, ""))}</span><select data-tie="${k}">${(S.tieOrder || ["near","open","subway","size","grade","grow","head","move"]).map((v,i)=>`<option value="${i+1}" ${v===k?"selected":""}>${i+1}순위</option>`).join("")}</select></label>`).join("")}</div>
-    </details>
-
     ${!office ? `<p class="muted">지금 학교(또는 교육지원청)를 먼저 골라 주세요.</p>` : !R.list.length ? `<p class="muted">조건에 맞는 학교가 없어요. 빼기 조건을 줄여 보세요.</p>` :
       `<div class="rhead"><span>#</span><span>학교 <small>· 줄을 누르면 자세히</small></span><span>집 · 교통</span><span>전입</span><span></span></div><ol class="rlist">${R.list.map(card).join("")}</ol>`}
     <p class="muted small">시간은 직선거리로 대략 셈한 값이라 실제와 달라요. 위치 자료: 학교알리미 · 전국초중등학교위치표준데이터 · 도시철도 역 정보(공공데이터).</p>
@@ -1373,7 +1335,6 @@ BIND.pick = () => {
   on("[data-w]", "click", e => { S.pf[e.currentTarget.dataset.w] = +e.currentTarget.dataset.v; render(); });
   on("#sizeDir", "change", e => { S.pf.sizeDir = e.target.value; render(); });
   on("#gradeDir", "change", e => { S.pf.gradeDir = e.target.value; render(); });
-  on("[data-tie]", "change", e => { const key=e.target.dataset.tie, rank=+e.target.value; const order=[...(S.tieOrder||["near","open","subway","size","grade","grow","head","move"])]; const old=order.indexOf(key), target=Math.max(0,Math.min(order.length-1,rank-1)); if(old>=0){order.splice(old,1);order.splice(target,0,key);} S.tieOrder=order; render(); });
   on("[data-tag]", "change", e => { S.tagText[e.target.dataset.tag] = e.target.value; render(); });
   const addTag = () => { const t = $("#newTag").value.trim().slice(0, 20); if (!t) return; S.hideCrit = S.hideCrit.filter(h => h !== "tag:" + t); if (!(t in S.tagText)) S.tagText[t] = ""; S.pf["tag:" + t] = S.pf["tag:" + t] || 2; render(); alertMsg(`'${t}' 조건을 만들었어요. 학교 카드에서 맞는 학교를 체크하세요.`); };
   on("#addTag", "click", addTag);
