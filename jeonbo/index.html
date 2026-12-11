@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XPLdBzX5GM949zW95271V7E7ytr0Aqg5SVGG72bjCnk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DztOwJULdnFLOlhtktIvObkJS2r0/AZkC+PZs+SX+dk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -193,122 +193,6 @@ footer .src{font-size:11px}
 
 @media print{header,#rail,#score,.navb,.actions,footer,#toast{display:none!important}.wrap{display:block;margin:0}.card{border:0;padding:0}body{background:#fff}}
 .tagq{margin:10px 0 4px;font-size:13px;line-height:1.5;color:#3d5a3d}.tagq>b{display:block;font-size:13.5px;color:#2f6b3a}.tagq span{display:block;color:#5b6b5b}
-
-/* 2026-12: 전보도우미 4번 탭 가독성 및 단일 세로 흐름 */
-.rrow{min-height:58px}
-.rn b{font-size:18px}
-.rn small{font-size:14px;line-height:1.5}
-.rm,.rg,.rr .in{font-size:14.5px}
-.rr .rb{padding:8px 16px 16px 48px}
-.facts{font-size:15.5px;line-height:1.85;gap:6px 14px}
-.rr .rb .note{font-size:14.5px;line-height:1.7;margin:2px 0 8px}
-.whys span{font-size:13.5px;padding:3px 10px}
-.tagq{font-size:15px;line-height:1.8;margin:12px 0 8px}
-.tagq>b{font-size:16px;margin-bottom:3px}
-.tagq span{font-size:14.5px}
-.tagtg .tgl.sm{font-size:14px;padding:4px 10px}
-.maps{font-size:14px;line-height:1.8}
-
-/* 4번 탭: 조건 설정과 추천 결과를 한 흐름으로 배치 */
-.pickcols{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:0}
-.pickcols>div{position:static!important;height:auto!important;max-height:none!important;overflow:visible!important;padding-right:0!important;overscroll-behavior:auto;scrollbar-gutter:auto}
-.pickcols .res{position:static!important;top:auto!important;margin-top:0}
-.pickcols .rlist{max-height:none!important;overflow:visible!important}
-
-@media (max-width:760px){
-  .rn b{font-size:17px}
-  .rn small{font-size:13.5px}
-  .facts{font-size:15px}
-  .tagq{font-size:14.5px}
-  .tagq>b{font-size:15.5px}
-}
-
-
-/* 2026-12: 4번 탭 안내문 가독성 및 여백 압축, 조건 한 줄 정렬 */
-.rhead{
-  font-size:14px!important;
-  font-weight:600;
-  padding:5px 8px 4px;
-  margin-top:4px;
-}
-.rhead span{font-size:14px!important}
-.pickcols{gap:8px!important}
-.pickcols .card{padding:14px!important;margin-bottom:8px}
-.pickcols .card h3{margin-bottom:6px}
-.pickcols .card p{margin:4px 0 6px}
-.pickcols .grp{margin:6px 0 4px!important}
-.pickcols .crit{
-  display:flex!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  gap:6px!important;
-  padding:6px 0!important;
-}
-.pickcols .crit>div:first-child{
-  display:flex;
-  flex:1 1 auto;
-  min-width:0;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:3px 5px;
-}
-.pickcols .crit>div:first-child>b{
-  font-size:14px;
-  line-height:1.3;
-  min-width:0;
-}
-.pickcols .crit>div:first-child>select{
-  max-width:150px;
-  margin-left:2px;
-}
-.pickcols .crit>div:first-child>small{
-  flex-basis:100%;
-  font-size:12px;
-  line-height:1.35;
-}
-.pickcols .crit>.cr{
-  display:flex;
-  flex:0 0 auto;
-  flex-wrap:nowrap!important;
-  align-items:center;
-  gap:4px;
-  margin-left:auto;
-}
-.pickcols .crit .w4{
-  display:flex;
-  flex-wrap:nowrap!important;
-  white-space:nowrap;
-}
-.pickcols .crit .w4 button{
-  flex:0 0 auto;
-  white-space:nowrap;
-  font-size:11.5px;
-  padding:5px 6px;
-}
-.pickcols .crit .x{
-  flex:0 0 28px;
-  width:28px;
-  height:28px;
-  padding:0;
-}
-@media(max-width:760px){
-  .rhead{font-size:13.5px!important;padding:4px 6px}
-  .rhead span{font-size:13.5px!important}
-  .pickcols .card{padding:11px!important;margin-bottom:7px}
-  .pickcols .crit{gap:4px!important;padding:5px 0!important}
-  .pickcols .crit>div:first-child>b{font-size:12.5px}
-  .pickcols .crit>div:first-child>select{max-width:112px;font-size:11.5px;padding:4px}
-  .pickcols .crit .w4 button{font-size:10px;padding:5px 3px}
-  .pickcols .crit .x{width:24px;height:26px;flex-basis:24px}
-  .pickcols .crit>div:first-child>small{font-size:11px}
-}
-@media(max-width:370px){
-  .pickcols .crit .w4 button{font-size:9.5px;padding:5px 2px}
-  .pickcols .crit .x{width:22px;flex-basis:22px}
-}
-
 </style>
 </head>
 <body>
