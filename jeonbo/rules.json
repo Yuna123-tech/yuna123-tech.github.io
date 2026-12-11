@@ -2775,74 +2775,9 @@
 "msg": "14) 6학년 + 20) 1학년 담임은 합해서 3점을 넘을 수 없어요."
 }
 ],
-"conflicts": [
-{
-"ids": [
-"subj",
-"excel"
-]
-},
-{
-"ids": [
-"g6",
-"excel"
-]
-},
-{
-"ids": [
-"subj",
-"head"
-]
-},
-{
-"ids": [
-"excel",
-"head"
-]
-},
-{
-"ids": [
-"subj",
-"violence"
-]
-},
-{
-"ids": [
-"excel",
-"violence"
-]
-},
-{
-"ids": [
-"head",
-"violence"
-]
-},
-{
-"ids": [
-"after",
-"welfare"
-]
-},
-{
-"ids": [
-"defer50",
-"yeongdo"
-]
-}
-],
-"warnings": [
-{
-"ids": [
-"g6",
-"g1",
-"head",
-"violence"
-],
-"need": 2,
-"msg": "16) 보직 · 17) 학폭 경력이 14) · 20) 담임 경력과 같은 해에 겹치면 그 해는 합해서 2점까지만 인정돼요."
-}
-],
+"conflicts": [{"ids":["subj","excel"]},{"ids":["g6","excel"]},{"ids":["subj","head"]},{"ids":["excel","head"]},{"ids":["subj","violence"]},{"ids":["excel","violence"]},{"ids":["head","violence"]},{"ids":["after","welfare"]},{"ids":["defer50","yeongdo"]},{"ids":["g6","head"],"fromMonth":"2018-03","toMonth":"2020-02"},{"ids":["g6","violence"],"fromMonth":"2019-03","toMonth":"2023-02"}],
+"annualCaps": [{"ids":["g6","head"],"cap":2,"startMonth":3,"fromMonth":"2020-03"},{"ids":["g6","violence"],"cap":2,"startMonth":3,"fromMonth":"2023-03"},{"ids":["g1","head"],"cap":2,"startMonth":3,"fromMonth":"2025-03"},{"ids":["g1","violence"],"cap":2,"startMonth":3,"fromMonth":"2025-03"}],
+"warnings": [],
 "yearRule": "가산점의 '1년' 항목은 근무 기간 만 6개월 이상이면 1년으로 봐요.",
 "schedule": [
 [
