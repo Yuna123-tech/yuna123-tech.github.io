@@ -204,18 +204,28 @@ footer .src{font-size:11px}
   .pickcols>div>.card{min-width:0;width:100%;max-width:100%}
 }
 
-/* 작은 화면·태블릿(브라우저 데스크톱 보기 포함): 메뉴와 본문을 세로로 정렬해 가로 잘림 방지 */
-@media (max-width:1000px){
-  .wrap{grid-template-columns:minmax(0,1fr)!important;max-width:760px;margin:8px auto;padding:0 12px;gap:8px}
-  #rail{flex-direction:row;overflow-x:auto;position:sticky;top:52px;scrollbar-width:none;margin:0 -12px;padding:6px 12px!important;z-index:4;background:var(--bg);gap:4px}
-  #rail::-webkit-scrollbar{display:none}
-  .step{flex:none;padding:6px 10px;font-size:13px}
-  .step b{width:26px;height:26px;font-size:12px}
-  .step .stamp{width:34px;height:34px;font-size:9px}
-  .cols,.bgrid,.ckgrid,.hopecols,.pickcols{grid-template-columns:minmax(0,1fr)!important}
+/* 761~1099px: 태블릿 가로·작은 노트북에서도 기존 좌우 2단 구성 유지 */
+@media (min-width:761px) and (max-width:1099px){
+  .wrap{grid-template-columns:190px minmax(0,1fr);max-width:100%;padding:0 14px;gap:14px}
+  #rail{flex-direction:column;position:sticky;top:60px;overflow:visible}
+  .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .bgrid,.ckgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .hopecols{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)!important}
+  .pickcols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;align-items:start}
   .cols>div,.pickcols>div,.hopecols>div{min-width:0;width:100%;max-width:100%}
+  .pickcols>div{height:calc(100vh - 150px);max-height:calc(100vh - 150px);min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px;box-sizing:border-box}
+  .pickcols>div>.card{min-width:0;width:100%;max-width:100%}
+  .pickcols .res{position:static!important;top:auto!important}
+  .pickcols .rlist{max-height:none!important;overflow:visible!important}
   .card{min-width:0;max-width:100%}
-  body{overflow-x:hidden}
+}
+/* 1100px 이상 PC: 4번 탭 좌우 패널 각각 독립 스크롤 */
+@media (min-width:1100px){
+  .pickcols{align-items:start!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}
+  .pickcols>div{min-width:0;min-height:0;width:100%;height:calc(100vh - 150px);max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px;box-sizing:border-box}
+  .pickcols>div>.card{min-width:0;width:100%;max-width:100%}
+  .pickcols .res{position:static!important;top:auto!important}
+  .pickcols .rlist{max-height:none!important;overflow:visible!important}
 }
 </style>
 </head>
