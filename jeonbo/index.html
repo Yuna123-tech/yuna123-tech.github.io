@@ -242,6 +242,18 @@ footer .src{font-size:11px}
   .tagq>b{font-size:15.5px}
 }
 
+.pickcols .card:has(> .crit){container-type:inline-size}
+.pickcols .crit{display:grid;grid-template-columns:minmax(0,1fr) 270px;align-items:center;gap:8px 12px}
+.pickcols .crit > div:first-child{min-width:0;overflow-wrap:anywhere}
+.pickcols .crit select{max-width:100%;margin-left:0}
+.pickcols .cr{display:grid;grid-template-columns:minmax(0,1fr) 30px}
+.pickcols .w4{display:grid;grid-template-columns:1.25fr .8fr .8fr 1.25fr}
+.pickcols .w4 button{white-space:nowrap;padding-inline:2px}
+@container (max-width:430px){
+  .pickcols .crit{grid-template-columns:minmax(0,1fr)}
+  .pickcols .cr{width:min(100%,270px)}
+}
+
 </style>
 </head>
 <body>
