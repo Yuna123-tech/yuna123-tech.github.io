@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AtGY0aas2nGjEmF1pHxurvTBwHEPDMZOR/Tpy1Xa/Z4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0Aswm6M3zZSEkv96VigzFT5JrEJx48iwUSRjuiC3ZOI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -255,6 +255,7 @@ footer .src{font-size:11px}
 }
 
 .pickcols .rhead small{display:block;margin-top:2px;color:var(--ink);font-size:13px;font-weight:700;line-height:1.35}
+.pickcols .tagq{margin:14px 0 8px;line-height:1.5}.pickcols .tagq span{margin-top:4px}.pickcols .tag-note{margin:8px 0 12px;color:var(--mut);font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1195,7 +1196,7 @@ VIEWS.pick = () => {
       <div class="facts">${c && c.km != null ? `<span>🏠 ${c.km.toFixed(1)}km</span><span>🚌 버스 · 지하철 ${c.transit}분 안팎</span><span>🚗 차 ${c.car}분 안팎</span>${c.walk != null ? `<span>🚶 걸어서 ${c.walk}분</span>` : ""}` : ""}${c && c.st ? `<span>🚇 ${esc(stName(c.st.n))} 걸어서 ${c.st.walk}분</span>` : ""}
       ${x.b ? `<span>🏫 ${x.b.cls2 ?? "?"}학급${x.b.diff ? ` (${x.b.diff > 0 ? "+" : ""}${x.b.diff})` : ""}</span><span>👥 전입 가능 ${x.b.G ?? 0}명</span>${x.b.B != null ? `<span>🔄 나가는 사람 ${x.b.B}명</span>` : ""}${x.b.head ? `<span>👔 부장 ${esc(x.b.head)}</span>` : ""}` : ""}</div>
       ${x.why.length ? `<div class="whys">${x.why.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
-      ${Object.keys(R.tags || {}).some(t => tagKind(t) !== "auto") ? `<div class="tagq"><b>☑ 이 학교에 해당하면 체크</b><span>· 3번에서 비중을 준 조건 → 위로 올라가요</span><span>· 2번에서 ‘빼기’ 한 조건 → 목록에서 빠져요</span><span>· 다 체크했으면 목록 위 <b>🔄 다시 정렬</b></span></div><div class="tagtg">${Object.keys(R.tags).filter(t => tagKind(t) !== "auto").map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div>` : ""}
+      ${Object.keys(R.tags || {}).some(t => tagKind(t) !== "auto") ? `<div class="tagq"><b>이 학교에 해당하는 조건을 체크하세요</b><span>체크를 마치면 목록 위 <b>‘체크한 조건 반영해서 다시 정렬’</b>을 눌러 주세요.</span></div><div class="tagtg">${Object.keys(R.tags).filter(t => tagKind(t) !== "auto").map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div><p class="tag-note">3번에서 비중을 준 조건은 정렬 점수에 반영돼요. 2번에서 ‘빼기’로 설정한 조건에 해당하면 목록에서 제외돼요.</p>` : ""}
       ${g ? mapLinks(x.s, g) : ""}</div>` : ""}</li>`;
   };
   return `
