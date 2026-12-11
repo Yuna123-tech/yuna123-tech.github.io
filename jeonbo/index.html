@@ -193,6 +193,44 @@ footer .src{font-size:11px}
 
 @media print{header,#rail,#score,.navb,.actions,footer,#toast{display:none!important}.wrap{display:block;margin:0}.card{border:0;padding:0}body{background:#fff}}
 .tagq{margin:10px 0 4px;font-size:13px;line-height:1.5;color:#3d5a3d}.tagq>b{display:block;font-size:13.5px;color:#2f6b3a}.tagq span{display:block;color:#5b6b5b}
+
+/* 2026-12: 전보도우미 4번 탭 가독성 및 양쪽 스크롤 균형 */
+.rrow{min-height:58px}
+.rn b{font-size:18px}
+.rn small{font-size:14px;line-height:1.5}
+.rm,.rg,.rr .in{font-size:14.5px}
+.rr .rb{padding:8px 16px 16px 48px}
+.facts{font-size:15.5px;line-height:1.85;gap:6px 14px}
+.rr .rb .note{font-size:14.5px;line-height:1.7;margin:2px 0 8px}
+.whys span{font-size:13.5px;padding:3px 10px}
+.tagq{font-size:15px;line-height:1.8;margin:12px 0 8px}
+.tagq>b{font-size:16px;margin-bottom:3px}
+.tagq span{font-size:14.5px}
+.tagtg .tgl.sm{font-size:14px;padding:4px 10px}
+.maps{font-size:14px;line-height:1.8}
+@media (min-width:1100px){
+  .pickcols{align-items:start}
+  .pickcols>div{
+    position:sticky;
+    top:80px;
+    height:calc(100vh - 100px);
+    max-height:calc(100vh - 100px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+    padding-right:6px;
+  }
+  .pickcols .res{position:static;top:auto}
+  .pickcols .rlist{max-height:none;overflow:visible}
+}
+@media (max-width:760px){
+  .rn b{font-size:17px}
+  .rn small{font-size:13.5px}
+  .facts{font-size:15px}
+  .tagq{font-size:14.5px}
+  .tagq>b{font-size:15.5px}
+}
+
 </style>
 </head>
 <body>
