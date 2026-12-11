@@ -22,7 +22,7 @@ header p{margin:0;opacity:.8;font-size:14px}
 #score span{color:var(--mut)}#score .tot b{color:var(--acc);font-size:24px}
 .wrap{display:grid;grid-template-columns:220px 1fr;gap:20px;max-width:1440px;margin:16px auto;padding:0 24px}
 .cols{display:grid;grid-template-columns:1fr;gap:0 14px;align-items:start}
-.bgrid{display:grid;grid-template-columns:1fr;column-gap:28px}.ckgrid{display:grid;grid-template-columns:1fr;gap:0 12px;align-items:start}
+.bgrid{display:grid;grid-template-columns:1fr;column-gap:28px}.ckgrid{display:grid;grid-template-columns:1fr;gap:0 12px;align-items:stretch}
 .ghostcard{border-style:dashed;background:transparent}
 @media (min-width:1100px){.cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.bgrid,.ckgrid{grid-template-columns:1fr 1fr}.navb{max-width:none}}
 #rail{display:flex;flex-direction:column;gap:2px;position:sticky;top:76px;align-self:start}
@@ -210,7 +210,7 @@ footer .src{font-size:11px}
 .maps{font-size:14px;line-height:1.8}
 @media (min-width:1100px){
   .pickcols{align-items:start}
-  .pickcols>div{
+  .pickcols>div:last-child{
     position:sticky;
     top:80px;
     height:calc(100vh - 100px);
@@ -405,7 +405,7 @@ let cur = "start";
 function nav() {
   let n = 0;
   $("#rail").innerHTML = STEPS.map(([k, t]) => { const alt = k === "rules", lab = k === "start" ? "★" : alt ? "🗺" : ++n;
-    return `<button class="step${k === cur ? " on" : ""}${alt ? " alt" : ""}" data-go="${k}"><b>${lab}</b><span>${alt ? `${esc(CFG.region)} 외 지역 · 새 규정` : t}</span>${stepDone(k) ? `<i class="stamp" title="다 했어요">참잘</i>` : ""}</button>`; }).join("");
+    return `<button class="step${k === cur ? " on" : ""}${alt ? " alt" : ""}" data-go="${k}"><b>${lab}</b><span>${alt ? `${esc(CFG.region)} 외 지역 · 새 규정` : t}</span>${stepDone(k) ? `<i class="stamp" title="완료">완료</i>` : ""}</button>`; }).join("");
 }
 function stepDone(k) {
   const sv = service();
@@ -1213,6 +1213,7 @@ VIEWS.pick = () => {
     ${["auto", "preset", "mine"].map(kind => { const ts = Object.keys(R.tags || {}).concat(kind === "preset" ? Object.keys(CFG.tags || {}).filter(t => !(R.tags || {})[t] && !S.hideCrit.includes("tag:" + t)) : []).filter((t, i, a) => a.indexOf(t) === i && tagKind(t) === kind); if (!ts.length) return "";
       return `<p class="grp">${kind === "auto" ? "주소로 자동 표시되는 조건" : kind === "preset" ? "공문 목록을 붙여 넣으면 쓰는 조건" : "내가 만든 조건 (학교 카드에서 직접 체크)"}</p>` + ts.map(t => `<div class="crit my ${kind}"><div><b>${kind === "auto" ? "📍" : kind === "preset" ? "🏷" : "✍️"} ${esc(t)}</b><small class="muted">${kind === "auto" ? esc(AUTO_NOTE[t] || "") + " · " : ""}${((R.tags || {})[t] || new Set()).size}곳${kind === "preset" ? " · 아래 '학교 목록 붙여 넣기'에 공문 목록을 넣어 주세요" : kind === "mine" ? " · 학교 카드에서 체크해요" : ""}</small></div>
       <div class="cr"><div class="w4">${WLAB.map((l, i) => `<button class="${(P["tag:" + t] || 0) === i ? "on" : ""}" data-w="tag:${esc(t)}" data-v="${i}">${l}</button>`).join("")}</div><button class="x" data-hide="tag:${esc(t)}" aria-label="조건 지우기">✕</button></div></div>`).join(""); }).join("")}
+    <p class="muted small">같은 중요도로 고른 조건은 같은 비중으로 합산돼요. 아주 중요 3 · 중요 2 · 조금 1 · 상관없음 0이며, 학교가 각 조건에 얼마나 맞는지도 점수에 반영돼요.</p>
     <div class="addc"><input id="newTag" placeholder="새 조건 이름 (예: 병설유치원 있음, 아이 학교와 가까움)"><button class="btn main" id="addTag">＋ 조건 추가</button></div>
     ${S.hideCrit.length ? `<p class="small">지운 조건: ${S.hideCrit.map(h => `<button class="chipbtn" data-unhide="${esc(h)}">↺ ${esc(h.startsWith("tag:") ? h.slice(4) : (CRIT.find(c => c[0] === h) || [0, h])[1].replace(/^\S+\s/, ""))}</button>`).join(" ")}</p>` : ""}
     <details class="howto"><summary>📋 학교 목록 붙여 넣기 (공문 목록이 있을 때)</summary>
@@ -1254,7 +1255,26 @@ BIND.pick = () => {
   on("#fZero", "change", e => { S.flt.noZero = e.target.checked; render(); });
   on("#fDown", "change", e => { S.flt.noDown = e.target.checked; render(); });
   on("[data-fm]", "change", e => { S.flt.tagMode = S.flt.tagMode || {}; S.flt.tagMode[e.target.dataset.fm] = e.target.value; render(); });
-  on("[data-w]", "click", e => { S.pf[e.currentTarget.dataset.w] = +e.currentTarget.dataset.v; render(); });
+  on("[data-w]", "click", e => {
+    const { w, v } = e.currentTarget.dataset;
+    const { scrollX, scrollY } = window;
+    const resultsScroll = $(".pickcols > div:last-child").scrollTop;
+    const listScroll = $(".rlist")?.scrollTop ?? 0;
+    const showResort = !$("#resort").hidden;
+    const openHelp = $(".pickcols .howto").open;
+    const draftTag = $("#newTag").value;
+    S.pf[w] = +v;
+    render();
+    $(".pickcols .howto").open = openHelp;
+    $("#newTag").value = draftTag;
+    $("#resort").hidden = !showResort;
+    $(".pickcols > div:last-child").scrollTop = resultsScroll;
+    const list = $(".rlist");
+    if (list) list.scrollTop = listScroll;
+    $$("[data-w]").find(button => button.dataset.w === w && button.dataset.v === v)
+      ?.focus({ preventScroll: true });
+    window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+  });
   on("#sizeDir", "change", e => { S.pf.sizeDir = e.target.value; render(); });
   on("#gradeDir", "change", e => { S.pf.gradeDir = e.target.value; render(); });
   on("[data-tag]", "change", e => { S.tagText[e.target.dataset.tag] = e.target.value; render(); });
