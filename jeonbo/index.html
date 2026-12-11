@@ -203,6 +203,20 @@ footer .src{font-size:11px}
   .pickcols>div{min-width:0;width:100%}
   .pickcols>div>.card{min-width:0;width:100%;max-width:100%}
 }
+
+/* 작은 화면·태블릿(브라우저 데스크톱 보기 포함): 메뉴와 본문을 세로로 정렬해 가로 잘림 방지 */
+@media (max-width:1000px){
+  .wrap{grid-template-columns:minmax(0,1fr)!important;max-width:760px;margin:8px auto;padding:0 12px;gap:8px}
+  #rail{flex-direction:row;overflow-x:auto;position:sticky;top:52px;scrollbar-width:none;margin:0 -12px;padding:6px 12px!important;z-index:4;background:var(--bg);gap:4px}
+  #rail::-webkit-scrollbar{display:none}
+  .step{flex:none;padding:6px 10px;font-size:13px}
+  .step b{width:26px;height:26px;font-size:12px}
+  .step .stamp{width:34px;height:34px;font-size:9px}
+  .cols,.bgrid,.ckgrid,.hopecols,.pickcols{grid-template-columns:minmax(0,1fr)!important}
+  .cols>div,.pickcols>div,.hopecols>div{min-width:0;width:100%;max-width:100%}
+  .card{min-width:0;max-width:100%}
+  body{overflow-x:hidden}
+}
 </style>
 </head>
 <body>
@@ -377,7 +391,7 @@ let cur = "start";
 function nav() {
   let n = 0;
   $("#rail").innerHTML = STEPS.map(([k, t]) => { const alt = k === "rules", lab = k === "start" ? "★" : alt ? "🗺" : ++n;
-    return `<button class="step${k === cur ? " on" : ""}${alt ? " alt" : ""}" data-go="${k}"><b>${lab}</b><span>${alt ? `${esc(CFG.region)} 외 지역 · 새 규정` : t}</span>${stepDone(k) ? `<i class="stamp" title="다 했어요">참잘</i>` : ""}</button>`; }).join("");
+    return `<button class="step${k === cur ? " on" : ""}${alt ? " alt" : ""}" data-go="${k}"><b>${lab}</b><span>${alt ? `${esc(CFG.region)} 외 지역 · 새 규정` : t}</span>${stepDone(k) ? `<i class="stamp" title="다 했어요">완료</i>` : ""}</button>`; }).join("");
 }
 function stepDone(k) {
   const sv = service();
