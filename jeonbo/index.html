@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zDe4GFZ/pW7fg81hJosGvv3hYO48zw+RKtkYhbBx4eQ='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5rTxRey4umteZodgGacMjgd35p6GmG3C3HndDYMHkj8='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -176,7 +176,7 @@ body{line-height:1.65}
 @media (max-width:760px){.rhead,.rrow{grid-template-columns:24px 1fr 84px 36px 52px;gap:5px}.rm{white-space:normal;font-size:12px}.rr .rb{padding-left:12px}.rlist{max-height:65vh}}
 .step.alt{border:1.5px solid #d6bfa3;background:#f6ede2;color:#7a5230;margin:0 0 10px;font-weight:600}.step.alt b{background:#8a5a33;color:#fff}.step.alt:hover{background:#efe2d2}.step.alt.on{background:#7a5230;color:#fff;border-color:#7a5230}.step.alt.on b{background:#f6ede2;color:#7a5230}
 header h1{display:flex;align-items:center;gap:8px}#logo{width:34px;height:34px;border-radius:50%;background:#fff;padding:2px}
-.ftip{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:6px 14px 6px 6px;background:#fff;border:1.5px solid #cfe5d6;border-radius:999px 18px 18px 999px;max-width:760px}
+.ftip{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:6px 14px 6px 6px;background:#fff;border:1.5px solid #cfe5d6;border-radius:18px}
 .ftip img{width:52px;height:52px;flex:none}.ftip p{margin:0;font-size:14.5px;line-height:1.5}.ftip b{display:block;font-size:12px;color:var(--acc)}
 .stamp{font-style:normal;font-size:10px;font-weight:900;color:#c8372d;border:2px solid #c8372d;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;transform:rotate(-14deg);line-height:1;flex:none;letter-spacing:-1px;background:#fff8}
 .step.on .stamp{color:#ffb4ad;border-color:#ffb4ad;background:none}
@@ -262,6 +262,9 @@ footer .src{font-size:11px}
 .pref-options .pref-text{min-width:0;overflow-wrap:anywhere;line-height:1.45}
 .pref-options .pref-text span{display:block;margin-top:4px;color:var(--mut);font-size:13px}
 .pref-options .chk > small{padding:2px 7px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;white-space:nowrap}
+.pickcols .rhead{text-align:center}
+.pickcols .rhead small{white-space:normal;overflow-wrap:anywhere}
+.pickcols details.tagq > summary{cursor:pointer;color:var(--acc);font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -1207,8 +1210,10 @@ VIEWS.pick = () => {
   const gus = [...new Set(dongList().map(d => d[0]))], [hg, hd] = (S.home || "|").split("|");
   const b = office && BASIC[office];
   const zs = office ? zonesOf(office) : [];
+  const pastedTags = Object.fromEntries(Object.entries(S.tagText).map(([t, value]) => [t, new Set(parseTagText(value).ok)]));
   const card = (x, i) => {
     const c = x.c, hi = hopeIndex(x.k), g = geoOf(x.k), open_ = UI.openRow === x.k;
+    const editableTags = Object.keys(R.tags).filter(t => tagKind(t) !== "auto");
     return `<li class="rr${open_ ? " open" : ""}${hi >= 0 ? " inh" : ""}"><div class="rrow" data-open="${esc(x.k)}">
       <span class="rk">${i + 1}</span>
       <span class="rn"><b>${esc(x.s.n)}</b> <span class="badge g${esc(x.g)}">${esc(x.g)}</span><small>${esc(x.s.z)}구역${x.s.note ? " · ⚠" : ""}</small></span>
@@ -1220,7 +1225,8 @@ VIEWS.pick = () => {
       <div class="facts">${c && c.km != null ? `<span>🏠 ${c.km.toFixed(1)}km</span><span>🚌 버스 · 지하철 ${c.transit}분 안팎</span><span>🚗 차 ${c.car}분 안팎</span>${c.walk != null ? `<span>🚶 걸어서 ${c.walk}분</span>` : ""}` : ""}${c && c.st ? `<span>🚇 ${esc(stName(c.st.n))} 걸어서 ${c.st.walk}분</span>` : ""}
       ${x.b ? `<span>🏫 ${x.b.cls2 ?? "?"}학급${x.b.diff ? ` (${x.b.diff > 0 ? "+" : ""}${x.b.diff})` : ""}</span><span>👥 전입 가능 ${x.b.G ?? 0}명</span>${x.b.B != null ? `<span>🔄 나가는 사람 ${x.b.B}명</span>` : ""}${x.b.head ? `<span>👔 부장 ${esc(x.b.head)}</span>` : ""}` : ""}</div>
       ${x.why.length ? `<div class="whys">${x.why.map(w => `<span>${esc(w)}</span>`).join("")}</div>` : ""}
-      ${Object.keys(R.tags || {}).some(t => tagKind(t) !== "auto") ? `<div class="tagq"><b>이 학교에 해당하는 조건을 체크하세요</b><span>체크를 마치면 목록 위 <b>‘체크한 조건 반영해서 다시 정렬’</b>을 눌러 주세요.</span></div><div class="tagtg">${Object.keys(R.tags).filter(t => tagKind(t) !== "auto").map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div><p class="tag-note">3번에서 비중을 준 조건은 정렬 점수에 반영돼요. 2번에서 ‘빼기’로 설정한 조건에 해당하면 목록에서 제외돼요.</p>` : ""}
+      ${x.tags.some(t => pastedTags[t]?.has(x.k)) ? `<p class="tag-note"><b>붙여 넣은 목록에서 자동 반영</b> · ${x.tags.filter(t => pastedTags[t]?.has(x.k)).map(esc).join(" · ")}</p>` : ""}
+      ${editableTags.length ? `<details class="tagq"><summary>조건 직접 추가·수정하기</summary><p class="tag-note">목록에 없는 학교의 조건을 추가하거나 기존 체크를 수정할 때 사용하세요. 변경한 경우에만 목록 위 <b>‘체크한 조건 반영해서 다시 정렬’</b>을 눌러 주세요.</p><div class="tagtg">${editableTags.map(t => `<label class="tgl sm"><input type="checkbox" data-tt="${esc(t)}" data-k="${esc(x.k)}" ${x.tags.includes(t) ? "checked" : ""}>${esc(t)}</label>`).join("")}</div></details>` : ""}
       ${g ? mapLinks(x.s, g) : ""}</div>` : ""}</li>`;
   };
   return `
@@ -1266,6 +1272,7 @@ VIEWS.pick = () => {
     <div class="addc"><input id="newTag" placeholder="새 조건 이름 (예: 병설유치원 있음, 아이 학교와 가까움)"><button class="btn main" id="addTag">＋ 조건 추가</button></div>
     ${S.hideCrit.length ? `<p class="small">지운 조건: ${S.hideCrit.map(h => `<button class="chipbtn" data-unhide="${esc(h)}">↺ ${esc(h.startsWith("tag:") ? h.slice(4) : (CRIT.find(c => c[0] === h) || [0, h])[1].replace(/^\S+\s/, ""))}</button>`).join(" ")}</p>` : ""}
     <details class="howto"><summary>📋 학교 목록 붙여 넣기 (공문 목록이 있을 때)</summary>
+      <p class="small">찾은 학교는 선택한 중요도와 필터에 따라 자동으로 반영돼요.</p>
       <p class="muted small">공문 목록을 그대로 복사해 붙여 넣어도 돼요. '대연', '대연초', '대연초등학교', '1. 부산대연초등학교'처럼 써도 알아들어요. 쉼표 · 줄바꿈 · 표에서 복사한 칸 모두 괜찮아요.</p>
       ${[...new Set([...Object.keys(CFG.tags || {}), ...Object.keys(S.tagText)])].filter(t => !S.hideCrit.includes("tag:" + t)).map(t => { const r = parseTagText(S.tagText[t] || ""); return `<label class="f">${esc(t)}<textarea rows="3" data-tag="${esc(t)}" placeholder="예: 대연초, 용호초등학교, 양정">${esc(S.tagText[t] || "")}</textarea>${S.tagText[t] ? `<small class="${r.bad.length ? "badn" : "okn"}">✓ ${r.ok.length}곳 알아들었어요${r.bad.length ? ` · 못 찾은 이름: ${esc(r.bad.slice(0, 8).join(", "))}${r.bad.length > 8 ? " 외" : ""} (다른 교육지원청 학교이거나 오타일 수 있어요)` : ""}</small>` : ""}</label>`; }).join("")}</details>
   </section></div>
