@@ -193,6 +193,14 @@ footer .src{font-size:11px}
 
 @media print{header,#rail,#score,.navb,.actions,footer,#toast{display:none!important}.wrap{display:block;margin:0}.card{border:0;padding:0}body{background:#fff}}
 .tagq{margin:10px 0 4px;font-size:13px;line-height:1.5;color:#3d5a3d}.tagq>b{display:block;font-size:13.5px;color:#2f6b3a}.tagq span{display:block;color:#5b6b5b}
+
+/* PC 화면에서 각 탭의 기존 좌우 배치를 유지 */
+@media (min-width:761px){
+  .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
+  .bgrid,.ckgrid{grid-template-columns:1fr 1fr!important}
+  .hopecols{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)!important}
+  .pickcols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}
+}
 </style>
 </head>
 <body>
