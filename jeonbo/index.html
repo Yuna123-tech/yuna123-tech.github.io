@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hyCxzbEZMOL4+bLVaeaec90thj3fc6OsTpP5hjrWg70='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tByJ18HiD7aNHzIxOPEcUJv5h4PDSTjiS0Y5OIsvEXI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -428,10 +428,11 @@ function reviewBonusPeriods(raw, warns) {
     return [...first].filter(m => m >= from && m <= to && second.has(m));
   };
   const incomplete = new Set();
-  let conflict = false;
+  let conflict = false, checked = 0;
   for (const rule of conflicts.filter(active)) {
     const both = overlap(rule);
     if (both === null) { incomplete.add(label(rule)); continue; }
+    checked++;
     if (both.length) {
       conflict = true;
       warns.push(`${label(rule)}: 중복 금지 기간이 ${both.length}개월 겹쳐요. 인정받을 경력을 선택하고 개월 수와 기간을 조정해 주세요.`);
@@ -442,6 +443,7 @@ function reviewBonusPeriods(raw, warns) {
   for (const rule of caps.filter(active)) {
     const both = overlap(rule);
     if (both === null) { incomplete.add(label(rule)); continue; }
+    checked++;
     const start = (rule.startMonth || 3) - 1;
     const year = m => Math.floor((m - start) / 12);
     for (const y of new Set(both.map(year))) {
@@ -462,7 +464,7 @@ function reviewBonusPeriods(raw, warns) {
   }
   if (incomplete.size) warns.push(`기간 확인이 끝나지 않았어요. 다른 항목과 함께 입력한 경력의 시작·종료 월을 입력하세요. ${[...incomplete].join(" / ")}`);
   if (needsManualCap) warns.push("중복 금지나 복수의 상한이 함께 걸려 있어요. 인정 기간과 최종 점수를 확인해 주세요.");
-  return { cut: [...annualCuts.values()].reduce((sum, y) => sum + y.cut, 0), pending: !!(incomplete.size || conflict || needsManualCap) };
+  return { cut: [...annualCuts.values()].reduce((sum, y) => sum + y.cut, 0), pending: !!(incomplete.size || conflict || needsManualCap), checked };
 }
 function bonusCalc() {
   const items = [], warns = [];
@@ -485,12 +487,19 @@ function bonusCalc() {
     if (sum > c.cap) { cut += sum - c.cap; warns.push(c.msg + ` (지금 ${fmt(sum)}점 → ${c.cap}점)`); }
   }
   const periodReview = reviewBonusPeriods(raw, warns);
+  const capCollision = !!(cut && periodReview.cut);
+  const rulesPending = UI.imported && !UI.rulesReviewed;
   if (periodReview.pending) warns.unshift("기간 중복 검토 전 점수예요. 아래 확인 사항을 정리한 뒤 결과를 사용하세요.");
   else if (!cut) cut += periodReview.cut;
   else if (periodReview.cut) warns.unshift("합계 상한과 연간 상한이 함께 걸려 있어요. 중복 차감을 피하려면 NEIS에서 인정 점수를 확인하세요.");
   for (const w of CFG.warnings || []) if (w.ids.filter(i => raw[i]).length >= (w.need || 2)) warns.push(w.msg);
   const total = r1(items.reduce((s, x) => s + x.p, 0) - cut);
-  return { items, warns, total, cut };
+  return { items, warns, total, cut, checked: periodReview.checked, pending: periodReview.pending || capCollision || rulesPending, rulesPending };
+}
+function bonusReviewStatus(bn) {
+  if (bn.pending) return `<p class="warn">⚠ 확인 전 점수${bn.rulesPending ? ` · <button class="linkbtn" data-go="rules">지역 규정 대조하기</button>` : ""}</p>`;
+  if (bn.checked) return `<p class="ok">입력한 기간으로 중복·연간 상한 ${bn.checked}개 조건을 점검했어요.</p>`;
+  return `<p class="muted small">입력한 항목 중 기간을 대조할 중복 조합이 없어요.</p>`;
 }
 function hopeCheck() {
   const sv = service(), me = bySchoolKey(S.school), warns = [];
@@ -560,7 +569,7 @@ function schoolBadge(s) {
 function scoreBar() {
   const sv = service(), rk = rankScore(), bn = bonusCalc();
   const total = r1((sv ? sv.points : 0) + (rk || 0) + bn.total);
-  $("#score").innerHTML = `<div><small>급지점</small><b>${sv && sv.g ? fmt(sv.points) : "–"}</b></div><span>+</span><div><small>근평 순위점</small><b>${rk != null ? fmt(rk) : "–"}</b></div><span>+</span><div><small>가산점</small><b>${fmt(bn.total)}</b></div><span>=</span><div class="tot"><small>사정 점수(추정)</small><b>${fmt(total)}</b></div>`;
+  $("#score").innerHTML = `<div><small>급지점</small><b>${sv && sv.g ? fmt(sv.points) : "–"}</b></div><span>+</span><div><small>근평 순위점</small><b>${rk != null ? fmt(rk) : "–"}</b></div><span>+</span><div><small>가산점</small><b>${fmt(bn.total)}</b></div><span>=</span><div class="tot"><small>${bn.pending ? "사정 점수(확인 전)" : "사정 점수(추정)"}</small><b>${fmt(total)}</b></div>`;
 }
 
 const TIPS = {
@@ -568,7 +577,7 @@ const TIPS = {
   rules: ["wave", "다른 지역 선생님도 환영해요. 우리 지역 규정 PDF만 있으면 돼요."],
   base: ["think", "발령 연월과 휴직 기간은 인사기록카드에서 확인하면 정확해요."],
   rank: ["think", "근평 순위는 교감 선생님이 정해요. 여기서는 미리 짐작만 해 봐요."],
-  bonus: ["surprise", "같은 기간에 겹치는 가산점은 하나만 인정돼요. 노란 경고를 꼭 보세요!"],
+  bonus: ["surprise", "같은 기간이라도 항목과 학년도에 따라 중복 기준이 달라요. 가산점 점검 결과를 확인하세요."],
   pick: ["happy", "거리만 보지 말고 전입 가능 인원도 같이 보면 좋아요."],
   hope: ["thumb", "가장 가고 싶은 곳이 1순위! 칸은 모두 채워야 해요."],
   check: ["surprise", "교직수당가산금(1) 칸은 잘못 고르기 쉬워요. 꼭 한 번 더 보세요."],
@@ -678,7 +687,8 @@ const VIEWS = {
     ${(CFG.bonusLater || []).length ? `<ul class="later">${CFG.bonusLater.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
   </section>
   <section class="card result"><h3>가산점 합계 <b class="big">${fmt(bc.total)}점</b></h3>
-    ${bc.warns.length ? `<ul class="warns">${bc.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : "<p class='muted'>겹치거나 넘치는 항목은 없어요.</p>"}</section>
+    ${bonusReviewStatus(bc)}
+    ${bc.warns.length ? `<ul class="warns">${bc.warns.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}</section>
   ${navBtns("rank", "pick")}`;
   },
 
@@ -751,7 +761,7 @@ const VIEWS = {
     <div class="explain"><h3>이 메뉴가 필요한 경우</h3>
       <ul class="who"><li><b>${esc(DEFAULT.region)} 선생님</b>이면 필요 없어요. 1번 메뉴부터 바로 쓰세요.</li>
       <li><b>다른 시 · 도 선생님</b>은 우리 지역 규정을 넣어야 급지 · 점수가 맞게 나와요.</li>
-      <li>지역마다 급지 이름 · 학교 목록 · 점수표 · 가산점이 달라서, 규정 PDF를 AI가 읽어 이 앱에 맞게 정리해요.</li></ul></div>
+      <li>지역과 학년도마다 급지·학교·배점이 달라요. 공개 규정 PDF를 정리한 뒤 불러오면 계산과 점검은 브라우저에서 실행돼요.</li></ul></div>
     <ol class="flow"><li class="${UI.s >= 1 ? "done" : ""}"><b>1</b>규정 PDF 준비</li><li class="${UI.s >= 2 ? "done" : ""}"><b>2</b>AI가 읽어서 적용</li><li class="${UI.s >= 3 ? "done" : ""}"><b>3</b>공문과 비교 확인</li></ol>
   </section>
 
@@ -764,8 +774,8 @@ const VIEWS = {
 
   <section class="card stepcard ${UI.s >= 1 ? "" : "dim"}"><div class="sh"><span class="big1">2</span><div><h3>AI에게 읽히기 · 둘 중 하나 고르기</h3><p class="muted small">고른 방법의 순서를 위에서부터 따라 하세요</p></div></div>
     <div class="pick">
-      <button class="pk${m === 1 ? " on" : ""}" data-m="1"><b>🔑 A. API 키로 바로</b><span>키를 한 번 만들어 두면 이 화면에서 버튼 하나로 끝나요</span><small>처음 5분 · 다음부터 2분</small></button>
-      <button class="pk${m === 2 ? " on" : ""}" data-m="2"><b>💬 B. 제미나이 채팅으로</b><span>키 없이, 제미나이와 이 화면을 오가며 복사 · 붙여넣기</span><small>약 5분</small></button>
+      <button class="pk${m === 2 ? " on" : ""}" data-m="2"><b>API 키 없이 적용</b><span>AI 무료 채팅에서 공개 공문을 정리하고 결과를 여기에 붙여 넣어요.</span></button>
+      <button class="pk${m === 1 ? " on" : ""}" data-m="1"><b>API 키로 적용</b><span>이미 키가 있는 경우에만 선택하세요. 이용 한도와 요금은 제공 서비스에 따라 달라요.</span></button>
     </div>
     <p class="muted small">같은 지역 선생님께 받은 <b>규정 파일(.json)</b>이 있으면 AI 없이 바로 열 수 있어요 → <label class="linklike">파일 열기<input type="file" id="cfgFile" accept=".json,application/json" hidden></label></p>
     ${m === 1 ? A_STEPS() : B_STEPS()}
@@ -775,6 +785,7 @@ const VIEWS = {
   <section class="card stepcard ${UI.s >= 2 ? "" : "dim"}"><div class="sh"><span class="big1">3</span><div><h3>공문과 비교해서 확인하기</h3><p class="muted small">AI가 읽은 배점·중복 규칙을 공문과 대조하세요</p></div></div>
     <ol class="plain num"><li>맨 위 배지가 우리 지역 · 학년도로 바뀌었나요?</li><li>1번 메뉴에서 우리 학교가 검색되고 급지가 맞나요? 급지점표가 공문과 같나요?</li><li>3번 메뉴의 가산점 항목 · 최대 점수 · 중복 금지와 연간 상한이 공문과 같나요?</li><li>6번 메뉴의 일정이 공문 날짜와 같나요?</li></ol>
     <p class="muted small">다르면 2단계를 한 번 더 하거나, 공문을 기준으로 판단하세요.</p>
+    ${applied ? regionalRuleReview() : ""}
     <h3>💾 다음에 또 쓰거나 동료에게 주려면</h3>
     <p class="small">아래 버튼으로 <b>규정 파일</b>을 받아 두면, 다음엔 2단계의 '파일 열기'로 바로 불러올 수 있어요. 같은 지역 선생님께 보내 드려도 돼요. (규정만 들어 있고 선생님 입력 내용은 들어가지 않아요)</p>
     <div class="actions"><button class="btn" id="dl">💾 규정 파일 받기</button><button class="btn ghost" id="toBusan">↩ 처음 규정(${esc(DEFAULT.region)} ${esc(DEFAULT.year)})으로</button></div>
@@ -783,10 +794,22 @@ const VIEWS = {
   }
 };
 
-const UI = { m: 1, s: 0, openRow: "" };
+const UI = { m: 2, s: 0, openRow: "", imported: false, rulesReviewed: false };
 const DEFAULT_REF = () => DEFAULT;
 const EXT = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
 const WHERE = { here: '<i class="where here">이 화면</i>', studio: '<i class="where ext">새 탭 · AI Studio</i>', gem: '<i class="where gem">새 탭 · 제미나이</i>' };
+function regionalRuleReview() {
+  const labels = new Map(CFG.bonuses.map(b => [b.id, b.label]));
+  const rows = [
+    ...(CFG.conflicts || []).map(r => [r, "중복 금지"]),
+    ...(CFG.annualCaps || []).map(r => [r, `연 ${r.cap}점 상한 · ${r.startMonth}월부터 연간 계산`]),
+    ...(CFG.sumCaps || []).map(r => [r, `전체 합계 ${r.cap}점 상한`])
+  ];
+  return `<section class="card"><h3>불러온 가산점 규칙</h3>
+    ${rows.length ? `<ul>${rows.map(([r, description]) => `<li><b>${esc(r.ids.map(id => labels.get(id) || id).join(" · "))}</b> · ${esc(description)}${r.fromMonth || r.toMonth ? ` <small>(${esc(r.fromMonth || "시작 제한 없음")} ~ ${esc(r.toMonth || "종료 제한 없음")})</small>` : ""}</li>`).join("")}</ul>` : `<p class="warn">불러온 파일에 중복 금지나 상한 규칙이 없어요. 공문에서 해당 규칙이 있는지 확인하세요.</p>`}
+    <label class="chk"><input type="checkbox" id="rulesReviewed" ${UI.rulesReviewed ? "checked" : ""}> 지역·학년도와 가산점 중복 기준을 공문과 대조했어요</label>
+  </section>`;
+}
 function A_STEPS() {
   return `<ol class="tl">
     <li>${WHERE.studio}<b>API 키 만들기</b> <small class="muted">(처음 한 번만)</small>
@@ -814,7 +837,7 @@ function B_STEPS() {
     <li>${WHERE.gem}<b>답의 코드 상자 오른쪽 위 '복사' 누르기</b> <small class="muted">{ 로 시작해 } 로 끝나는 긴 글이에요. 중간에 끊기면 '이어서 써 줘'라고 보내세요</small></li>
     <li>${WHERE.here}<b>아래 칸에 붙여 넣고 적용</b><textarea id="cfgText" rows="4" spellcheck="false" placeholder='여기에 붙여 넣기 ({ "region": ... })'></textarea><button class="btn main" id="apply">✔ 적용</button></li>
   </ol>
-  <p class="muted small">제미나이에 올린 PDF는 선생님 계정에서 처리돼요. 공개된 규정 PDF만 올리세요.</p>`;
+  <p class="muted small">무료 채팅의 PDF 첨부 한도는 서비스마다 달라요. 공개 규정 PDF만 올리세요. 규정 JSON으로 불러오면 AI나 API 키 없이 바로 사용할 수 있어요.</p>`;
 }
 function navBtns(p, n) { return `<div class="navb"><button class="btn ghost" data-go="${p}">← 이전</button><button class="btn main" data-go="${n}">다음 →</button></div>`; }
 function gpTable() {
@@ -892,7 +915,8 @@ function summaryHTML() {
    <div><small>급지점</small><b>${d.sv && d.sv.g ? fmt(d.sv.points) : "–"}</b></div>
    <div><small>근평 순위점</small><b>${d.rk != null ? fmt(d.rk) : "–"}</b></div>
    <div><small>가산점</small><b>${fmt(d.bn.total)}</b></div>
-   <div class="tot"><small>사정 점수(추정)</small><b>${fmt(d.total)}</b></div></div>
+   <div class="tot"><small>${d.bn.pending ? "사정 점수(확인 전)" : "사정 점수(추정)"}</small><b>${fmt(d.total)}</b></div></div>
+  ${bonusReviewStatus(d.bn)}
   ${d.bn.items.length ? `<h3>가산점 내역</h3><table class="tbl"><tr><th>항목</th><th>입력</th><th>점수</th><th>NEIS 탭</th></tr>${d.bn.items.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.txt)}</td><td>${fmt(x.p)}</td><td>${esc(x.tab || "")}</td></tr>`).join("")}</table>` : ""}
   <h3>희망학교</h3>${d.hc.filled ? `<ol class="sumhope">${S.hope.map(k => bySchoolKey(k)).map(s => `<li>${s ? `${esc(s.n)} <small>${esc(s.g)} · ${esc(s.o)} ${esc(s.z)}구역</small>` : "<small>(비어 있음)</small>"}</li>`).join("")}</ol>` : "<p class='muted'>아직 안 적었어요.</p>"}
   ${S.zones.filter(Boolean).length ? `<p>희망구역: ${S.zones.filter(Boolean).map(z => esc(z) + "구역").join(" → ")}</p>` : ""}
@@ -976,7 +1000,8 @@ const BIND = {
     on("#apply", "click", () => applyCfg($("#cfgText").value));
     on("#cfgFile", "change", e => { const f = e.target.files[0]; if (!f) return; if (f.size > 3e6) return cfgMsg("파일이 너무 커요."); const r = new FileReader(); r.onload = () => applyCfg(r.result); r.readAsText(f); });
     on("#dl", "click", () => { const b = new Blob([JSON.stringify(CFG, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `전보규정_${CFG.region}_${CFG.year}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
-    on("#toBusan", "click", () => { CFG = JSON.parse(JSON.stringify(DEFAULT)); reset(); UI.s = 0; cfgMsg(`기본 규정(${CFG.region} ${CFG.year})으로 되돌렸어요.`); render(); });
+    on("#rulesReviewed", "change", e => { UI.rulesReviewed = e.target.checked; scoreBar(); });
+    on("#toBusan", "click", () => { CFG = JSON.parse(JSON.stringify(DEFAULT)); reset(); UI.s = 0; UI.imported = UI.rulesReviewed = false; cfgMsg(`기본 규정(${CFG.region} ${CFG.year})으로 되돌렸어요.`); render(); });
     on("#runAI", "click", runAI);
   }
 };
@@ -999,6 +1024,8 @@ function validate(c) {
   if (!Array.isArray(c.schools) || !c.schools.length) err.push("schools(학교 목록)가 없어요.");
   else if (c.schools.some(s => !s || typeof s.n !== "string" || !s.g)) err.push("schools 항목마다 n(학교명), g(급지)가 있어야 해요.");
   if (c.bonuses && !Array.isArray(c.bonuses)) err.push("bonuses는 배열이어야 해요.");
+  if (c.sumCaps != null && (!Array.isArray(c.sumCaps) || c.sumCaps.some(rule => !rule || !Array.isArray(rule.ids) || !Number.isFinite(rule.cap) || rule.cap <= 0))) err.push("sumCaps: 가산점 합계 상한을 확인해 주세요.");
+  if (c.warnings != null && (!Array.isArray(c.warnings) || c.warnings.some(rule => !rule || !Array.isArray(rule.ids) || typeof rule.msg !== "string"))) err.push("warnings: 확인 문구 형식을 확인해 주세요.");
   const bonusKinds = new Map((Array.isArray(c.bonuses) ? c.bonuses : []).filter(b => b && b.id).map(b => [b.id, b.type]));
   for (const key of ["conflicts", "annualCaps"]) {
     if (c[key] == null) continue;
@@ -1024,7 +1051,7 @@ function normalize(c) {
 function applyCfg(text) {
   let c; try { c = JSON.parse(String(text).replace(/^```(json)?|```$/gm, "").trim()); } catch (e) { return cfgMsg("JSON 형식이 아니에요. AI 답에서 { 부터 } 까지만 붙여 넣으세요."); }
   const err = validate(c); if (err.length) return cfgMsg("적용 못 했어요: " + err.join(" "));
-  CFG = normalize(c); reset(); if (typeof GEOX !== "undefined") { GEOX = DONGX = STX = null; } UI.s = Math.max(UI.s, 2); render(); cfgMsg(`${CFG.region} ${CFG.year}학년도 규정을 적용했어요. 학교 ${CFG.schools.length}곳, 가산점 ${CFG.bonuses.length}개 항목.`);
+  CFG = normalize(c); reset(); UI.imported = true; UI.rulesReviewed = false; if (typeof GEOX !== "undefined") { GEOX = DONGX = STX = null; } UI.s = Math.max(UI.s, 2); render(); cfgMsg(`${CFG.region} ${CFG.year}학년도 규정을 적용했어요. 학교 ${CFG.schools.length}곳, 가산점 ${CFG.bonuses.length}개 항목.`);
 }
 function PROMPT() {
   const ex = { region: "부산", year: 2027, effective: "2027-03-01", source: "규정 문서 이름", grades: ["가", "나", "다", "라"], minYears: { "가": 4, "나": 4, "다": 3, "라": 3 },
