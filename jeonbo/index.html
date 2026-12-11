@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YpVAlsX7qxzVQv7dos4F5k20vcxzXMht6/mywZeOCno='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DztOwJULdnFLOlhtktIvObkJS2r0/AZkC+PZs+SX+dk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -194,39 +194,43 @@ footer .src{font-size:11px}
 @media print{header,#rail,#score,.navb,.actions,footer,#toast{display:none!important}.wrap{display:block;margin:0}.card{border:0;padding:0}body{background:#fff}}
 .tagq{margin:10px 0 4px;font-size:13px;line-height:1.5;color:#3d5a3d}.tagq>b{display:block;font-size:13.5px;color:#2f6b3a}.tagq span{display:block;color:#5b6b5b}
 
-/* 넓은 PC 화면에서만 좌우 배치하고, 좁은 화면에서는 삐져나오지 않게 한 줄로 배치 */
+/* 2026-12: 전보도우미 4번 탭 가독성 및 양쪽 스크롤 균형 */
+.rrow{min-height:58px}
+.rn b{font-size:18px}
+.rn small{font-size:14px;line-height:1.5}
+.rm,.rg,.rr .in{font-size:14.5px}
+.rr .rb{padding:8px 16px 16px 48px}
+.facts{font-size:15.5px;line-height:1.85;gap:6px 14px}
+.rr .rb .note{font-size:14.5px;line-height:1.7;margin:2px 0 8px}
+.whys span{font-size:13.5px;padding:3px 10px}
+.tagq{font-size:15px;line-height:1.8;margin:12px 0 8px}
+.tagq>b{font-size:16px;margin-bottom:3px}
+.tagq span{font-size:14.5px}
+.tagtg .tgl.sm{font-size:14px;padding:4px 10px}
+.maps{font-size:14px;line-height:1.8}
 @media (min-width:1100px){
-  .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
-  .bgrid,.ckgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
-  .hopecols{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)!important}
-  .pickcols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}
-  .pickcols>div{min-width:0;width:100%}
-  .pickcols>div>.card{min-width:0;width:100%;max-width:100%}
+  .pickcols{align-items:start}
+  .pickcols>div{
+    position:sticky;
+    top:80px;
+    height:calc(100vh - 100px);
+    max-height:calc(100vh - 100px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+    padding-right:6px;
+  }
+  .pickcols .res{position:static;top:auto}
+  .pickcols .rlist{max-height:none;overflow:visible}
+}
+@media (max-width:760px){
+  .rn b{font-size:17px}
+  .rn small{font-size:13.5px}
+  .facts{font-size:15px}
+  .tagq{font-size:14.5px}
+  .tagq>b{font-size:15.5px}
 }
 
-/* 761~1099px: 태블릿 가로·작은 노트북에서도 기존 좌우 2단 구성 유지 */
-@media (min-width:761px) and (max-width:1099px){
-  .wrap{grid-template-columns:190px minmax(0,1fr);max-width:100%;padding:0 14px;gap:14px}
-  #rail{flex-direction:column;position:sticky;top:60px;overflow:visible}
-  .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-  .bgrid,.ckgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .hopecols{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)!important}
-  .pickcols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;align-items:start}
-  .cols>div,.pickcols>div,.hopecols>div{min-width:0;width:100%;max-width:100%}
-  .pickcols>div{height:calc(100vh - 150px);max-height:calc(100vh - 150px);min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px;box-sizing:border-box}
-  .pickcols>div>.card{min-width:0;width:100%;max-width:100%}
-  .pickcols .res{position:static!important;top:auto!important}
-  .pickcols .rlist{max-height:none!important;overflow:visible!important}
-  .card{min-width:0;max-width:100%}
-}
-/* 1100px 이상 PC: 4번 탭 좌우 패널 각각 독립 스크롤 */
-@media (min-width:1100px){
-  .pickcols{align-items:start!important;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}
-  .pickcols>div{min-width:0;min-height:0;width:100%;height:calc(100vh - 150px);max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:6px;box-sizing:border-box}
-  .pickcols>div>.card{min-width:0;width:100%;max-width:100%}
-  .pickcols .res{position:static!important;top:auto!important}
-  .pickcols .rlist{max-height:none!important;overflow:visible!important}
-}
 </style>
 </head>
 <body>
@@ -401,7 +405,7 @@ let cur = "start";
 function nav() {
   let n = 0;
   $("#rail").innerHTML = STEPS.map(([k, t]) => { const alt = k === "rules", lab = k === "start" ? "★" : alt ? "🗺" : ++n;
-    return `<button class="step${k === cur ? " on" : ""}${alt ? " alt" : ""}" data-go="${k}"><b>${lab}</b><span>${alt ? `${esc(CFG.region)} 외 지역 · 새 규정` : t}</span>${stepDone(k) ? `<i class="stamp" title="다 했어요">완료</i>` : ""}</button>`; }).join("");
+    return `<button class="step${k === cur ? " on" : ""}${alt ? " alt" : ""}" data-go="${k}"><b>${lab}</b><span>${alt ? `${esc(CFG.region)} 외 지역 · 새 규정` : t}</span>${stepDone(k) ? `<i class="stamp" title="다 했어요">참잘</i>` : ""}</button>`; }).join("");
 }
 function stepDone(k) {
   const sv = service();
