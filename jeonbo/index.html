@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0Aswm6M3zZSEkv96VigzFT5JrEJx48iwUSRjuiC3ZOI='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zDe4GFZ/pW7fg81hJosGvv3hYO48zw+RKtkYhbBx4eQ='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noarchive">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -256,6 +256,12 @@ footer .src{font-size:11px}
 
 .pickcols .rhead small{display:block;margin-top:2px;color:var(--ink);font-size:13px;font-weight:700;line-height:1.35}
 .pickcols .tagq{margin:14px 0 8px;line-height:1.5}.pickcols .tagq span{margin-top:4px}.pickcols .tag-note{margin:8px 0 12px;color:var(--mut);font-size:13px;line-height:1.5}
+.brow.wide .pref-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.pref-options .chk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pref-options .chk:has(input:checked){border-color:var(--acc);background:#f3faf5}
+.pref-options .pref-text{min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.pref-options .pref-text span{display:block;margin-top:4px;color:var(--mut);font-size:13px}
+.pref-options .chk > small{padding:2px 7px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -729,7 +735,25 @@ function bonusRow(b) {
   const v = S.bonus[b.id];
   let ctl = "";
   if (b.type === "select") ctl = `<select data-b="${b.id}">${b.options.map((o, i) => `<option value="${i}" ${num(v) === i ? "selected" : ""}>${esc(o[0])}${o[1] ? ` (${o[1]}점)` : ""}</option>`).join("")}</select>`;
-  else if (b.type === "multi") ctl = `<div class="multi">${b.options.map((o, i) => `<label class="chk"><input type="checkbox" data-bm="${b.id}" value="${i}" ${(v || []).includes(i) ? "checked" : ""}> ${esc(o[0])} <small>${o[1]}점</small></label>`).join("")}</div>`;
+  else if (b.type === "multi") {
+    const pref = b.id === "pref";
+    const titles = [
+      ["국가유공자 ", "국가유공자와 가족"],
+      ["순직교원의 ", "순직교원 가족"],
+      ["2027.3.1. 현재 교직수당 가산금(1) 지급 대상", "교직수당 가산금(1)"],
+      ["장애교사 본인(중증) · ", "장애교사 · 노부모 · 장애가족"],
+      ["자녀 1명 부양 ", "자녀 1명 부양"],
+      ["자녀 2명 부양 ", "자녀 2명 부양"],
+      ["자녀 3명 이상 부양 ", "자녀 3명 이상 부양"],
+      ["2026.12.31. 현재 임신 중 · ", "임신 또는 만 2세 미만 자녀 부양"]
+    ];
+    ctl = `<div class="multi${pref ? " pref-options" : ""}">${b.options.map((o, i) => {
+      const full = o[0];
+      const title = pref && isBusan() && titles.find(([prefix]) => String(full).startsWith(prefix));
+      const detail = title && (/^자녀/.test(full) ? full.slice(title[0].length) : full);
+      return `<label class="chk"><input type="checkbox" data-bm="${b.id}" value="${i}" ${(v || []).includes(i) ? "checked" : ""}> ${pref ? `<span class="pref-text"><b>${esc(title ? title[1] : full)}</b>${detail ? `<span>${esc(detail)}</span>` : ""}</span>` : esc(full)} <small>${o[1]}점</small></label>`;
+    }).join("")}</div>`;
+  }
   else if (b.type === "check") ctl = `<label class="chk"><input type="checkbox" data-bc="${b.id}" ${v ? "checked" : ""}> 해당돼요</label>`;
   else ctl = `<div class="unit"><input type="number" min="0" inputmode="numeric" data-b="${b.id}" value="${esc(v ?? "")}"><span>${b.type === "month" ? "개월" : "년"}</span></div>`;
   return `<div class="brow${b.type === "multi" ? " wide" : ""}${v && v !== "0" && !(Array.isArray(v) && !v.length) ? " filled" : ""}"><div>${b.no ? `<span class="bno">${esc(b.no)}</span>` : ""}<b>${esc(b.label)}</b><small class="pt">${esc(ptsText(b))}${b.tab ? ` · <i class="tabtag">NEIS ${esc(b.tab)} 탭</i>` : ""}</small>${b.hint ? `<details class="cond"><summary>조건 보기</summary>${esc(b.hint)}</details>` : ""}</div>${ctl}</div>`;
