@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/NC0MIy/bFByGy3h/4Ws/pNfmCo+bzqswZ2cmCbKDl8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><title>시차국 16:44 · 일곱 분의 증인</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VKuNGHGBbETeQiWuq3EamU1RN/Xbp6MfWBHS/R8zPoU='; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><link rel="manifest" href="./game.webmanifest"><meta name="theme-color" content="#0b1921"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="시차국"><link rel="apple-touch-icon" href="./haru192.png"><link rel="icon" type="image/png" href="./haru192.png"><title>시차국 16:44 · 일곱 분의 증인</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 :root{color-scheme:dark;--ink:#0b1921;--pane:#142832;--edge:#34505a;--text:#f9f5e6;--dim:#b4c7cb;--key:#99efcf;--gold:#ffd193}
@@ -534,7 +534,7 @@ function motif(o,r){
 let options13=false
 function cover13(v){
  const sparks=Array.from({length:24},(_,i)=>'<i style="left:'+((i*17+4)%98)+'%;top:'+((i*29+26)%100)+'%;animation-delay:-'+i*.61+'s"></i>').join('')
- return '<div class="launch"><div class="art"></div><div class="glints">'+sparks+'</div><div class="edge13"></div><div class="slogan"><div class="id13"><span></span> HAESOL 　/　 RADIO ARCHIVE</div><h1>시차국 <b>16:44</b></h1><div class="under13">일곱 분의 증인</div><p>“너는 내 기억을, 나는 네 단서를 맞혀 볼게.”</p><div class="menu13">'+btn(v?'이어서 듣기　›':'첫 무전 받기　›','menuStart','go')+btn('이야기 선택 · 설정','custom')+btn('플레이 방법','about')+btn('◆ 안심 무전 안내','privacy')+'</div><small>'+mode[route]+'　 /　'+grade[level]+'　 /　'+(story?'일곱 분의 증인':'수수께끼 탐험')+'</small></div><div class="dial13"><span>16:37</span><div></div><span>16:44</span></div><div class="version13">'+(demo?'체험판':'개발판')+'　·　기기 내 자동 저장</div></div>'
+ return '<div class="launch"><div class="art"></div><div class="glints">'+sparks+'</div><div class="edge13"></div><div class="slogan"><div class="id13"><span></span> HAESOL 　/　 RADIO ARCHIVE</div><h1>시차국 <b>16:44</b></h1><div class="under13">일곱 분의 증인</div><p>“너는 내 기억을, 나는 네 단서를 맞혀 볼게.”</p><div class="menu13">'+btn(v?'이어서 듣기　›':'첫 무전 받기　›','menuStart','go')+btn('이야기 선택 · 설정','custom')+btn('플레이 방법 · 앱 설치','about')+btn('◆ 안심 무전 안내','privacy')+'</div><small>'+mode[route]+'　 /　'+grade[level]+'　 /　'+(story?'일곱 분의 증인':'수수께끼 탐험')+'</small></div><div class="dial13"><span>16:37</span><div></div><span>16:44</span></div><div class="version13">'+(demo?'체험판':'개발판')+'　·　기기 내 자동 저장</div></div>'
 }
 function head13(){
  const d=g?.rooms[g.r]?.case12,stage=view==='room'
@@ -1197,7 +1197,7 @@ function logbook(){if(story)return record12();
 function draw(scroll=false){cancelAnimationFrame(frame9);moving=null;pressed.clear();
  if(view==='home'){home();window.scrollTo(0,0);return}
  const h=view==='privacy'?privacy14():view==='room'?game():view==='trial'?radio(practice,0,0):view==='intro'?prologue()
-:view==='end'?ending():view==='log'?logbook():story?tag('일곱 분의 증인')+'<h2>세 문장으로 밝히는 진실</h2><p>1　방향키 또는 조이스틱으로 걸어가거나 지도에서 ◆를 골라. 하루와 20번 안에 도장과 보관 위치를 맞혀 봉인을 풀어.</p><p>2　같은 도장이 찍힌 세 기록을 찾아 퍼즐을 풀어. 막히면 힌트를 보거나 다른 장소부터 조사해.</p><p>3　추리 수첩에서 세 문장을 완성해 제출해. 기록과 일치한 문장마다 ⅓씩, 전부 맞으면 100%야. 다시 제출해도 불이익은 없어.</p><small>하루는 기기에서 후보를 나누는 질문을 고르고, 지난 점수로 가능한 조합을 좁혀. 도달률은 가설의 일치도야. 자유 입력과 외부 AI 호출은 없어.</small>'+btn('시작 화면','home','go'):tag('시차국　/　이용 안내')+'<h2>기록을 읽고 과거에 무전해요</h2><p>조이스틱이나 방향키로 이동해요. 가까이서 조사 버튼이나 스페이스를 눌러요. 지도를 누르면 자동으로 걸어가요. ◆ 표시를 따라 목격자와 봉투를 찾아요. 하루가 원본 후보를 나눠 물으면 수첩을 보고 답하세요. 장치 문제는 보류하고 지도에서 다시 풀 수 있어요. 수학 장치에만 교육과정 코드를 표시해요. 실제 시간 제한은 없어요.</p><p>기기 안에서 한국어 문장을 글자 단위로 분석해 동작을 구분해요. 공포 편에서는 결번과 진짜 하루를 구별하세요. 결번이 복사한 대답을 지울지도 무전으로 결정할 수 있어요. 상황에 따라 미리 쓴 대사를 선택해요. 원하는 동작을 버튼으로 선택하세요.</p><p>진행 상태만 브라우저에 저장하며 채팅 원문은 남기지 않아요. 개인정보는 쓰지 마세요. 시작 화면에서 해당 이야기와 난이도를 고른 후 다시 시작하면 그 기록만 지워져요.</p><small>화면 그림 · 생성형 AI로 제작한 오리지널 배경<br>음악 · 이 게임용으로 작성한 합성음 악보<br>글꼴 · 기기의 기본 시스템 글꼴</small>'+btn('돌아가기','home','go');
+:view==='end'?ending():view==='log'?logbook():appHelp16()+(story?tag('일곱 분의 증인')+'<h2>세 문장으로 밝히는 진실</h2><p>1　방향키 또는 조이스틱으로 걸어가거나 지도에서 ◆를 골라. 하루와 20번 안에 도장과 보관 위치를 맞혀 봉인을 풀어.</p><p>2　같은 도장이 찍힌 세 기록을 찾아 퍼즐을 풀어. 막히면 힌트를 보거나 다른 장소부터 조사해.</p><p>3　추리 수첩에서 세 문장을 완성해 제출해. 기록과 일치한 문장마다 ⅓씩, 전부 맞으면 100%야. 다시 제출해도 불이익은 없어.</p><small>하루는 기기에서 후보를 나누는 질문을 고르고, 지난 점수로 가능한 조합을 좁혀. 도달률은 가설의 일치도야. 자유 입력과 외부 AI 호출은 없어.</small>'+btn('시작 화면','home','go'):tag('시차국　/　이용 안내')+'<h2>기록을 읽고 과거에 무전해요</h2><p>조이스틱이나 방향키로 이동해요. 가까이서 조사 버튼이나 스페이스를 눌러요. 지도를 누르면 자동으로 걸어가요. ◆ 표시를 따라 목격자와 봉투를 찾아요. 하루가 원본 후보를 나눠 물으면 수첩을 보고 답하세요. 장치 문제는 보류하고 지도에서 다시 풀 수 있어요. 수학 장치에만 교육과정 코드를 표시해요. 실제 시간 제한은 없어요.</p><p>기기 안에서 한국어 문장을 글자 단위로 분석해 동작을 구분해요. 공포 편에서는 결번과 진짜 하루를 구별하세요. 결번이 복사한 대답을 지울지도 무전으로 결정할 수 있어요. 상황에 따라 미리 쓴 대사를 선택해요. 원하는 동작을 버튼으로 선택하세요.</p><p>진행 상태만 브라우저에 저장하며 채팅 원문은 남기지 않아요. 개인정보는 쓰지 마세요. 시작 화면에서 해당 이야기와 난이도를 고른 후 다시 시작하면 그 기록만 지워져요.</p><small>화면 그림 · 생성형 AI로 제작한 오리지널 배경<br>음악 · 이 게임용으로 작성한 합성음 악보<br>글꼴 · 기기의 기본 시스템 글꼴</small>'+btn('돌아가기','home','go'));
  root.innerHTML=(view==='room'?'':'<div class="art backdrop"></div>')+'<main>'+head13()
 +(view==='room'?h:'<article class="panel dialogue">'+h+'</article>')+'<footer>'+(failed?'저장 공간을 사용할 수 없어요.':view==='trial'?'체험 무전은 저장하지 않아요.':mode[route]+' 편　/　'+grade[level]+(demo?'　·　체험판':''))+'</footer></main>';
  if(view==='room')mount();
@@ -1211,7 +1211,8 @@ function next(){
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const keep15=$('panel')?.scrollTop||0;const a=b.dataset.act,i=Number(a.slice(-1)),o=g?.rooms[g.r];info='';
- if(a==='privacy')view='privacy'
+ if(a==='install16'){const prompt=install16;if(prompt){install16=null;prompt.prompt();prompt.userChoice.finally(()=>{if(view==='about')draw()})}return}
+ else if(a==='privacy')view='privacy'
  else if(/^(?:(?:yes|no|redo|retry|unseal|back)14|query14[0-9]|guess14[0-7]?)$/.test(a))handle14(a,o)
  else if(a.startsWith('command')){const practiceMode=view==='trial',r=practiceMode?0:g.r;if(i<=3){respond(practiceMode?practice:o,r,i===3?'내 목소리를 지워 줘':examples[r][i],practiceMode?0:aim(r));if(!practiceMode)save()}}
  else if(a==='custom')options13=true
@@ -1276,5 +1277,13 @@ try{
  const name=prefix+(demo?'demo':'full')+m+l,old=localStorage.getItem(name)
  if(old&&old.length<80000&&old.includes('"lines"')){const v=JSON.parse(old);if(Array.isArray(v?.rooms)){for(const o of v.rooms)delete o.lines;localStorage.setItem(name,JSON.stringify(v))}}
 }}catch{failed=true}
+let install16=null
+function appHelp16(){
+ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return ''
+ return '<details open><summary>홈 화면에 설치하기</summary>'+(install16?btn('시차국 앱 설치','install16','go'):'<p>안드로이드는 Chrome 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해. 아이폰은 Safari 공유 메뉴에서 홈 화면에 추가를 눌러 줘. PC에서는 주소창에 설치 아이콘이 보이면 눌러 줘.</p>')+'<small>주소창이 없는 앱 안에서 열었다면 기본 브라우저로 다시 열어 줘. 진행 기록은 지금 사용하는 브라우저에 저장돼.</small></details>'
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();install16=e;if(view==='about')draw()})
+window.addEventListener('appinstalled',()=>{install16=null;if(view==='about')draw()})
+if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('./game-sw.js',{scope:'./'}).catch(()=>{})
 home()
 </script></body></html>

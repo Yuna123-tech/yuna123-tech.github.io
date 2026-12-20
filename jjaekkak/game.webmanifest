@@ -1,0 +1,11 @@
+{
+  "id":"./", "name":"시차국 16:44 · 일곱 분의 증인 체험판", "short_name":"시차국 16:44",
+  "description":"AI 하루와 함께 사라진 졸업식 기록을 복원하는 추리 어드벤처",
+  "lang":"ko", "scope":"./", "start_url":"./", "display":"standalone",
+  "theme_color":"#0b1921", "background_color":"#0b1921",
+  "icons":[
+    {"src":"haru192.png","sizes":"192x192","type":"image/png"},
+    {"src":"haru512.png","sizes":"512x512","type":"image/png"},
+    {"src":"haru512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}
