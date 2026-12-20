@@ -1,0 +1,80 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>찰칵, 뛰어! • 여섯 밤이 지나면</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff8e7;color:#203e41;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}main{max-width:760px;margin:auto;padding:16px}header,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:10px}header{font-size:13px;letter-spacing:1px}button,a{font:inherit;color:inherit;cursor:pointer}button{border:0;border-radius:13px;background:#11675f;color:white;padding:13px;font-weight:750;box-shadow:0 3px #08463f;width:100%}button:active{transform:translateY(2px)}button:disabled{opacity:.45}button.alt{background:#ffe19b;color:#583712;box-shadow:0 3px #deb86c}header button{width:auto;padding:7px 12px}h1,h2,p{margin:12px 0}h1{font-size:clamp(32px,6vw,50px);letter-spacing:-2px}h2{font-size:22px}small,aside{display:block;font-size:14px;color:#4a6665}article,details,.tile{background:white;border-radius:14px;padding:10px;box-shadow:0 4px 12px #58371612}article{margin:14px 0;padding:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.pic{background-size:202% 303%;aspect-ratio:1.51;border-radius:8px;margin-bottom:9px}.tile{padding:7px;text-align:center;font-size:15px}.tile b{display:block;margin:6px 0}.tag{background:#ffebbd;border-radius:6px;padding:3px 6px;font-size:13px;color:#754111}nav{align-items:stretch;gap:5px;margin-top:12px}nav div{text-align:center;flex:1;border-radius:12px;background:#f6ebd4;padding:6px 0;font-size:14px}nav b{display:block}.face{width:46px;height:46px;background-size:202% 202%;border-radius:50%;margin:2px auto}em{color:#ab411e;font-style:normal;font-weight:bold}summary{cursor:pointer;font-weight:bold}details{margin:18px 0}section{background-position:center;background-size:cover;height:clamp(185px,34vh,325px);border-radius:18px;margin:16px 0}.row>*{flex:1}.center{text-align:center;padding:40px 0}footer{text-align:center;font-size:14px;margin:22px}select{font:inherit;padding:7px;border-radius:9px;color:inherit;background:white}strong{color:#106860}hr{border:1px dashed #e9dfce} @media(max-width:450px){main{padding:11px}.grid{gap:7px}.tile{font-size:14px}button{padding:12px 6px}small{font-size:13px}}
+</style>
+<main><header><b>해솔마을　/　사진부</b><button class="alt" onclick="home()">처음으로</button></header><div id="app"></div>
+<details><summary>처음이라면 · 1분 규칙</summary>
+<p>개학까지 엿새. 매일 두 곳에 타이머를 맞춘 카메라를 설치해요. 친구들과 어디로 갈지 이야기한 뒤 각자 몰래 한 곳을 골라요. 약속을 바꿔도 돼요.</p>
+<p>자리를 공개하면 다시 몰래 <b>포즈</b> 또는 <b>달리기</b>를 골라요. 포즈를 잡으면 원래 사진에 남아요. 달리기는 한 판에 두 번, 실패해도 한 번을 써요.</p>
+<p>혼자만 뛰면 두 사진에 모두 나와요. 둘 이상 뛰면 서로 엉켜 뛴 사람 전원이 두 사진에서 빠져요. 같은 곳에서 출발해도 똑같아요.</p>
+<p>최종 사진마다 찍히면 1점, 인원 조건까지 맞으면 대신 3점이에요. ‘혼자’는 딱 1명, ‘단둘’은 딱 2명, ‘셋 이상’은 3~4명이에요. 엿새 합계가 가장 높은 사람이 우승해요. 동점이면 함께 우승!</p></details>
+<footer><a href="../">기존 온라인판으로 가기</a>　·　새 규칙 시험판</footer></main>
+<script>
+const scenes=[{"title":"수박씨 멀리 뱉기","q":"내 씨앗은 슬리퍼에 붙었다."},{"title":"매미 허물 찾기","q":"등에 붙인 거 다 알아."},{"title":"평상에서 낮잠","q":"뺨에 대나무 줄이 생겼다."},{"title":"파란 소다 얼리기","q":"다 얼 때까지 못 기다렸다."},{"title":"문방구 딱지 놀이","q":"종이 딱지에 내 이름을 썼다."},{"title":"개울에 발 담그기","q":"작은 물고기가 발을 간질였다."},{"title":"봉숭아 물들이기","q":"첫눈까지 남아 있을까?"},{"title":"비 오는 날 책방","q":"젖은 우산이 여덟 개나 있었다."},{"title":"옥상 비눗방울","q":"제일 큰 게 구름에 닿을 뻔했다."},{"title":"갈림길 자전거","q":"지도에 없던 지름길을 찾았다."},{"title":"수박 화채 만들기","q":"숟가락이 자꾸 부딪혔다."},{"title":"모래성에 물길 내기","q":"파도가 현관까지 왔다."},{"title":"반딧불이 산책","q":"불을 끄니 길이 반짝였다."},{"title":"밤바다 엽서 쓰기","q":"받는 사람은 내년의 나."},{"title":"소나기 속 운동장","q":"양말까지 다 젖었다."},{"title":"정류장 고양이","q":"버스를 한 대 더 보냈다."},{"title":"동네 영화제","q":"흰 이불이 영화관이 됐다."},{"title":"옥수수 찌는 오후","q":"김 서린 창문에 얼굴을 그렸다."},{"title":"담벼락 그림자극","q":"토끼 귀가 자꾸 구부러졌다."},{"title":"방파제 보물찾기","q":"유리 조각이 보석처럼 둥글었다."},{"title":"골목 물총 대회","q":"제일 먼저 젖은 건 심판이었다."},{"title":"한밤의 별똥별","q":"소원은 아직 비밀이다."},{"title":"나무 밑 비밀기지","q":"암호는 초록색 아이스크림."},{"title":"노을빛 단체 사진","q":"눈을 감아도 다시 찍지 않았다."}]
+const goals=[2,1,2,1,2,3,1,2,3,2,3,2,3,1,3,1,3,2,2,1,3,1,2,3]
+const label=['','혼자','단둘','셋 이상']
+function success(id,n){let k=goals[id];return k===3?n>=3:n===k}
+function resolve(cards,spots,moves){
+ const sprint=moves.filter(Boolean).length
+ const photos=cards.map((id,a)=>{
+  let group=spots.flatMap((x,i)=>(moves[i]?sprint===1:x===a)?[i]:[])
+  return {id,group,bonus:success(id,group.length)}
+ })
+ const pts=spots.map((_,i)=>photos.reduce((s,p)=>s+(p.group.includes(i)?p.bonus?3:1:0),0))
+ return {photos,pts,sprint}
+}
+function draw(){
+ const pool=goals.map((_,i)=>i),pairs=[]
+ while(pairs.length<6){
+  const a=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
+  const choices=pool.filter(i=>goals[i]!==goals[a])
+  if(!choices.length)return draw()
+  const b=choices[Math.floor(Math.random()*choices.length)]
+  pool.splice(pool.indexOf(b),1);pairs.push([a,b])
+ }
+ return pairs
+}
+function decide(cards,spots,left,who,risk=.35){
+ if(!left[who])return false
+ const no=spots.map(()=>false)
+ const stay=resolve(cards,spots,no).pts[who]
+ no[who]=true
+ const run=resolve(cards,spots,no).pts[who]
+ const danger=left.filter((v,i)=>i!==who&&v>0).length
+ return Math.random()<(run*(1-risk)**danger>stay?.38:.045)
+}
+
+const el=document.getElementById('app'),root=location.protocol==='file:'?'../client/':'../'
+const names=['가온','나래','다온','라온']
+let solo,n,day,deck,left,score,album,spots,moves,who,phase,waiting
+function show(s){el.innerHTML=s;window.scrollTo(0,0)}
+function home(){if(day<6&&!confirm('진행 중인 사진첩을 닫을까요?'))return
+day=6;show(`<section style="background-image:url(${root}cover.webp)"></section><h1>찰칵, 뛰어!</h1><b>“너도 뛰면 우리 둘 다 못 찍어!”</b><p>개학 전 마지막 엿새, 찍고 싶은 사진은 매일 두 장. 나만 몰래 뛰면 두 장 다 내 거야.</p>
+<article><div class="row"><b>참가 인원</b><select id="num"><option value="4">4명</option><option value="3">3명</option></select></div><div class="grid"><button onclick="start(true)">혼자 연습</button><button class="alt" onclick="start(false)">같이 하기</button></div><small>혼자서는 AI와 대결해요. 친구들과는 한 기기를 돌려 쓰세요. 새로고침하면 기록이 사라져요.</small></article>`)}
+function start(mode){solo=mode;n=+document.getElementById('num').value;day=0;deck=draw();left=Array(n).fill(2);score=Array(n).fill(0);album=[];begin()}
+function begin(){if(day===6)return end()
+spots=solo?left.map(()=>Number(Math.random()<.5)):[];moves=[];phase=0;who=0;waiting=false;play()}
+function face(i){return `<div class="face" style="background-image:url(${root}people.webp);background-position:${100*(i%2)}% ${i>1?100:0}%"></div>`}
+function bar(r){return '<nav>'+left.map((v,i)=>`<div>${face(i)}${names[i]}${solo&&!i?' (나)':''}<b>${score[i]}점 ${r?'<em>+'+r.pts[i]+'</em>':''}</b><small>달리기 ${v}회</small></div>`).join('')+'</nav>'}
+function cards(pair,r,select=false){return '<div class="grid">'+pair.map((id,a)=>{
+const p=r?.photos[a],s=scenes[id],k='AB'[a]
+return `<div class="tile"><div class="pic" style="background-image:url(${root}${Math.floor(id/6)}.webp);background-position:${id%2*100}% ${Math.floor(id%6/2)*50}%"></div><span class="tag">${k} · ${label[goals[id]]}면 3점</span><b>${s.title}</b>${p?'<strong>'+ (p.group.map(i=>names[i]).join(' · ')||'빈 사진')+'</strong><small>'+(p.group.length?'각 '+(p.bonus?3:1)+'점':'아무도 없어요')+'</small>':''}${select?'<button onclick="choose('+a+')">'+k+'로 갈래</button>':''}</div>`}).join('')+'</div>'}
+function play(){let pair=deck[day],pre=phase?resolve(pair,spots,left.map(()=>false)):null
+show(`<h2>${day+1}일째 · ${phase?'셔터까지 3초':'오늘 어디 갈까?'}</h2>${bar()}${cards(pair,pre)}
+${phase?'<small>위 점수는 모두 그대로 있을 때예요. 한 명만 뛰면 두 곳에, 두 명 이상 뛰면 뛴 사람 모두 0점!</small>':'<p>“'+scenes[pair[0]].title+', 나랑 같이 갈 사람?”</p>'}
+${solo?controls():`<article><b>${names[who]} 차례</b><p>화면을 넘겨주세요. 다른 친구들은 잠깐 눈을 감아요.</p><button onclick="unlock()">${names[who]}만 보기</button></article>`}`)}
+function unlock(){waiting=true;show('<h2>'+names[who]+'의 비밀 선택</h2>'+cards(deck[day],phase?resolve(deck[day],spots,left.map(()=>false)):null)+controls())}
+function controls(){return phase?`<article><b>${names[who]} · ${'AB'[spots[who]]}에서 출발</b>　달리기 ${left[who]}회 남음<div class="grid"><button onclick="choose(0)">포즈 잡기</button><button class="alt" ${left[who]?'':'disabled'} onclick="choose(1)">달리기</button></div><small>혼자 뛰면 두 장 합계 ${resolve(deck[day],spots,left.map((_,i)=>i===who)).pts[who]}점 · 부딪히면 0점</small></article>`:'<div class="grid"><button onclick="choose(0)">A로 갈래</button><button onclick="choose(1)">B로 갈래</button></div>'}
+function choose(x){if(!solo&&!waiting)return;waiting=false
+if(phase)moves[who]=!!x;else spots[who]=x
+if(!solo&&++who<n)return play()
+if(!phase){phase=1;who=0;if(solo)moves=left.map((_,i)=>i?decide(deck[day],spots,left,i,n===3?.24:.18):false);return play()}
+let r=resolve(deck[day],spots,moves)
+moves.forEach((v,i)=>{if(v)left[i]--;score[i]+=r.pts[i]})
+let runners=names.slice(0,n).filter((_,i)=>moves[i]).join(' · ')
+let caption=r.sprint===0?'모두 그대로, 하나 둘 셋!':r.sprint===1?runners+' 혼자 질주! 두 장 다 찍었다.':runners+' 우당탕! 뛰다가 둘 다 놓쳤다.'
+let entry='<h2>'+ (day+1)+'일째 · '+caption+'</h2>'+cards(deck[day],r)+'<aside>“'+scenes[deck[day][r.photos[0].group.length?0:1]].q+'”</aside>'
+album.push(entry);show(entry+bar(r)+'<p><button onclick="day++;begin()">'+(day===5?'우리의 사진첩 펼치기':'다음 날로')+'</button></p>')}
+function end(){show('<h1>'+names.slice(0,n).filter((_,i)=>score[i]===Math.max(...score)).join(' · ')+' 우승!</h1>'+bar()+'<p><button onclick="home()">다시 놀러 가기</button></p><h2>우리의 여름 사진첩</h2>'+album.map(x=>'<article>'+x+'</article>').join(''))}
+home()
+</script></html>
