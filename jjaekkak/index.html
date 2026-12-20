@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><title>시차국 16:44 · 일곱 분의 증인</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oeH6CRXEJcq1XzwWsmeP9pUWJ9TmzzLcvJj+WK5pymw='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><title>시차국 16:44 · 일곱 분의 증인</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 :root{color-scheme:dark;--ink:#0b1921;--pane:#142832;--edge:#34505a;--text:#f9f5e6;--dim:#b4c7cb;--key:#99efcf;--gold:#ffd193}
@@ -150,6 +150,17 @@ main:has(.exp) header{border-radius:0;padding:7px 14px}.guide{padding:7px 14px;b
 @media(max-width:400px){.lobby [data-act^=look]{font-size:14px}.guide span{font-size:13px}}
 #proof,#talk{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,24%);gap:9px}#proof input,#talk input{padding:10px 12px;width:100%;min-width:0}#proof button,#talk button{padding:8px 10px;min-height:49px}
 @media(max-width:460px){#proof input,#talk input{font-size:16px;padding:8px}.guide span{font-size:13px}}
+.safe14{font-size:13px;color:var(--key);padding:8px 12px;border:1px solid #72e7c84d;background:#062a2f;border-radius:8px;text-align:center}
+.title14,.trace14{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--key);font-weight:bold}
+.title14 b{color:var(--gold);font-size:14px}
+.trace14{background:#061e2c;color:#eef6fa;font-size:15px;padding:5px 12px;border-radius:8px;font-weight:500}.trace14 strong{color:var(--gold);flex-shrink:0}
+.pool14{color:var(--gold);font-size:15px;padding:8px 12px;background:#12222c;border:1px solid #bb955c;border-radius:6px}
+.guesses14,.questions14{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.questions14 button,.guesses14 button{font-size:15px;line-height:1.35;padding:9px 8px;min-height:46px}
+.menu13 [data-act="privacy"]{color:var(--key);font-size:14px;padding:8px 20px}
+@media(max-width:540px){.safe14{font-size:12px}.pool14{font-size:14px}.trace14{font-size:14px}.title14{font-size:15px}.menu13{gap:7px}.slogan p{margin:12px 0}.questions14 button{font-size:14px}}
+@media(max-height:510px) and (orientation:landscape){.menu13 [data-act="privacy"]{grid-column:1/3;padding:3px 10px}.launch{min-height:390px}}
+@media(max-height:510px) and (orientation:landscape){main:has(.exp) header{z-index:6} .veil{top:43px;padding:6px}.veil .panel{padding:11px}.veil .panel .voice{font-size:15px}.questions14{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><div id="haunt" aria-hidden="true"></div><div id="root"></div><script>
 'use strict';
 const demo=true;
@@ -163,8 +174,46 @@ const targets=[[0,4,7],[1,5,8]],objects=[['릴 녹음기','믹서','송신기'],
 const coords=[[[20,40],[50,73],[88,32]],[[15,44],[50,76],[84,45]],[[25,31],[52,25],[80,69]]];
 const end=demo?2:3;
 const key=()=> (story?'signal-1644-story12-':'signal-1644-v1-')+(demo?'demo':'full')+route+level;
-function read(){try{let v=JSON.parse(localStorage.getItem(key()));return v&&v.rooms?.length===3?v:null}catch{failed=true;return null}}
-function save(){if(!g)return;try{localStorage.setItem(key(),JSON.stringify(g))}catch{failed=true}}
+const int14=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max
+const arr14=(v,max,n)=>Array.isArray(v)&&v.length<=n&&v.every(x=>int14(x,max))
+function clean14(v){
+ if(!v||!int14(v.r,end-1)||!['intro','room','end'].includes(v.phase)||!Array.isArray(v.rooms)||v.rooms.length!==3)return null
+ const out=fresh();out.r=v.r;out.phase=v.phase
+ for(let k of ['page','furthest','choice'])if(int14(v[k],2))out[k]=v[k]
+ for(let i=0;i<3;i++){
+ const p=v.rooms[i],o=out.rooms[i]
+ if(!p||typeof p!=='object')return null
+ for(const k of ['open','seen','solved','met','item','extra','contact','paired','report','bonus','tip','copied','erased','appeared','skip0','skip1','skip4','skip5','rollhall','rolllast'])if(typeof p[k]==='boolean')o[k]=p[k]
+ for(const k of ['miss','action','lens'])if(int14(p[k],1000))o[k]=p[k]
+ if(['A','B'].includes(p.band))o.band=p.band
+ const w=p.walk
+ if(w&&Number.isFinite(w.x)&&Number.isFinite(w.y)&&w.x>=24&&w.x<=1056&&w.y>=102&&w.y<=708&&int14(w.d,3))o.walk={x:w.x,y:w.y,d:w.d}
+ if(arr14(p.deck,7,16)&&p.deck.length>=6&&arr14(p.found,7,8)&&arr14(p.up,15,2)){o.deck=p.deck;o.found=p.found;o.up=p.up}
+ const a=p.duet
+ if(a&&Array.isArray(a.cards)&&a.cards.length===8&&a.cards.every(c=>arr14(c,7,4)&&c.length===4)&&arr14(a.truth,7,4)&&a.truth.length===4&&int14(a.lost,3)&&arr14(a.known,7,3)&&a.cards.some(c=>c.join()===a.truth.join())&&a.known.every(x=>a.truth[x>>1]===x))o.duet={cards:a.cards,truth:a.truth,lost:a.lost,known:a.known,errors:0,note:o.paired?'원본 대조 완료':'수신을 이어 가자.'}
+ if(o.paired&&!o.duet)o.paired=false
+ const d=p.case12
+ if(!story||!d)continue
+ if(!int14(d.initial,2)||!int14(d.truth,2)||!Array.isArray(d.table)||d.table.length!==3||!d.table.every(c=>arr14(c,7,3)&&c.length===3)||!arr14(d.seen,2,3)||!arr14(d.banned,2,2)||d.banned.includes(d.truth))return null
+ const q=o.case12={initial:d.initial,truth:d.truth,table:d.table,seen:d.seen,banned:d.banned,faults:d.banned.length,history:[],reports:{},games:[null,null,null]}
+ if(o.contact&&d.closed===d.truth+1){q.closed=d.closed;q.corrected=d.initial!==d.truth}else o.contact=false
+ if(int14(d.duel,2)&&!q.banned.includes(d.duel))q.duel=d.duel
+ for(const j of [0,1,2]){
+ const z=d.games?.[j]
+ if(z&&int14(z.secret,7)&&arr14(z.bits,1,7)&&arr14(z.asked,packs14[(i+j)%3][2].length-1,10)&&arr14(z.tries,7,7))
+ q.games[j]={secret:z.secret,spent:int14(z.spent,20)?z.spent:0,bits:z.bits,asked:z.asked,tries:z.tries,won:z.won===true,guessing:z.guessing===true}
+ if(int14(d.reports?.[j],7)&&q.seen.includes(j)){
+ q.reports[j]=d.reports[j];q.history.push(testimonies[i][j]+' · '+stamps[d.reports[j]])
+ }
+ }
+ }
+ if(story&&(v.phase==='end'||v.r>0)&&!out.rooms.slice(0,v.phase==='end'?end:v.r).every(o=>o.case12?.closed))return null
+ return out
+}
+function read(){try{const raw=localStorage.getItem(key());return raw&&raw.length<80000?clean14(JSON.parse(raw)):null}catch{return null}}
+function save(){if(!g)return;try{localStorage.setItem(key(),JSON.stringify(g,(k,x)=>['lines','sign','reply','note','history'].includes(k)?undefined:x))}catch{failed=true}}
+function privacy14(){return tag('안심 무전　/　설계 안내')+'<h2>무전에 이름을 적을 필요가 없어요.</h2>'+say('하루','질문과 대답은 게임에서 준비한 문장으로만 주고받아. 네가 누른 선택을 바탕으로 다음 질문을 골라.')+'<p>자유 채팅과 파일 첨부가 없어요. 추리는 기기에서 처리하며 외부 AI 서버로 보내지 않아요.</p><p>선택 번호와 진행 상태는 이 브라우저에 남아요. 채팅 문장 원문은 저장하지 않아요. 공용 기기에서는 설정의 다시 시작으로 해당 회차를 지울 수 있어요.</p><small>웹페이지를 열 때 호스팅 서버에 접속해요. 공용 기기의 다른 사용자도 진행 기록을 볼 수 있어요.</small>'+btn('타이틀로','home','go')}
+
 function fresh(){return {r:0,phase:'intro',rooms:[0,1,2].map(()=>({seen:false,open:false,solved:false,contact:false,miss:0,help:false,step:0,lines:[]}))}}
 function btn(label,id,cl='',attr=''){return '<button type="button" data-act="'+id+'" class="'+cl+'" '+attr+'>'+label+'</button>'}
 function tag(t){return '<div class="tag">'+t+'</div>'}
@@ -243,7 +292,7 @@ function listen(o,line,k){
  const d=archive(o),{possible,q}=narrow(d)
  if(o.paired||q==null)return
  const x=k??(infer(line,g.r)-11)
- if((x>>1)!==q){info='지금은 '+types[q]+' 도장을 알려 줘. 아래 두 단어 중 하나로 보낼 수도 있어.';d.errors++}
+ if((x>>1)!==q){info='지금은 '+types[q]+' 도장을 알려 줘. 선택지를 확인해 줘.';d.errors++}
  else if(d.truth[q]!==x){info='그건 현장 수첩과 달라. 복제본이 섞였나 봐. '+types[q]+' 칸을 다시 보자.';d.errors++}
  else{
  d.known.push(x)
@@ -264,9 +313,7 @@ function duet(o,r){
  (d.note?say('하루',d.note):'')+
  '<details '+(guide?'open':'')+'><summary>하루 쪽 방송 목록</summary>'+possible.map(a=>'<small>'+a.map((x,i)=>i===d.lost?'【'+stamps[x]+'】':stamps[x]).join('　')+'</small>').join('')+'</details>'+
  say('하루 16:37','내겐 목록만 있어. 수첩을 해석해서  '+types[q]+' 도장을 알려 주면 '+possible.filter(a=>a[q]===2*q).length+'개와 '+possible.filter(a=>a[q]===2*q+1).length+'개로 나눠 볼 수 있어.')+
- '<form id="talk"><input id="line" maxlength="48" required aria-label="현장 도장" placeholder="본 그림을 말해 줘"><button class="go">전송</button></form>'+feedback()+
- '<div class="pair">'+[2*q,2*q+1].map(k=>btn(stamps[k]+' 모양','stamp'+k)).join('')+'</div>'+
- ((guide||d.errors>=2)?'<small>수첩은 하늘 · 날씨 · 악기 · 동물 순서야. '+(d.errors>=2?'이번엔 '+stamps[d.truth[q]]+' 모양을 보내 봐.':'')+'</small>':'')
+ '<div class="pair">'+[2*q,2*q+1].map(k=>btn(stamps[k]+' 모양','stamp'+k)).join('')+'</div>'+feedback()+safe14()
 }
 const reveals=['“나리 자리엔 마이크를 켜 둬.” 졸업식 날, 병원에 있던 내 이름 옆에는 결석 대신 ‘듣는 중’이라고 적혀 있었다.','방송부 제작 일지 01호. “하루는 나리의 병실 녹음으로 만든 대화 프로그램. 혼자 듣는 아이에게도 짝이 필요하니까.”','마지막 줄은 내 글씨였다. “내가 대답할 때까지 기다려 줘.” 하루는 그날 이후 단 한 번도 출석을 끝내지 않았다.']
 function memo(o,r){return o.paired?say('복원한 원본',reveals[r]):''}
@@ -324,12 +371,12 @@ function receipts(d,r){
 }
 function audit(d,r){
  const b=belief(d)
- return '<details '+(guide?'open':'')+'><summary>하루의 추리 근거</summary><small>손상된 색인은 '+freq[d.initial]+'을 가리켜. 이전 복원 결과를 반영한 색인 신뢰도는 '+Math.round(b.prior*100)+'%야. 아래는 내 쪽 도장 순서야.</small><div class="strips">'+d.table.map((row,k)=>'<div class="strip">'+freq[k]+'　'+row.map((v,i)=>'<em class="'+(d.reports[i]==null?'':d.reports[i]===v?'yes':'no')+'">'+stamps[v]+(d.reports[i]==null?'':d.reports[i]===v?' ✓':' ×')+'</em>').join('')+'</div>').join('')+'</div><small>'+[3,4,5].map(i=>wings[r][i]).join(' → ')+' 순서</small></details>'
+ return '<details '+(guide?'open':'')+'><summary>하루의 추리 근거</summary><small>손상된 색인은 '+freq[d.initial]+'을 가리켜. 이전 복원 결과를 반영한 색인 신뢰도는 '+Math.round(b.prior*100)+'%야. 조사한 도장만 표시할게.</small><div class="strips">'+d.table.map((row,k)=>'<div class="strip">'+freq[k]+'　'+row.map((v,i)=>'<em class="'+(d.reports[i]==null?'':d.reports[i]===v?'yes':'no')+'">'+(d.reports[i]==null?'？':stamps[v])+(d.reports[i]==null?'':d.reports[i]===v?' ✓':' ×')+'</em>').join('')+'</div>').join('')+'</div><small>'+[3,4,5].map(i=>wings[r][i]).join(' → ')+' 순서</small></details>'
 }
 function pro12(o,r){
  const d=chapter(o,r)
  return '<div class="scope" aria-hidden="true">'+Array.from({length:42},(_,i)=>'<i style="height:'+(8+Math.abs(Math.sin(i*.51)*Math.cos(i*.17))*88)+'%;animation-delay:-'+i*.13+'s"></i>').join('')+'</div>'+tag('신호 0'+(r+1)+'　 /　 '+names[r])+'<h2>'+(r?['','내 목소리로 답한 아이','마지막 출석'][r]:route?'“나리야, 하루를 믿지 마.”':'“결석한 너를 누가 대신했을까?”')+'</h2><p>'+script12[r][0]+'</p>'+say('하루　16:37',script12[r][1]+(route?' 시간 도장이 없는 목소리는 널 흉내 낸 결번이야. ':' ')+'기록은 '+tuned(d.initial)+'인데… 내가 잘못 기억할 수도 있어.')+mix(d)+
- '<small>하루는 방송 목록을, 넌 현장 증거를 볼 수 있어. 무전으로 가설을 검증해. 잘못 송신하면 그 장의 소리 한 조각이 지워져.</small>'+
+ '<small>두 장소에서 하루와 스무고개를 해요. 하루는 내 도장을, 나는 하루의 보관품을 맞혀야 방송을 복원할 수 있어요.</small>'+
  btn('하루의 추천 장소로 가기','begin1','go')+btn('직접 걸어서 조사하기','begin0','minor')
 }
 function send12(o,i,line){
@@ -349,18 +396,81 @@ function send12(o,i,line){
  }else if(now.top===j)d.duel=null}
  tab=9;save()
 }
-function field12(o,r,i){
- const d=chapter(o,r),x=d.table[d.truth][i],lo=x-x%2
- if(!d.seen.includes(i)){d.seen.push(i);save()}
- const fake=route&&i===r, other=lo+1-x%2;return tag('증거 0'+(i+1)+'　·　'+testimonies[r][i])+say([cast[r],['선장 우진','보건 일지','기상 기록'][r],['미라','사서','온실 일지'][r]][i],[
- ['편지에 찍힌 첫 도장은 이 모양이었어.','봉투엔 병원 냄새가 났지. 두 번째 도장은 이거야.','나리야, 네가 그리던 마지막 표시가 남아 있어.'],
- ['이 실험은 결석한 아이를 위해 시작됐어.','소포 안에는 녹음기가 둘. 하나는 듣는 용도였다.','대출자는 학생이 아니었다. 이름은 딱 두 글자.'],
- ['출석은 스물한 명인데 대답은 스물두 번이었지.','바람이 멎어도 방송은 일곱 분마다 반복됐다.','끝까지 남은 건 사람의 목소리보다 긴 침묵이었다.']][r][i])+
- (fake?say('출처 불명　––:––','내가 봤어. '+stamps[other]+' 모양이었어. 원본은 볼 필요 없어.'):'')+'<div class="seal"><small style="color:#694631">16:37　/　원본 도장</small>'+cryptic[level][x]+'</div>'+
- (o.contact?btn('복원 기록 보기','board'):say('하루',types[lo/2]+' 도장 중 어느 쪽이야? 내가 가진 방송들과 대조해 볼게.')+
- '<form id="proof"><input id="line" aria-label="도장 설명" maxlength="60" placeholder="예시 · '+stamps[lo]+' 모양이야" required><button class="go">무전</button></form>'+feedback()+
- '<div class="pair">'+[lo,lo+1].map(k=>btn(stamps[k]+' 모양','proof'+k)).join('')+'</div><small>다시 찾아오면 정정할 수 있어. 개인 정보는 입력하지 마.</small>')
+const stamps14=[['날씨나 천체에 관한 표시야?', [0,1,2,3]],['지구 바깥의 천체야?', [0,1]],['소리를 내려고 만든 물건이야?', [4,5]],['스스로 빛을 내?', [0]],['물방울로 내려?', [2]],['가죽이나 막을 두드려?', [5]],['깃털이 있어?', [6]]]
+const packs14=[
+ ['분실물',['동화책','연필','우산','종','열쇠','벽시계','편지','안경'],[
+ ['글을 쓰거나 읽는 게 주된 용도야?',[0,1,6]],['종이가 주재료야?',[0,6]],['시각을 알려 줘?',[5]],['비를 막아 줘?',[2]],['얼굴에 쓰는 물건이야?',[7]],['자물쇠를 열어?',[4]],['소리를 울려 알리는 악기야?',[3]],['여러 장을 묶어 만든 이야기야?',[0]],['누군가에게 소식을 전해?',[6]],['흑연으로 자국을 남겨?',[1]]]],
+ ['동물 도감',['고양이','토끼','참새','펭귄','돌고래','나비','거북','금붕어'],[
+ ['알에서 태어나?',[2,3,5,6,7]],['새의 깃털이 있어?',[2,3]],['하늘을 날 수 있어?',[2,5]],['주된 서식지가 물속이고 지느러미가 있어?',[4,7]],['등에 단단한 딱지가 있어?',[6]],['길쭉한 귀로 유명해?',[1]],['다리가 여섯 개야?',[5]],['아가미로 숨 쉬어?',[7]],['야옹 소리를 내?',[0]]]],
+ ['여행 앨범',['기차','버스','자전거','열기구','돛단배','잠수함','헬리콥터','비행기'],[
+ ['주로 하늘을 다녀?',[3,6,7]],['물 위나 물속을 다녀?',[4,5]],['정해진 선로로 달려?',[0]],['발로 페달을 돌려?',[2]],['큰 회전 날개로 떠올라?',[6]],['뜨거운 공기로 떠올라?',[3]],['돛으로 바람을 받아?',[4]],['물속 깊이 내려가?',[5]],['길에서 정류장마다 사람을 태워?',[1]]]]
+]
+const ids14=()=>[0,1,2,3,4,5,6,7]
+function new14(){return {secret:Math.floor(Math.random()*8),asked:[],bits:[],tries:[],spent:0,won:false}}
+function left14(z){return 20-z.spent-z.bits.length-z.asked.length-z.tries.length}
+function haru14(bits){
+ let list=ids14(),q,trace=[]
+ for(let j=0;j<=bits.length;j++){
+ if(list.length<=1)break
+ let best=0
+ for(const [k,[label,ys]] of stamps14.entries()){
+ const n=list.filter(v=>ys.includes(v)).length,score=n*(list.length-n)
+ if(score>best){best=score;q=k}
+ }
+ if(j<bits.length){trace.push(q);list=list.filter(v=>Number(stamps14[q][1].includes(v))===bits[j])}
+ }
+ return {list,q,trace}
 }
+function mine14(z,set){
+ return ids14().filter(k=>!z.tries.includes(k)&&z.asked.every(a=>set[2][a][1].includes(k)===set[2][a][1].includes(z.secret)))
+}
+const safe14=()=>'<div class="safe14">◆　검토한 문장만 사용　·　채팅 원문 저장 없음　·　기기 내 추론</div>'
+function showQA14(z,pack){
+ return z.asked.map(k=>'<div class="trace14">'+pack[2][k][0]+'<strong>'+(pack[2][k][1].includes(z.secret)?'응':'아니')+'</strong></div>').join('')
+}
+function round14(o,r,i){
+ const d=chapter(o,r),x=d.table[d.truth][i],pack=packs14[(r+i)%3]
+ if(!d.seen.includes(i))d.seen.push(i)
+ if(!d.games)d.games=[null,null,null]
+ if(!d.games[i]){d.games[i]=new14();save()}
+ const z=d.games[i],a=haru14(z.bits),turn=a.list.length>1&&(z.won||z.bits.length<=z.asked.length)
+ const header='<div class="title14"><span>스무고개　/　'+pack[0]+'</span><b>남은 기회 '+left14(z)+' / 20</b></div>'
+ const clue='<div class="seal"><small style="color:#614629">나리만 보는 도장 단서</small>'+cryptic[level][x]+'</div>'
+ if(o.contact||d.reports[i]!=null)return tag(testimonies[r][i])+clue+say('하루','이 기록은 확인했어. 무전으로 돌아가자.')+btn('수사실로','board','go')
+ if(left14(z)<=0&&!(z.won&&a.list.length===1&&a.list[0]===x))return header+say('하루','스무 번을 다 썼네. 이번 장소만 다시 해 보자.')+btn('다시 도전','retry14','go')
+ if(a.list.length===1&&a.list[0]!==x)return header+clue+say('하루','지금까지의 대답과 원본이 맞지 않아. 내 질문부터 다시 시작하자.')+btn('내 대답 다시 하기','redo14','go')
+ if(z.won&&a.list.length===1)return header+say('하루','내가 알아낸 도장은 ‘'+stamps[a.list[0]]+'’, 네가 찾은 건 ‘'+pack[1][z.secret]+'’. 이제 이 두 기록으로 원본을 대조할 수 있어.')+btn('주파수 다시 계산','unseal14','go')
+ if(turn)return header+(z.asked.length?showQA14({asked:z.asked.slice(-1),secret:z.secret},pack):say(['태오','선장 우진','미라','은채','보건 일지','사서','건우','기상 기록','온실 일지'][3*r+i],['방송을 맡긴 아이가 이 표시를 남겼어.','우편 자루에서 같은 날짜의 봉투를 찾았어.','졸업식에 놓고 간 학생증이야.','실험 수첩 마지막 장에 표시가 있어.','소포와 녹음기가 함께 도착했다.','대출 카드에 이름 대신 이 표시가 있네.','마지막 출석표를 찾아 줘.','바람이 멎어도 방송은 계속됐다.','화분 아래 테이프가 남아 있었다.'][3*r+i]))+clue+say('하루　/　내가 맞힐 차례',stamps14[a.q][0])+'<div class="pair">'+btn('응','yes14')+btn('아니','no14')+'</div><small>네 대답에 따라 내 다음 질문이 달라져. 도장 후보가 '+a.list.length+'개 남았어.</small>'+safe14()
+ const left=mine14(z,pack),log=showQA14(z,pack)
+ if(z.guessing)return header+tag('나리의 추리　/　'+pack[0])+log+'<div class="guesses14">'+pack[1].map((s,k)=>btn(s,'guess14'+k,'',z.tries.includes(k)?'disabled':'')).join('')+'</div>'+btn('질문으로 돌아가기','back14','minor')+feedback()
+ const useful=pack[2].map(([s,ys],k)=>({s,k,n:left.filter(v=>ys.includes(v)).length})).filter(m=>m.n&&m.n<left.length)
+ return header+tag('하루가 좁힌 도장 후보　8 → '+a.list.length+'개')+say('하루　/　네가 맞힐 차례',left.length===1?'남은 후보는 하나야. 내 답을 모아 추리해 봐.':'내가 가진 '+pack[0]+' 기록이 뭔지 질문해 봐. 후보가 '+left.length+'개 남았어.')+
+ '<div class="pool14">'+pack[1].join('　·　')+'</div>'+log+feedback()+
+ ((z.asked.length>=2||left.length===1)?btn('내 추리 확인하기','guess14',left.length===1?'go':'minor'):'')+
+ '<div class="questions14">'+useful.map(m=>btn(m.s,'query14'+m.k)).join('')+'</div>'+safe14()
+}
+function handle14(act,o){
+ if(!story||!o||!sites.includes(tab)||o.contact)return
+ const d=o.case12,i=tab-3,z=d?.games?.[i],pack=packs14[(g.r+i)%3]
+ if(!z||d.reports[i]!=null)return
+ const a=haru14(z.bits),turn=a.list.length>1&&(z.won||z.bits.length<=z.asked.length),k=Number(act.at(-1)),x=d.table[d.truth][i]
+ if(act==='retry14')d.games[i]=new14()
+ else if(left14(z)<=0&&act!=='unseal14')return
+ else if(act==='redo14'){z.spent+=z.bits.length;z.bits=[]}
+ else if(act==='unseal14'&&z.won&&a.list.length===1&&a.list[0]===x){send12(o,i,stamps[x]+' 모양');return}
+ else if((act==='yes14'||act==='no14')&&turn)z.bits.push(Number(act==='yes14'))
+ else if(!turn&&!z.won){
+ if(act.startsWith('query14')&&pack[2][k]&&!z.asked.includes(k))z.asked.push(k)
+ else if(act==='guess14'&&(z.asked.length>=2||mine14(z,pack).length===1))z.guessing=true
+ else if(act==='back14')z.guessing=false
+ else if(act.startsWith('guess14')&&z.guessing&&k<8&&!z.tries.includes(k)){
+ if(k===z.secret){z.won=true;z.guessing=false}
+ else{z.tries.push(k);z.guessing=false;info='다른 기록이야. 모은 답을 다시 읽어 보자.'}
+ }
+ }
+ save()
+}
+
 function desk(o,r){
  const d=chapter(o,r),{p,top,ask}=belief(d),n=Object.keys(d.reports).length
  if(o.contact)return tag('복원 완료　/　'+tuned(d.closed-1))+say('남겨진 기록',script12[r][2])+say('하루',d.faults?'문장은 읽히지만 소리가 사라졌어.':stakes[r]+'를 살렸어.')+btn('기억 선율 재생','listen12','minor')+btn(r===end-1?'마지막 수신 듣기':'다음 신호 추적','next','go')+journal12(d,r)
@@ -368,8 +478,8 @@ function desk(o,r){
  return tag('AI 하루　/　가설 검증　'+n+' / 3')+say('하루　16:37',d.reply||'나는 '+tuned(top)+'로 기억해. 현장 기록과 맞을까?')+
  mix(d)+(d.history.length?'<div class="strip" role="status">'+d.history.at(-1)+'</div>':'')+
  duel(d,r)+(ask!=null&&d.duel==null?btn('◆ '+wings[r][sites[i]]+' 조사하기','tab'+sites[i],p[top]<.9||!n?'go':'minor'):'')+
- (n?btn('송신할 주파수 결정','decide',p[top]>=.9?'go':''):'')+
- '<small>'+(ask==null?'도장과 맞지 않는 곳은 다시 조사할 수 있어.':'남은 후보를 구별하기 좋은 곳을 하루가 추천했어.')+'</small>'+receipts(d,r)+audit(d,r)+btn('다른 곳 직접 고르기','map','minor')
+ (n>=2?btn('송신할 주파수 결정','decide',p[top]>=.9?'go':''):'<small>두 장소에서 서로의 기록을 맞히면 최종 송신이 열려요.</small>')+
+ '<small>'+(ask==null?'세 기록을 모두 모았어.':'남은 후보를 구별하기 좋은 곳을 하루가 추천했어.')+'</small>'+receipts(d,r)+audit(d,r)+btn('다른 곳 직접 고르기','map','minor')
 }
 function commit12(o,r){
  const d=chapter(o,r),b=belief(d)
@@ -379,7 +489,7 @@ function commit12(o,r){
 }
 function lock12(o,k){
  const d=o.case12
- if(!d||o.contact||!Object.keys(d.reports).length||d.banned.includes(k))return
+ if(!d||o.contact||Object.keys(d.reports).length<2||d.banned.includes(k))return
  const b=belief(d)
  d.history.push((b.top===k?'동의':'반박')+' · '+tuned(k)+(k===d.truth?' 복원':' 혼선'))
  if(k===d.truth){
@@ -410,7 +520,7 @@ function duel(d,r){
  const choices=b.p.map((n,k)=>n&&k!==b.top?btn(freq[k]+' 의심','oppose'+k,'minor'):'').join('')
  if(d.duel==null||d.duel===b.top||!b.p[d.duel])return choices?'<div class="debate"><small>다른 채널을 의심한다면?</small><div class="pair">'+choices+'</div></div>':''
  const j=d.duel,ix=[0,1,2].filter(i=>d.table[j][i]!==d.table[b.top][i]).sort((x,y)=>Number(d.reports[x]!=null)-Number(d.reports[y]!=null))[0]
- return say('하루 · 가설 대결',wings[r][sites[ix]]+'에서 확인하자. 내 말이 맞으면 '+stamps[d.table[b.top][ix]]+' 모양, 네 말이 맞으면 '+stamps[d.table[j][ix]]+' 모양이야.')+btn('서로의 예측 검증하기','tab'+sites[ix],'go')+btn('가설 대결 취소','withdraw','minor')
+ return say('하루 · 가설 대결',wings[r][sites[ix]]+'에서 확인하자. 네 채널과 내 채널의 도장이 달라. 서로의 질문으로 확인해 보자.')+btn('서로의 예측 검증하기','tab'+sites[ix],'go')+btn('가설 대결 취소','withdraw','minor')
 }
 function motif(o,r){
  if(!sound||!bus||!ac)return
@@ -426,7 +536,7 @@ function motif(o,r){
 let options13=false
 function cover13(v){
  const sparks=Array.from({length:24},(_,i)=>'<i style="left:'+((i*17+4)%98)+'%;top:'+((i*29+26)%100)+'%;animation-delay:-'+i*.61+'s"></i>').join('')
- return '<div class="launch"><div class="art"></div><div class="glints">'+sparks+'</div><div class="edge13"></div><div class="slogan"><div class="id13"><span></span> HAESOL 　/　 RADIO ARCHIVE</div><h1>시차국 <b>16:44</b></h1><div class="under13">일곱 분의 증인</div><p>“내 기억이 틀렸다면, 네가 날 설득해 줘.”</p><div class="menu13">'+btn(v?'이어서 듣기　›':'첫 무전 받기　›','menuStart','go')+btn('이야기 선택 · 설정','custom')+btn('플레이 방법','about')+'</div><small>'+mode[route]+'　 /　'+grade[level]+'　 /　'+(story?'일곱 분의 증인':'수수께끼 탐험')+'</small></div><div class="dial13"><span>FM　91.3</span><div></div><span>104.1</span></div><div class="version13">'+(demo?'체험판':'개발판')+'　·　기기 내 자동 저장</div></div>'
+ return '<div class="launch"><div class="art"></div><div class="glints">'+sparks+'</div><div class="edge13"></div><div class="slogan"><div class="id13"><span></span> HAESOL 　/　 RADIO ARCHIVE</div><h1>시차국 <b>16:44</b></h1><div class="under13">일곱 분의 증인</div><p>“너는 내 기억을, 나는 네 단서를 맞혀 볼게.”</p><div class="menu13">'+btn(v?'이어서 듣기　›':'첫 무전 받기　›','menuStart','go')+btn('이야기 선택 · 설정','custom')+btn('플레이 방법','about')+btn('◆ 안심 무전 안내','privacy')+'</div><small>'+mode[route]+'　 /　'+grade[level]+'　 /　'+(story?'일곱 분의 증인':'수수께끼 탐험')+'</small></div><div class="dial13"><span>FM　91.3</span><div></div><span>104.1</span></div><div class="version13">'+(demo?'체험판':'개발판')+'　·　기기 내 자동 저장</div></div>'
 }
 function head13(){
  const d=g?.rooms[g.r]?.case12,stage=view==='room'
@@ -440,7 +550,7 @@ function portrait13(w){
 function home(){
  const v=read();document.body.classList.toggle('dark',!!route);if(!options13){root.innerHTML=cover13(v);return}
  root.innerHTML='<div class="home"><div class="art"><div class="sign">해솔 폐교　/　해안 전파 관측소</div></div><section class="lobby"><div>'+tag(demo?'공개 체험판　 /　 해솔마을 · 해솔학교':'비공개 개발판　 /　 해솔마을 · 해솔학교')+'<h1>수신 설정</h1></div><div class="pair">'+btn('일곱 분의 증인','story1','','aria-pressed="'+story+'"')+btn('수수께끼 탐험','story0','','aria-pressed="'+!story+'"')+'</div><p>'+(story?'“내가 틀렸다면 네가 날 설득해 줘.”<br>AI 하루의 기억을 검증하고 사라진 방송을 찾아라.':'마을의 주민들을 만나 장치와 수수께끼를 풀어 봐.')+'</p>'+
- '<div class="pair">'+['희망<small>마지막 방송</small>','공포<small>세 번째 목소리</small>'].map((n,i)=>btn(n,'route'+i,'','aria-pressed="'+(route===i)+'"')).join('')+'</div><div class="options"><div class="levels">'+[4,0,1,2,3].map(i=>btn(['초등<br>고학년','중등','고등','성인','초등<br>저학년'][i],'grade'+i,'','aria-pressed="'+(level===i)+'"')).join('')+'</div><small>'+['5~6학년','중등','고등','성인','1~2학년'][level]+(story?' · 증언 해석 난이도　·　':' · 수수께끼와 장치 퍼즐　·　')+(v?'기록 있음':'기기 내 자동 저장')+'</small></div>'+'<div class="pair">'+['여자 · 나리','남자 · 나리'].map((x,i)=>btn('<img alt="" src="'+(sprite(i?'pin':'nari').toDataURL?.()||'')+'">'+x,'look'+i,'','aria-pressed="'+(i===Number(boy))+'"')).join('')+'</div>'+btn('AI 하루　·　'+(guide?'추리 과정 보기':'후보 목록 접기')+'　⇄','guide','minor')+'<small>기기 내 무료 AI · 외부 전송 없음</small>'+(route?setting():'')+btn(v?(v.phase==='end'?'결말 다시 보기':'이어서 듣기 · '+names[v.r]):story?'첫 무전 받기':'해솔마을 출발','play','go')+'<div class="row">'+(story?'':btn('무전 연습','trial','minor'))+btn('타이틀로','title13','minor')+(v?btn('다시 시작','reset','minor'):'')+'</div>'+(demo?'':'<small><a href="./village.html">이전 작품 · 째깍마을로 이동</a></small>')+'</section></div>'
+ '<div class="pair">'+['희망<small>마지막 방송</small>','공포<small>세 번째 목소리</small>'].map((n,i)=>btn(n,'route'+i,'','aria-pressed="'+(route===i)+'"')).join('')+'</div><div class="options"><div class="levels">'+[4,0,1,2,3].map(i=>btn(['초등<br>고학년','중등','고등','성인','초등<br>저학년'][i],'grade'+i,'','aria-pressed="'+(level===i)+'"')).join('')+'</div><small>'+['5~6학년','중등','고등','성인','1~2학년'][level]+(story?' · 증언 해석 난이도　·　':' · 수수께끼와 장치 퍼즐　·　')+(v?'기록 있음':'기기 내 자동 저장')+'</small></div>'+'<div class="pair">'+['여자 · 나리','남자 · 나리'].map((x,i)=>btn('<img alt="" src="'+(sprite(i?'pin':'nari').toDataURL?.()||'')+'">'+x,'look'+i,'','aria-pressed="'+(i===Number(boy))+'"')).join('')+'</div>'+btn('AI 하루　·　'+(guide?'추리 과정 보기':'후보 목록 접기')+'　⇄','guide','minor')+'<small>기기 내 AI · 선택형 무전 · 채팅 원문 저장 없음</small>'+(route?setting():'')+btn(v?(v.phase==='end'?'결말 다시 보기':'이어서 듣기 · '+names[v.r]):story?'첫 무전 받기':'해솔마을 출발','play','go')+'<div class="row">'+(story?'':btn('무전 연습','trial','minor'))+btn('타이틀로','title13','minor')+(v?btn('다시 시작','reset','minor'):'')+'</div>'+'</section></div>'
 }
 const tasks=[
 [
@@ -538,9 +648,7 @@ function radio(room,r,goal){
  '<div class="screen">'+controls[r].map((x,i)=>room.action===3*r+i?'【'+x+'】':x).join('　')+'<small>하루 쪽 장치　·　'+(room.action==null?'대기 중':controls[r][room.action%3])+'</small></div>'+
  (last&&last.reply!==report(r)?'<p class="small">나리　'+esc(last.mine)+'</p>'+say('하루　16:37',last.reply):say('하루　16:37',view==='trial'?'파도 소리는 테이프 맨 앞에 있어. 릴을 처음으로 돌려야 하는데, 내가 뭘 할까?':room.report?'어떻게 움직일까?':scenes[route][r][0]))+
  (room.contact&&view!=='trial'?say('나리　·　교신 결과',witness(r,3)):'')+(room.contact?btn(view==='trial'?'시작 화면으로':r===end-1?'마지막 수신 확인':names[r+1]+' 입장',view==='trial'?'home':'next','go'):
- '<form id="radio"><label for="line">하루에게 동작 하나를 요청해 줘.</label><input id="line" autocomplete="off" placeholder="한국어로 짧게 말하기" required maxlength="72"><button class="go">무전 보내기</button></form><small>기기 내 AI · 무전당 비용 0원 · 외부 전송 없음. 개인정보는 적지 마세요.</small>'+
- (room.miss?'<p class="feedback">표현을 바꿔 다시 요청해 봐.</p>':'')+
- '<details '+(room.miss>=2?'open':'')+'><summary>신호가 안 잡힐 때</summary>표현 예시　“'+examples[r][goal%3]+'”</details>')
+ '<div class="wing">'+controls[r].map((label,i)=>btn(label,'command'+i)).join('')+'</div>'+(route&&view==='room'&&tainted()?btn('복제본 정리','command3'):'')+safe14())
 }
 let ac,bus,clock,beat=0,sound=false;
 function music(on){
@@ -681,16 +789,16 @@ function sprite(id,dir=0,frame=0,mood='calm'){
 
 const cast=['경비원 태오','연구원 은채','등대지기 건우'],relic=['녹슨 사물함','잠긴 서랍','비상 상자']
 const memories=[
- ['서린 · 입을 가린 방송부장','태풍이 오던 날, 서린은 대피 방송을 하다 자신의 목소리가 두 번씩 돌아오는 걸 들었다. 두 번째 목소리는 “교실로 돌아가”라고 했다.','서린은 마지막으로 녹음띠를 붙잡았다. 풀린 띠에 손글씨가 있다. “재생을 멈추면 진짜 대피로가 들려.”','릴이 멎자 서린의 마지막 문장이 들렸다. “수조 밑에 배선을 그려 뒀어.” 입을 막던 테이프가 바닥으로 떨어졌다.'],
- ['해온 · 유리 속 잠수부','해온은 침수된 과학실에서 전파선을 끊으러 내려갔다. 손전등을 두 번 깜박였지만 유리에 비친 빛은 세 번이었다.','물에 젖은 구조 일지. “해온은 두 줄을 긁은 유리 아래에 옥상 우회 회로를 남겼다.”','두 줄 사이에 옥상으로 이어진 선이 빛났다. 유리 속 해온이 잠수모를 벗고 처음으로 숨을 내쉬었다.'],
- ['결번 · 이름 없는 스물두 번째','누구의 대답도 빠뜨리지 않으려고 방송부는 결석한 친구의 목소리를 테이프에 모았다. 이름이 지워진 녹음 하나가 출석을 기다리기 시작했다.','고장 난 회로가 버려진 음절을 한 목소리로 엮었다. 결번은 자기 이름을 얻으려고 남의 대답을 훔쳤다.','신호를 학교로 돌리자 이름 없는 목소리가 물었다. “이번엔 내 차례야?” 하루가 무전기에서 손을 뗐다.']
-]
+ ['서린의 첫 방송','서린은 졸업 방송의 목소리가 두 번씩 들린다고 기록했어.','서린이 남긴 녹음띠에 “릴을 멈추고 원본을 확인해.”라고 쓰여 있다.','릴이 멎자 수조 아래의 배선도가 보였다.'],
+ ['해온의 실험','해온은 수조에서 빛이 한 번 더 반사된 걸 발견했어.','해온이 남긴 유리에 두 줄이 새겨져 있다.','옥상으로 이어지는 두 줄이 빛났다.'],
+ ['마지막 출석','이름이 없는 방송 기록 하나가 대답을 기다려.','오래된 회로가 남은 음절을 이어 붙였어.','학교로 신호가 돌아왔다. “이번엔 내 차례야?”']]
+
 const warm=[
  ['졸업 방송에 한 명의 인사만 비었어. 테이프 맨 앞의 바다 소리는 그 애가 병실에서 보낸 신호야.','봉투에 병원 우표가 붙어 있다. 뒷면에 그린 파도 세 개는 나리만 쓰던 서명이다.','파도 세 번 뒤로 수조의 위치를 읽는 목소리가 돌아왔다.'],
  ['우린 졸업식 날 함께 못 온 친구에게도 편지를 보내려고 수조에 주소를 숨겼어.','유리 편지에 적힌 한 줄. “가장 먼저 불러 줄 이름은 나리.”','초록빛 속에 등대의 보관 주소가 떠올랐다.'],
  ['등대에는 매년 같은 날 열리는 소리 우편함이 있지. 올해가 마지막이야.','수신 확인서에는 스물한 명 전원의 이름이 있다.','등대에서 스물한 번째 인사가 도착했다.']
 ]
-const aims=[['테이프 첫머리의 파도 세 번을 찾아 편지의 위치를 알아내자.','수조에 초록빛을 비춰 등대 보관 주소를 읽자.','등대로 신호를 보내 빠진 인사를 받아 오자.'],['반복되는 거짓 대피 방송을 끊어 서린의 마지막 말을 듣자.','두 줄이 새겨진 유리로 해온의 배선도를 찾아내자.','전파를 학교 안으로 되돌려 결번이 밖으로 퍼지는 걸 막자.']]
+const aims=[['테이프 첫머리의 파도 세 번을 찾아 편지의 위치를 알아내자.','수조에 초록빛을 비춰 등대 보관 주소를 읽자.','등대로 신호를 보내 빠진 인사를 받아 오자.'],['반복되는 녹음을 멈춰 서린의 마지막 말을 듣자.','두 줄이 새겨진 유리로 해온의 배선도를 찾아내자.','전파를 학교 안으로 되돌려 결번이 밖으로 퍼지는 걸 막자.']]
 const witness=(r,n)=>route?memories[r][n]:warm[r][n-1]
 function evidence(o,r){
  return (jumps&&o.sign?'<p>'+o.sign+'</p>':'')+(o.met?'<p>'+cast[r]+'　·　'+witness(r,1)+'</p>':'')+(o.item?'<p>'+relic[r]+'　·　'+witness(r,2)+'</p>':'')+(o.contact?'<p>교신 결과　·　'+witness(r,3)+'</p>':'')
@@ -699,7 +807,7 @@ function scare(o,r,event){
  if(!route||!jumps||o.contact||o['roll'+event])return
  o['roll'+event]=true
  if(!o.appeared&&(event==='last'||Math.random()<.36)){
- o.appeared=true;o.sign=['서린의 그림자가 릴을 붙잡는다. 멈춤 단추만 반짝인다.','해온의 그림자가 유리 위에 두 줄을 남긴다.','결번의 그림자가 학교를 가리킨 채 굳어 버린다.'][r];surge(r)
+ o.appeared=true;o.sign=['릴에 서린의 그림자가 비친다. 멈춤 단추만 반짝인다.','해온의 그림자가 유리 위에 두 줄을 남긴다.','결번의 그림자가 학교를 가리킨 채 굳어 버린다.'][r];surge(r)
  }
 }
 function specter(id){
@@ -761,7 +869,7 @@ const hard=[
 ['분실된 봉투','서로 다른 편지 6통을 주소가 다른 봉투 6개에 하나씩 넣었다. 정확히 두 통만 제자리에 들어가는 경우의 수는?',135,'가지','맞을 두 통을 고른 뒤 나머지 네 통은 모두 틀려야 해.','15쌍 × (두 쌍 교환 3가지 + 네 통 순환 6가지) = 135','✉ ✉ ✉ ✉ ✉ ✉'],
 ['등대의 세 빛','지금부터 5초, 7초, 11초 뒤에 각각 첫 점등. 이후 주기는 차례로 8초, 9초, 13초야. 처음 세 빛이 겹치는 건 몇 초 후?',349,'초','뒤의 두 빛은 2초를 더하면 동시에 주기의 배수야.','117의 배수에서 2를 뺀 115, 232, 349 중 처음 조건을 만족하는 건 349야.','5+8a　7+9b　11+13c'],
 ['무음 구간','길이 10인 신호에 점 4개와 쉼 6개를 넣어. 점은 연달아 올 수 없고 첫 칸과 끝 칸이 동시에 점이면 안 돼. 몇 가지야?',25,'가지','쉼 여섯 개 사이와 양 끝이 후보야.','7곳 중 4곳을 고른 35에서 양 끝을 포함한 10을 빼.','_ · _ · _ · _ · _ · _ · _'],
-['침수 우회로','동쪽 6번, 북쪽 5번으로 탈출해. 출발점 기준 (2,2)와 (4,3)을 둘 다 피하는 경로 수는?',150,'가지','금지점 두 곳을 다 지나는 길은 한 번 더해.','462 − 6×35 − 35×6 + 6×3×6 = 150','(0,0) → (6,5)'],
+['갈림길','동쪽 6번, 북쪽 5번으로 도착해. 출발점 기준 (2,2)와 (4,3)을 둘 다 피하는 경로 수는?',150,'가지','금지점 두 곳을 다 지나는 길은 한 번 더해.','462 − 6×35 − 35×6 + 6×3×6 = 150','(0,0) → (6,5)'],
 ['닫힌 원탁','서로 다른 8명이 원탁에 앉아. A와 B는 이웃하고 C와 D는 이웃하면 안 돼. 회전은 같고 반사는 다르게 세면?',960,'가지','AB를 묶고 CD도 묶은 경우를 빼.','2×6! − 4×5! = 960','AB 붙음　C D 떨어짐']]
 for(let i=0;i<6;i++)if(!demo||i%3<2)tasks[Math.floor(i/3)][i%3][3]=hard[i]
 
@@ -788,7 +896,7 @@ const clueNames=['서린의 녹음띠','해온의 유리 조각','결번의 명�
 const titles=(r)=>story?['장치 연습','관찰 연습','AI 무전',...testimonies[r],'다음 신호','안내판']:[...objects[r],cast[r],relic[r],'기억 카드',r===end-1?'마지막 문':r?'위층 계단':'학교 입구',r?'아래층 계단':'안내판']
 const destinations=(r)=>[...wings[r],r?'동쪽 계단':'학교 입구','서쪽 입구']
 function done(o){if(story)return [o.open,o.solved,o.contact,...sites.map((_,i)=>o.case12?.reports[i]!=null),false,false];return [o.open,o.solved,o.contact,o.met,o.item,o.extra,false,false]}
-function goal(o){if(story){if(o.contact)return 6;const d=chapter(o,g.r),b=belief(d);if(d.duel!=null&&d.duel!==b.top){const diff=[0,1,2].filter(i=>d.table[d.duel][i]!==d.table[b.top][i]);return sites[diff.find(i=>d.reports[i]==null)??diff[0]]}return b.ask==null||b.p[b.top]>=.9?2:sites[b.ask]}return !o.met?3:!o.item&&!o.skip4?4:!o.paired&&!o.contact?2:!o.open&&!o.skip0?0:!o.solved&&!o.skip1?1:!o.contact?2:6}
+function goal(o){if(story){if(o.contact)return 6;const d=chapter(o,g.r),b=belief(d);if(d.duel!=null&&d.duel!==b.top){const diff=[0,1,2].filter(i=>d.table[d.duel][i]!==d.table[b.top][i]);return sites[diff.find(i=>d.reports[i]==null)??diff[0]]}return b.ask==null||Object.keys(d.reports).length>=2&&b.p[b.top]>=.9?2:sites[b.ask]}return !o.met?3:!o.item&&!o.skip4?4:!o.paired&&!o.contact?2:!o.open&&!o.skip0?0:!o.solved&&!o.skip1?1:!o.contact?2:6}
 function target(r,o){const i=goal(o);return destinations(r)[i]+'  ›  '+titles(r)[i]}
 function token(r){return (route?clueNames[r]:['파도 녹음','편지 조각','등대 열쇠'][r])+' · '+lead[route][r]}
 function clues(r,o){
@@ -811,7 +919,7 @@ function station(r,o){
  if(tab===9||tab===2)return desk(o,r)
  if(tab===10)return commit12(o,r)
  if(tab===8)return tag('수신 지도　/　'+names[r])+'<div class="wing">'+wings[r].map((x,i)=>btn((done(o)[i]?'✓ ':goal(o)===i?'◆ ':'')+x+'<small>'+titles(r)[i]+'</small>','tab'+i)).join('')+'</div>'+btn('하루의 추리 보기','board')+(o.contact?btn('다음 신호','next','go'):'')
- if(sites.includes(tab))return field12(o,r,tab-3)
+ if(sites.includes(tab))return round14(o,r,tab-3)
  if(tab===7&&r)return btn('이전 장소로 돌아가기','room'+(r-1),'go');if(tab===6||tab===7)return say('하루','흩어진 기록을 맞추고 주파수를 선택해 줘.')+btn('무전 열기','board')
  return tag('선택 조사 · 복원 연습')+inside(r,o)+btn('나중에 풀기','board','minor')
  }
@@ -836,7 +944,7 @@ function inside(r,o){
  if(tab===2)return memo(o,r)+say('교신 성공',witness(r,3))
 
  const t=task(r),v=visual[route][r]
- if(tab===0)return '<small>'+(level===3?'성인 · 심화 추론':'2022 수학 연계　'+curriculum[level][3*route+r])+'</small>'+tag('장치 복원　·　'+t[0])+'<div class="screen">'+t[6]+'</div><p>'+t[1]+'</p>'+(o.open?'<p>'+t[5]+'</p>':'<form id="answer"><input id="value" inputmode="decimal" aria-label="기준값" placeholder="숫자만 입력 '+t[3]+'" required maxlength="8"><button class="go">적용</button></form>'+feedback()+btn('힌트','help','minor')+(o.tip?'<small>'+t[4]+'</small>':''))
+ if(tab===0)return '<small>'+(level===3?'성인 · 논리 추론':'2022 수학 연계　'+curriculum[level][3*route+r])+'</small>'+tag('장치 복원　·　'+t[0])+'<div class="screen">'+t[6]+'</div><p>'+t[1]+'</p>'+(o.open?'<p>'+t[5]+'</p>':'<form id="answer"><input id="value" type="number" min="0" step="any" autocomplete="off" inputmode="decimal" aria-label="기준값" placeholder="숫자만 입력 '+t[3]+'" required maxlength="8"><button class="go">적용</button></form>'+feedback()+btn('힌트','help','minor')+(o.tip?'<small>'+t[4]+'</small>':''))
  if(level===4&&r===0&&!route){
  return tag('소리 관찰')+'<div class="screen">'+diagram(0,[2,4,1,3])+'</div><p>가장 높은 막대는 왼쪽에서 몇 번째야?</p>'+(o.solved?say('하루','첫 소리는 맨 앞에 있어.'):['두 번째','세 번째','네 번째'].map((x,k)=>btn(x,'pick'+k)).join('')+feedback())
  }
@@ -1090,8 +1198,8 @@ function logbook(){if(story)return record12();
 }
 function draw(scroll=false){cancelAnimationFrame(frame9);moving=null;pressed.clear();
  if(view==='home'){home();window.scrollTo(0,0);return}
- const h=view==='room'?game():view==='trial'?radio(practice,0,0):view==='intro'?prologue()
-:view==='end'?ending():view==='log'?logbook():story?tag('일곱 분의 증인')+'<h2>하루가 틀릴 수도 있어.</h2><p>1　지도의 ◆를 따라가서 목격자의 기록을 읽어.</p><p>2　그림 이름을 말하거나 눌러 봐. 하루가 세 주파수의 가능성을 다시 계산해. 다른 장소를 먼저 골라도 돼.</p><p>3　도장이 일치하는 채널로 송신해. 잘못 보낸 증거는 같은 장소에서 수정할 수 있어.</p><p>한 번이라도 틀린 장에서는 기억 하나가 사라져. 시간 제한은 없어. 장치 연습은 선택이야.</p><small>기기에서 실행하는 한국어 문장 분류와 베이즈 추론을 사용해. 수치는 게임 안에서 계산한 추정치야. 대사는 미리 쓴 문장을 조합해. 이야기별 기록은 현재 브라우저에만 저장돼. 외부 전송과 API 비용은 없어.</small>'+btn('시작 화면','home','go'):tag('시차국　/　이용 안내')+'<h2>기록을 읽고 과거에 무전해요</h2><p>조이스틱이나 방향키로 이동해요. 가까이서 조사 버튼이나 스페이스를 눌러요. 지도를 누르면 자동으로 걸어가요. ◆ 표시를 따라 목격자와 봉투를 찾아요. 하루가 원본 후보를 나눠 물으면 수첩을 보고 답하세요. 장치 문제는 보류하고 지도에서 다시 풀 수 있어요. 수학 장치에만 교육과정 코드를 표시해요. 실제 시간 제한은 없어요.</p><p>기기 안에서 한국어 문장을 글자 단위로 분석해 동작을 구분해요. 공포 편에서는 결번과 진짜 하루를 구별하세요. 결번이 복사한 대답을 지울지도 무전으로 결정할 수 있어요. 상황에 따라 미리 쓴 대사를 선택해요. 잘못 이해하면 동작을 짧게 바꿔 말해 보세요.</p><p>진행 상황과 방마다 최근 무전 세 건은 이 브라우저에 저장돼요. 개인정보는 쓰지 마세요. 시작 화면에서 해당 이야기와 난이도를 고른 후 다시 시작하면 그 기록만 지워져요.</p><small>화면 그림 · 생성형 AI로 제작한 오리지널 배경<br>음악 · 이 게임용으로 작성한 합성음 악보<br>글꼴 · 기기의 기본 시스템 글꼴</small>'+btn('돌아가기','home','go');
+ const h=view==='privacy'?privacy14():view==='room'?game():view==='trial'?radio(practice,0,0):view==='intro'?prologue()
+:view==='end'?ending():view==='log'?logbook():story?tag('일곱 분의 증인')+'<h2>하루가 틀릴 수도 있어.</h2><p>1　지도의 ◆를 따라가서 목격자의 기록을 읽어.</p><p>2　하루의 질문에는 도장 단서를 보고 답해. 네 차례에는 질문을 골라 하루의 보관품을 맞혀. 한 장소에서 질문과 틀린 추리를 합쳐 20번까지 가능해. 초과하면 그 장소만 다시 도전할 수 있어.</p><p>3　두 장소의 기록을 찾은 뒤 송신해. 하루와 생각이 다르면 다른 채널을 의심해 봐.</p><p>한 번이라도 틀린 장에서는 기억 하나가 사라져. 시간 제한은 없어. 장치 연습은 선택이야.</p><small>기기에서 실행하는 한국어 문장 분류와 베이즈 추론을 사용해. 수치는 게임 안에서 계산한 추정치야. 대사는 미리 쓴 문장을 조합해. 이야기별 기록은 현재 브라우저에만 저장돼. 외부 전송과 API 비용은 없어.</small>'+btn('시작 화면','home','go'):tag('시차국　/　이용 안내')+'<h2>기록을 읽고 과거에 무전해요</h2><p>조이스틱이나 방향키로 이동해요. 가까이서 조사 버튼이나 스페이스를 눌러요. 지도를 누르면 자동으로 걸어가요. ◆ 표시를 따라 목격자와 봉투를 찾아요. 하루가 원본 후보를 나눠 물으면 수첩을 보고 답하세요. 장치 문제는 보류하고 지도에서 다시 풀 수 있어요. 수학 장치에만 교육과정 코드를 표시해요. 실제 시간 제한은 없어요.</p><p>기기 안에서 한국어 문장을 글자 단위로 분석해 동작을 구분해요. 공포 편에서는 결번과 진짜 하루를 구별하세요. 결번이 복사한 대답을 지울지도 무전으로 결정할 수 있어요. 상황에 따라 미리 쓴 대사를 선택해요. 원하는 동작을 버튼으로 선택하세요.</p><p>진행 상태만 브라우저에 저장하며 채팅 원문은 남기지 않아요. 개인정보는 쓰지 마세요. 시작 화면에서 해당 이야기와 난이도를 고른 후 다시 시작하면 그 기록만 지워져요.</p><small>화면 그림 · 생성형 AI로 제작한 오리지널 배경<br>음악 · 이 게임용으로 작성한 합성음 악보<br>글꼴 · 기기의 기본 시스템 글꼴</small>'+btn('돌아가기','home','go');
  root.innerHTML=(view==='room'?'':'<div class="art backdrop"></div>')+'<main>'+head13()
 +(view==='room'?h:'<article class="panel dialogue">'+h+'</article>')+'<footer>'+(failed?'저장 공간을 사용할 수 없어요.':view==='trial'?'체험 무전은 저장하지 않아요.':mode[route]+' 편　/　'+grade[level]+(demo?'　·　체험판':''))+'</footer></main>';
  if(view==='room')mount();
@@ -1105,7 +1213,10 @@ function next(){
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,i=Number(a.slice(-1)),o=g?.rooms[g.r];info='';
- if(a==='custom')options13=true
+ if(a==='privacy')view='privacy'
+ else if(/^(?:(?:yes|no|redo|retry|unseal|back)14|query14[0-9]|guess14[0-7]?)$/.test(a))handle14(a,o)
+ else if(a.startsWith('command')){const practiceMode=view==='trial',r=practiceMode?0:g.r;if(i<=3){respond(practiceMode?practice:o,r,i===3?'내 목소리를 지워 줘':examples[r][i],practiceMode?0:aim(r));if(!practiceMode)save()}}
+ else if(a==='custom')options13=true
  else if(a==='title13')options13=false
  else if(a==='menuStart'){options13=false;g=read()||fresh();view=g.phase;tab=-1;music(true)}
  else if(a.startsWith('story'))story=!!i
@@ -1116,8 +1227,8 @@ root.addEventListener('click',e=>{
  else if(a==='listen12'){if(!sound)music(true);motif(o,g.r)}
  else if(a.startsWith('oppose')){o.case12.duel=i;save()}
  else if(a==='withdraw'){o.case12.duel=null;save()}
- else if(a==='decide')tab=10
- else if(a.startsWith('proof'))send12(o,tab-3,stamps[i]+' 모양')
+ else if(a==='decide'&&Object.keys(o.case12.reports).length>=2)tab=10
+ 
  else if(a.startsWith('choose'))lock12(o,i)
  else if(a.startsWith('look')){boy=!!i;try{localStorage.setItem('haru-look',String(i))}catch{}}
  else if(a==='guide'){guide=!guide;try{localStorage.setItem('haru-guide',guide?'1':'0')}catch{}}
@@ -1152,20 +1263,22 @@ root.addEventListener('click',e=>{
  else if(a.startsWith('tab')){headTo(i);return}
  else if(a==='help'){o.tip=!o.tip;save()}
  else if(a.startsWith('pick')){if(i===visual[route][g.r][3]){o.solved=true;save()}else info='신호가 어긋났어. 그림을 다시 살펴봐.'}
- else if(a==='ask'){if(g.r===1&&o.lens==null)o.lens=swapped(1)?4:Math.random()<.5?4:5;scare(o,g.r,'last');respond(o,g.r,b.textContent,aim(g.r));save()}
+ else if(a==='ask'){if(g.r===1&&o.lens==null)o.lens=swapped(1)?4:Math.random()<.5?4:5;scare(o,g.r,'last');respond(o,g.r,'상태를 알려 줘',aim(g.r));save()}
  else if(a.startsWith('finish')){g.choice=i;save()}else if(a==='next')next();
  draw(true)
 });
 root.addEventListener('submit',e=>{
  e.preventDefault();
- if(e.target.id==='proof'){send12(g.rooms[g.r],tab-3,$('line').value.trim())}else if(e.target.id==='talk'){listen(g.rooms[g.r],$('line').value.trim())}else if(e.target.id==='radio'){
- const line=$('line').value.trim();if(!line)return;
- if(view==='trial')respond(practice,0,line,0);else{respond(g.rooms[g.r],g.r,line,aim(g.r));save()}
- }else{
+ if(e.target.id!=='answer'||view!=='room'||tab!==0)return;{
  const o=g.rooms[g.r],t=task(g.r),x=$('value').value.trim().replace(',','.');
  if(/^\d+(\.\d+)?$/.test(x)&&Number(x)===t[2]){o.open=true;save()}else info='값이 맞지 않아. 단위와 도움말을 확인해 봐.'
  }
  draw(true)
 });
+try{
+ for(const prefix of ['signal-1644-story12-','signal-1644-v1-'])for(let m=0;m<2;m++)for(let l=0;l<5;l++){
+ const name=prefix+(demo?'demo':'full')+m+l,old=localStorage.getItem(name)
+ if(old&&old.length<80000&&old.includes('"lines"')){const v=JSON.parse(old);if(Array.isArray(v?.rooms)){for(const o of v.rooms)delete o.lines;localStorage.setItem(name,JSON.stringify(v))}}
+}}catch{failed=true}
 home()
 </script></body></html>
