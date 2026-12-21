@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YDxlIwevRRUpUdr7ms1OJ0EsmFGshUlG+pjjTqteC8s='; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><link rel="manifest" href="./game.webmanifest"><meta name="theme-color" content="#0b1921"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="시차국"><link rel="apple-touch-icon" href="./haru192.png"><link rel="icon" type="image/png" href="./haru192.png"><title>시차국 16:44 · 7분의 증인</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iyQTmh01x6ESCrlIAa6wU3dvLrhko9Ak6yrjTmTJSMo='; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><link rel="manifest" href="./game.webmanifest"><meta name="theme-color" content="#0b1921"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="시차국"><link rel="apple-touch-icon" href="./haru192.png"><link rel="icon" type="image/png" href="./haru192.png"><title>시차국 16:44 · 7분의 증인</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 :root{color-scheme:dark;--ink:#0b1921;--pane:#142832;--edge:#34505a;--text:#f9f5e6;--dim:#b4c7cb;--key:#99efcf;--gold:#ffd193}
@@ -235,6 +235,7 @@ function clean14(v){
   q.side20=restore20(d.side20)
   if(!q.side20)return null
   if(q.side20.proof>=0&&q.reports[q.side20.proof]==null)q.side20.proof=-1
+  if(q.side20.w&&Object.keys(q.reports).length<3)Object.assign(q.side20.w,{seen:0,pick:-1,bad:0,done:false,read:false})
   if((q.side20.w&&!q.side20.w.read)||q.side20.proof<0||reason20(q.side20,[q.side20.proof]).length!==1)q.side20.cleared=false
  }
  o.contact=(!q.side20||q.side20.cleared)&&check15(q,i).n===3
@@ -456,8 +457,10 @@ const keys23=['별','달','파도']
 function new23(){return {minutes:Array.from({length:3},()=>roll20(16)),who:roll20(3),keys:shuffle([0,1,2]),slots:shuffle([0,1,2]),shift:roll20(2),seen:0,pick:-1,bad:0,done:false,read:false}}
 function restore23(w){
  if(!w||!arr14(w.minutes,15,3)||w.minutes.length!==3||!int14(w.who,2)||!perm20(w.keys,3)||!perm20(w.slots,3)||!int14(w.shift,1))return new23()
- const seen=int14(w.seen,7)?w.seen:0,done=seen===7&&w.done===true
- return {minutes:w.minutes,who:w.who,keys:w.keys,slots:w.slots,shift:w.shift,seen,pick:int14(w.pick,2)&&seen>>w.pick&1?w.pick:-1,bad:int14(w.bad,511)?w.bad:0,done,read:done&&w.read===true}
+ const seen=int14(w.seen,7)?w.seen:0
+ const done=seen===7&&w.done===true&&w.pick===w.who
+ const validWrong=511^(1<<(3*w.who+w.keys[w.who]))
+ return {minutes:w.minutes,who:w.who,keys:w.keys,slots:w.slots,shift:w.shift,seen,pick:int14(w.pick,2)&&seen>>w.pick&1?w.pick:-1,bad:seen===7&&int14(w.bad,511)?w.bad&validWrong:0,done,read:done&&w.read===true}
 }
 function time23(w,r,i,spoken=false){
  const t=[17,15,18][r]*60+4+w.slots[i]*18+((w.minutes[i]+(spoken&&w.who===i?(w.shift?4:12):0))%16)
@@ -477,17 +480,18 @@ function reveal23(w,r){
 function hearing23(d,r){
  const a=scenes23[r],w=d.side20.w,i=w.pick
  if(w.done)return reveal23(w,r)+btn('하루와 증거 대조하기','resume23','go')
- const cards=a.people.map((name,j)=>btn(name+'　'+(w.seen>>j&1?'✓':'듣기'),'hear23'+j,i===j?'go':'minor','aria-pressed="'+(i===j)+'"')).join('')
+ const cards=a.people.map((name,j)=>btn(name+'　'+(w.bad&(1<<(3*j+w.keys[j]))?'일치':w.seen>>j&1?'✓':'듣기'),'hear23'+j,i===j?'go':'minor','aria-pressed="'+(i===j)+'"')).join('')
  const logs=keys23.map((key,k)=>{
  const stamp=key+' 출입증　'+time23(w,r,w.keys.indexOf(k))
  if(w.seen!==7||i<0)return '<div>'+stamp+'</div>'
  const bad=w.bad>>(3*i+k)&1
- return btn(stamp+(bad?' · 확인함':' 제시'),'show23'+k,'minor',bad?'disabled':'')
+ return btn(stamp+(bad?(k===w.keys[i]?' · 시각 일치':' · 다른 출입증'):' 제시'),'show23'+k,'minor',bad?'disabled':'')
  }).join('')
  return '<section class="case23">'+tag('증언 대조　/　'+a.when)+'<h2>'+a.title+'</h2><p>'+a.event+'</p>'+
- '<small>세 사람은 각자 자기 출입증으로 한 번씩 들어갔어. 딱 한 명이 들어간 시각을 다르게 말했어.</small><div class="people23">'+cards+'</div>'+
+ '<small>세 사람 모두 자기 출입증으로 한 번씩 들어갔어. 출입증 모양은 모두 맞게 말했지만, 한 명이 시각을 다르게 말했어.</small><div class="people23">'+cards+'</div>'+
  (i<0?say('하루','이름을 눌러 세 사람의 말을 들어 봐. 출입증 모양과 시각을 기억해 둬.'):say(a.people[i],statement23(w,r,i)))+
  (w.seen===7&&i>=0?'<p><b>'+a.people[i]+'에게 어떤 기록을 보여 줄까?</b><br>위에서 사람을 바꿀 수 있어. 잘못 제시하면 5점이 깎여.</p>':'<small>세 사람의 말을 모두 들으면 기록을 제시할 수 있어.</small>')+feedback()+
+ (w.seen===7&&i>=0&&(w.bad&(1<<(3*i+w.keys[i])))?'<small>이 사람의 말은 기록과 일치해. 위에서 다른 사람을 골라 봐.</small>':'')+
  '<div class="log23"><b>'+a.room+' · 자동 출입 기록</b>'+logs+'</div>'+
  (w.seen?'<details><summary>들은 증언 한눈에 보기</summary>'+a.people.map((n,j)=>w.seen>>j&1?'<p><b>'+n+'</b>　'+statement23(w,r,j)+'</p>':'').join('')+'</details>':'')+'</section>'
 }
@@ -498,7 +502,7 @@ function ask23(o,a,k){
  else if(a.startsWith('hear23')&&int14(k,2)){w.seen|=1<<k;w.pick=k}
  else if(a.startsWith('show23')&&int14(k,2)&&w.pick>=0&&w.seen===7){
  const i=w.pick,bit=1<<(3*i+k)
- if(w.bad&bit)return
+ if(w.bad&bit&&!contradiction23(w,r,i,k))return
  if(contradiction23(w,r,i,k))w.done=true
  else{w.bad|=bit;lose19(o,5);info=w.keys[i]===k?'하루　이 사람은 시각을 정확히 말했어. 다른 증언을 확인해 보자.':'하루　이건 다른 사람의 출입증이야. 모양부터 맞춰 보자.'}
  }else return
