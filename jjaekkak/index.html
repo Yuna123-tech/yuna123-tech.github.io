@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DnVK/VPHj7U3DMYhZUfI6zGljLhg3L70rt0xyvvOfvU='; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><link rel="manifest" href="./game.webmanifest"><meta name="theme-color" content="#0b1921"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="시차국"><link rel="apple-touch-icon" href="./haru192.png"><link rel="icon" type="image/png" href="./haru192.png"><title>시차국 16:44 · 일곱 분의 증인</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1qPlIoKJUnzF4i8WeYhowvgZMiizb9+4qZrZrAUOTyw='; style-src 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"><link rel="manifest" href="./game.webmanifest"><meta name="theme-color" content="#0b1921"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="시차국"><link rel="apple-touch-icon" href="./haru192.png"><link rel="icon" type="image/png" href="./haru192.png"><title>시차국 16:44 · 일곱 분의 증인</title>
 <style>
 *{box-sizing:border-box;min-width:0}
 :root{color-scheme:dark;--ink:#0b1921;--pane:#142832;--edge:#34505a;--text:#f9f5e6;--dim:#b4c7cb;--key:#99efcf;--gold:#ffd193}
@@ -225,7 +225,7 @@ function clean14(v){
  if(!int14(d.mark,7)||!arr14(d.games?.[0]?.bits,1,7))return null
  const z=d.games[0]
  if(!int14(z.secret,7)||!arr14(z.asked,4,5)||!arr14(z.tries,7,7))return null
- const q=o.case12={mark:d.mark,unsealed:d.unsealed===true,games:[{secret:z.secret,spent:int14(z.spent,20)?z.spent:0,bits:z.bits,asked:z.asked,tries:z.tries,won:z.won===true,guessing:z.guessing===true}],reports:{},picks:[null,null,null],trials:[],faults:0}
+ const q=o.case12={mark:d.mark,unsealed:d.unsealed===true,games:[{secret:z.secret,finalMiss:z.finalMiss===true,spent:int14(z.spent,20)?z.spent:0,bits:z.bits,asked:z.asked,tries:z.tries,won:z.won===true,guessing:z.guessing===true}],reports:{},picks:[null,null,null],trials:[],faults:0}
  for(let j=0;j<3;j++){
  if(q.unsealed&&d.reports?.[j]===1)q.reports[j]=1
  if(int14(d.picks?.[j],2))q.picks[j]=d.picks[j]
@@ -402,7 +402,17 @@ const advanced15=[
  ['16:37　□　16:51　□　□　17:12','칸마다 같은 시간이 지나. 마지막 칸 바로 전의 인사 시각은?',['17:01','17:05','17:08'],1,'처음부터 끝까지는 다섯 구간이야.','35분을 다섯 구간으로 나누면 7분. 17:05에도 기억이 초기화됐다.'],
  ['동풍 / 낮 / 무응답 → 반복\n서풍 / 낮 / 응답 → 종료\n서풍 / 밤 / 무응답 → 반복\n동풍 / 밤 / 응답 → 종료','기계는 두 조건이 모두 맞아야 끝나거나, 응답 하나만으로 끝나. 관측에 맞는 규칙은?',['동풍과 응답','낮과 응답','응답만 필요'],2,'두 종료 기록에 공통인 조건을 찾아봐.','풍향과 낮밤이 달라도 답하면 출석이 끝났다.'],
  ['㉠ 직접 답할게　㉡ 내가　㉢ 돌아오면\n㉣ 내 이름에　㉤ 꼭','㉣은 가운데, ㉤ 직후에 ㉠, ㉡ 직후에 ㉢. ㉢이 ㉤보다 먼저라면?',['㉡㉢㉣㉤㉠','㉤㉠㉣㉡㉢','㉡㉤㉣㉢㉠'],0,'붙어 있는 두 쌍의 순서부터 정해 봐.','화분 속 나리의 목소리. “내가 돌아오면 내 이름에 꼭 직접 답할게.”']]]
+function shifted21(row,index,key,shift){
+ if(!shift)return row
+ const out=[...row],choices=row[index]
+ out[index]=choices.map((_,j)=>choices[(j+shift)%3])
+ out[key]=(row[key]+3-shift)%3
+ return out
+}
 function field15(r,i){
+ return shifted21(base21(r,i),3,9,g?.rooms?.[r]?.case12?.side20?.mix?.[i])
+}
+function base21(r,i){
  const f=files15[r][i]
  if(level!==2&&level!==3)return f
  const [art,q,opts,correct,hint,why]=advanced15[r][i]
@@ -436,14 +446,15 @@ function new20(r){
  const pieces=shuffle(Array.from({length:size},(_,i)=>i))
  if(pieces.every((x,i)=>x===i))pieces.reverse()
  const offset=[5,8,11,15,3][level]+roll20(3)
- return {id,order:shuffle([0,1,2]),first:roll20(3),tie:roll20(2),proof:-1,accused:-1,cleared:false,
+ return {mix:Array.from({length:6},()=>roll20(3)),id,order:shuffle([0,1,2]),first:roll20(3),tie:roll20(2),proof:-1,accused:-1,cleared:false,
  offset,minute:30,pieces,selected:-1,phase:1+roll20((1<<size)-1),last:''}
 }
 function restore20(x){
  if(!x||!int14(x.id,3)||!perm20(x.order,3)||!int14(x.first,2)||!int14(x.tie,1))return
  const n=[4,5,6,7,3][level]
  if(!perm20(x.pieces,n)||!int14(x.minute,59)||!int14(x.offset,17)||!x.offset||!int14(x.phase,(1<<n)-1))return
- return {id:x.id,order:x.order,first:x.first,tie:x.tie,proof:int14(x.proof,2)?x.proof:-1,accused:int14(x.accused,3)?x.accused:-1,cleared:x.cleared===true,offset:x.offset,minute:x.minute,pieces:x.pieces,selected:-1,phase:x.phase,last:typeof x.last==='string'&&/^[0-9,]{1,18}$/.test(x.last)?x.last:''}
+ if(x.mix!==undefined&&(!arr14(x.mix,2,6)||x.mix.length!==6))return
+ return {mix:x.mix,id:x.id,order:x.order,first:x.first,tie:x.tie,proof:int14(x.proof,2)?x.proof:-1,accused:int14(x.accused,3)?x.accused:-1,cleared:x.cleared===true,offset:x.offset,minute:x.minute,pieces:x.pieces,selected:-1,phase:x.phase,last:typeof x.last==='string'&&/^[0-9,]{1,18}$/.test(x.last)?x.last:''}
 }
 function reason20(x,locations){
  const observed=new Set([x.first,...locations.map(i=>x.order[i])])
@@ -545,7 +556,7 @@ function claims20(d,r){
  for(let j=0;j<correct;j++)opts.unshift(opts.pop())
  const row=[...files15[r][0]]
  row[6]=questions[r];row[7]=opts.map(k=>choices[k]);row[8]=correct
- return [row,...files15[r].slice(1)]
+ return [row,...files15[r].slice(1)].map((f,i)=>shifted21(f,7,8,x.mix?.[3+i]))
 }
 function select20(x){
  const j=(x.first+1)%3
@@ -577,6 +588,31 @@ function round14(o,r,i){
  return top+'<p>'+f[2]+'</p>'+feedback()+f[3].map((a,k)=>btn(a,'decode'+k,'',(o.wrong19?.[i]&(1<<k))?'disabled':'')).join('')+'<details '+(level===4?'open':'')+'><summary>힌트 1 · 관찰하기</summary><p>'+hints19[r][i]+'</p><details><summary>힌트 2 · 풀이 방향</summary><p>'+f[4]+'</p></details></details>'+btn('다른 기록 먼저 보기','map','minor')
 }
 const count15=(a,b)=>a.reduce((s,k,i)=>s+Number(k===b[i]),0)
+// Only scored guesses are visible to the planner. No secret answer input.
+function plan21(history,picks){
+ const all=Array.from({length:27},(_,n)=>[n%3,Math.floor(n/3)%3,Math.floor(n/9)])
+ const pool=all.filter(h=>history.every(([a,n])=>count15(a,h)===n))
+ const worst=a=>{
+  const sizes=[0,0,0,0]
+  for(const h of pool)sizes[count15(a,h)]++
+  return Math.max(...sizes)
+ }
+ const moves=all.filter(a=>count15(a,picks)===2&&!history.some(([b])=>count15(a,b)===3))
+ const ranked=moves.map(a=>({i:a.findIndex((v,j)=>v!==picks[j]),size:worst(a)})).sort((a,b)=>a.size-b.size)
+ return {pool,best:ranked[0],risk:worst(picks)}
+}
+function coach21(d,r){
+ const truth=claims20(d,r).map(f=>f[8])
+ return plan21(d.trials.map(a=>[a,count15(a,truth)]),d.picks)
+}
+function lab21(d,r){
+ if(!d.trials.length||d.picks.includes(null))return ''
+ const {pool,best,risk}=coach21(d,r)
+ const line=pool.length===1?'지난 점수를 모두 만족하는 조합이 하나야. 기록과 대조해 봐.':
+ best&&best.size<pool.length?'지금 선택에서 '+(best.i+1)+'번 문장만 바꿔 보자. 두 대안 중 하나는 어떤 점수가 나와도 후보가 '+best.size+'개 이하로 줄어.':'다른 두 문장도 함께 살펴보자. 한 줄만 바꿔서는 구별하기 어려워.'
+ return '<section class="board20" aria-live="polite">'+tag('하루의 가설 실험실　·　남은 후보 '+pool.length+'/27')+say('하루',line)+
+ '<small>지금 선택을 검증하면 최대 '+risk+'개가 남아요. 숫자가 작을수록 더 많이 좁혀져요.</small><div style="display:flex;gap:3px;margin:8px 0" aria-hidden="true">'+pool.map((_,i)=>'<i style="flex:1;height:6px;border-radius:3px;background:'+(i<risk?'#8ae9cc':'#47606e')+'"></i>').join('')+'</div></section>'
+}
 function check15(d,r){
  const truth=claims20(d,r).map(f=>f[8]),last=d.trials.at(-1)
  let pool=Array.from({length:27},(_,n)=>[n%3,Math.floor(n/3)%3,Math.floor(n/9)])
@@ -589,7 +625,7 @@ function check15(d,r){
 function gauge15(d,r){
  const {n,focus,size}=check15(d,r),pct=Math.round(100*n/3)
  return '<div class="rate15"><b>진실 도달률　'+(d.trials.length?pct+'%':'검증 전')+'</b><div><i style="width:'+pct+'%"></i></div><small>최근 제출 기준　·　세 문장 중 '+n+'개 일치</small></div>'+
- (d.trials.length?say('하루',n===3?'도달률 100%. 세 기록이 모두 네 추리와 맞아. 원본을 재생할게.':'도달률 '+pct+'%. '+testimonies[r][focus]+'와 맞지 않는 부분이 있어. “'+claims20(d,r)[focus][6]+'” 이 질문부터 다시 보자.')+
+ (d.trials.length?say('하루',n===3?'도달률 100%. 세 기록이 모두 네 추리와 맞아. 원본을 재생할게.':'도달률 '+pct+'%. 남은 가설은 '+size+'개야. 문장을 바꾸면 몇 개까지 줄어들지 같이 계산해 보자.')+
  delta15(d,r)+(guide?'<small>같은 점수를 내는 가설　27개 → '+size+'개 · 지난 점수들과 모순되는 조합을 제외했어.</small>':''):'')
 }
 function receipts(d,r){
@@ -605,7 +641,7 @@ function desk(o,r){
 function commit12(o,r){
  const d=chapter(o,r)
  if((d.side20&&!d.side20.cleared)||Object.keys(d.reports).length!==3||o.contact)return desk(o,r)
- return tag('가설 검증　/　세 문장을 완성해 줘')+gauge15(d,r)+claims20(d,r).map((f,i)=>'<div class="part15"><b>'+(i+1)+'. '+f[6]+'</b><details><summary>'+testimonies[r][i]+' 다시 읽기</summary>'+report20(d,r,i)+(i===0?caseNote20(d,r):'')+'</details>'+f[7].map((a,k)=>btn((d.picks[i]===k?'✓ ':'')+a,'pick15'+i+k,d.picks[i]===k?'go':'minor','aria-pressed="'+(d.picks[i]===k)+'"')).join('')+'</div>').join('')+feedback()+btn(d.trials.length?'추리 제출 · 오답 −5점':'첫 추리 제출 · 감점 없음','submit15','go',d.picks.includes(null)?'disabled':'')+btn('수첩으로','board','minor')
+ return tag('가설 검증　/　세 문장을 완성해 줘')+gauge15(d,r)+lab21(d,r)+claims20(d,r).map((f,i)=>'<div class="part15"><b>'+(i+1)+'. '+f[6]+'</b><details><summary>'+testimonies[r][i]+' 다시 읽기</summary>'+report20(d,r,i)+(i===0?caseNote20(d,r):'')+'</details>'+f[7].map((a,k)=>btn((d.picks[i]===k?'✓ ':'')+a,'pick15'+i+k,d.picks[i]===k?'go':'minor','aria-pressed="'+(d.picks[i]===k)+'"')).join('')+'</div>').join('')+feedback()+btn(d.trials.length?'추리 제출 · 오답 −5점':'첫 추리 제출 · 감점 없음','submit15','go',d.picks.includes(null)?'disabled':'')+btn('수첩으로','board','minor')
 }
 function act15(a,o,i){
  const r=g.r,d=o?.case12
@@ -635,7 +671,7 @@ function record12(){
 const stamps14=[['날씨나 천체에 관한 표시야?', [0,1,2,3]],['지구 바깥의 천체야?', [0,1]],['소리를 내려고 만든 물건이야?', [4,5]],['스스로 빛을 내?', [0]],['물방울로 내려?', [2]],['가죽이나 막을 두드려?', [5]],['깃털이 있어?', [6]]]
 const ids14=()=>[0,1,2,3,4,5,6,7]
 function new14(){return {secret:Math.floor(Math.random()*8),asked:[],bits:[],tries:[],spent:0,won:false}}
-function left14(z){return 20-z.spent-z.bits.length-z.asked.length-z.tries.length}
+function left14(z){return Math.max(0,20-z.spent-z.bits.length-z.asked.length-z.tries.length)}
 function haru14(bits){
  let list=ids14(),q,trace=[]
  for(let j=0;j<=bits.length;j++){
@@ -661,7 +697,7 @@ function exchange(o,r,site){
  const z=d.games[i],a=haru14(z.bits),turn=a.list.length>1&&(z.won||z.bits.length<=z.asked.length)
  const header='<div class="title14"><span>스무고개　/　'+pack[0]+'</span><b>질문·오답 기회 '+Math.max(0,left14(z))+' / 20</b></div>'
  const clue='<div class="seal"><small style="color:#614629">나리만 보는 도장 단서</small>'+cryptic[level][x]+'</div>'
- if(left14(z)<0||left14(z)===0&&!(a.list.length===1&&a.list[0]===x))return header+say('하루','스무 번을 다 썼네. 이 사건의 봉인만 다시 풀어 보자.')+btn('다시 도전','retry14','go')
+ if(z.finalMiss||left14(z)===0&&!(a.list.length===1&&a.list[0]===x))return header+say('하루','스무 번을 다 썼네. 이 사건의 봉인만 다시 풀어 보자.')+btn('다시 도전','retry14','go')
  if(a.list.length===1&&a.list[0]!==x)return header+clue+say('하루','지금까지의 대답과 원본이 맞지 않아. 내 질문부터 다시 시작하자.')+btn('내 대답 다시 하기','redo14','go')
  if(z.won&&a.list.length===1)return header+say('하루','내가 알아낸 도장은 ‘'+stamps[a.list[0]]+'’, 네가 찾은 건 ‘'+pack[1][z.secret]+'’. 이제 이 두 기록으로 원본을 대조할 수 있어.')+btn('봉인 풀고 현장 기록 읽기','unseal14','go')
  if(turn)return header+(z.asked.length?showQA14({asked:z.asked.slice(-1),secret:z.secret},pack):say('하루',['세 기록의 접수 시각을 찾아야 해. 먼저 네 수첩의 도장을 맞혀 볼게.','실험 기록이 든 서랍을 찾자. 같은 도장이 찍힌 세 장이야.','마지막 녹음이 든 릴을 찾아 줘. 도장으로 원본인지 확인할게.'][r]))+clue+say('하루　/　내가 맞힐 차례',stamps14[a.q][0])+'<div class="pair">'+btn('응','yes14')+btn('아니','no14')+'</div><small>네 대답에 따라 내 다음 질문이 달라져. 도장 후보가 '+a.list.length+'개 남았어.</small>'+safe14()
@@ -670,7 +706,7 @@ function exchange(o,r,site){
  const useful=left14(z)<=0?[]:pack[2].map(([s,ys],k)=>({s,k,n:left.filter(v=>ys.includes(v)).length})).filter(m=>m.n&&m.n<left.length)
  return header+tag('하루가 좁힌 도장 후보　8 → '+a.list.length+'개')+say('하루　/　네가 맞힐 차례',left.length===1?'남은 후보는 하나야. 내 답을 모아 추리해 봐.':'내가 가진 '+pack[0]+' 기록이 뭔지 질문해 봐. 후보가 '+left.length+'개 남았어.')+
  '<div class="pool14">'+pack[1].join('　·　')+'</div>'+log+feedback()+
- ((left14(z)===0||z.asked.length>=2||left.length===1)?btn('내 추리 확인하기','guess14',left.length===1?'go':'minor'):'')+
+ ((left14(z)===0||z.asked.length>=2||left.length===1)?btn(left14(z)===0?'마지막 추리 · 틀리면 봉인 재도전':'내 추리 확인하기','guess14',left.length===1?'go':'minor'):'')+
  '<div class="questions14">'+useful.map(m=>btn(m.s,'query14'+m.k)).join('')+'</div>'+safe14()
 }
 function handle14(act,o){
@@ -679,6 +715,7 @@ function handle14(act,o){
  if(!z||d.unsealed)return
  const a=haru14(z.bits),turn=a.list.length>1&&(z.won||z.bits.length<=z.asked.length),k=Number(act.at(-1)),x=d.mark
  if(act==='retry14')d.games[i]=new14()
+ else if(z.finalMiss)return
  else if(left14(z)<=0&&!['unseal14','guess14','back14'].includes(act)&&!(act.startsWith('guess14')&&z.guessing))return
  else if(act==='redo14'){z.spent+=z.bits.length;z.bits=[]}
  else if(act==='unseal14'&&z.won&&a.list.length===1&&a.list[0]===x){d.unsealed=true;save();return}
@@ -689,7 +726,7 @@ function handle14(act,o){
  else if(act==='back14')z.guessing=false
  else if(act.startsWith('guess14')&&z.guessing&&k<8&&!z.tries.includes(k)){
  if(k===z.secret){z.won=true;z.guessing=false}
- else{lose19(o,10);z.tries.push(k);z.guessing=false;info='다른 기록이야. 모은 답을 다시 읽어 보자.'}
+ else{if(left14(z)===0)z.finalMiss=true;lose19(o,10);z.tries.push(k);z.guessing=false;info='다른 기록이야. 모은 답을 다시 읽어 보자.'}
  }
  }
  save()
