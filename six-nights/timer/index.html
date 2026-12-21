@@ -6,7 +6,7 @@
 <details><summary>처음이라면 · 1분 규칙</summary>
 <p>개학까지 엿새. 매일 두 곳에 타이머를 맞춘 카메라를 설치해요. 친구들과 어디로 갈지 이야기한 뒤 각자 몰래 한 곳을 골라요. 약속을 바꿔도 돼요.</p>
 <p>자리를 공개하면 다시 몰래 <b>포즈</b> 또는 <b>달리기</b>를 골라요. 포즈를 잡으면 원래 사진에 남아요. 달리기는 한 판에 두 번, 실패해도 한 번을 써요.</p>
-<p>혼자만 뛰면 두 사진에 모두 나와요. 둘 이상 뛰면 서로 엉켜 뛴 사람 전원이 두 사진에서 빠져요. 같은 곳에서 출발해도 똑같아요.</p>
+<p id="crash"></p>
 <p>최종 사진마다 찍히면 1점, 인원 조건까지 맞으면 대신 3점이에요. ‘혼자’는 딱 1명, ‘단둘’은 딱 2명, ‘셋 이상’은 3~4명이에요. 엿새 합계가 가장 높은 사람이 우승해요. 동점이면 함께 우승!</p></details>
 <footer><a href="../">기존 온라인판으로 가기</a>　·　새 규칙 시험판</footer></main>
 <script>
@@ -14,14 +14,23 @@ const scenes=[{"title":"수박씨 멀리 뱉기","q":"내 씨앗은 슬리퍼에
 const goals=[2,1,2,1,2,3,1,2,3,2,3,2,3,1,3,1,3,2,2,1,3,1,2,3]
 const label=['','혼자','단둘','셋 이상']
 function success(id,n){let k=goals[id];return k===3?n>=3:n===k}
-function resolve(cards,spots,moves){
+// opt: true/false(마주침 규칙 여부) 또는 {cross, big, empty}
+//  cross: 서로 반대쪽에서 뛰어 길에서 마주칠 때만 빠짐(기본: 둘 이상 뛰면 모두 빠짐)
+//  big: '셋 이상' 사진을 맞췄을 때 1인당 점수(기본 3)
+//  empty: false면 아무도 포즈를 잡지 않은 곳은 사진이 없다(타이머를 누를 사람이 없음)
+function resolve(cards,spots,moves,opt=false){
+ const o=typeof opt==='object'?opt:{cross:opt}
  const sprint=moves.filter(Boolean).length
+ const sides=new Set(spots.filter((_,i)=>moves[i])).size
+ const safe=o.cross?sides<2:sprint===1
  const photos=cards.map((id,a)=>{
-  let group=spots.flatMap((x,i)=>(moves[i]?sprint===1:x===a)?[i]:[])
-  return {id,group,bonus:success(id,group.length)}
+  const posed=spots.some((x,i)=>x===a&&!moves[i])
+  let group=o.empty===false&&!posed?[]:spots.flatMap((x,i)=>(moves[i]?safe:x===a)?[i]:[])
+  return {id,group,bonus:success(id,group.length),open:o.empty!==false||posed}
  })
- const pts=spots.map((_,i)=>photos.reduce((s,p)=>s+(p.group.includes(i)?p.bonus?3:1:0),0))
- return {photos,pts,sprint}
+ const win=id=>goals[id]===3&&o.big?o.big:3
+ const pts=spots.map((_,i)=>photos.reduce((s,p)=>s+(p.group.includes(i)?p.bonus?win(p.id):1:0),0))
+ return {photos,pts,sprint,safe}
 }
 function draw(){
  const pool=goals.map((_,i)=>i),pairs=[]
@@ -34,45 +43,62 @@ function draw(){
  }
  return pairs
 }
-function decide(cards,spots,left,who,risk=.35){
+function decide(cards,spots,left,who,risk=.35,cross=false,bandage=false){
  if(!left[who])return false
  const no=spots.map(()=>false)
- const stay=resolve(cards,spots,no).pts[who]
+ const stay=resolve(cards,spots,no,cross).pts[who]
  no[who]=true
- const run=resolve(cards,spots,no).pts[who]
- const danger=left.filter((v,i)=>i!==who&&v>0).length
- return Math.random()<(run*(1-risk)**danger>stay?.38:.045)
+ const run=resolve(cards,spots,no,cross).pts[who]
+ const o=typeof cross==='object'?cross:{cross}
+ // 마주침 규칙에서는 반대쪽에서 달릴 수 있는 사람만 위험하다
+ const danger=left.filter((v,i)=>i!==who&&v>0&&(!o.cross||spots[i]!==spots[who])).length
+ // 반창고 규칙: 성공하면 표가 남으니 조금 더 자주 시도한다
+ return Math.random()<(run*(1-risk)**danger>stay?(bandage?.5:.38):.045)
 }
+// AI 장소 선택: 다른 사람이 무작위로 선다고 보고 그대로 있을 때 기대 점수가 큰 쪽(약간의 흔들림)
+function aiSpot(cards,n,who){
+ const best=[0,1].map(a=>{let t=0
+  for(let m=0;m<2**(n-1);m++){const s=[];let k=0
+   for(let i=0;i<n;i++)s.push(i===who?a:(m>>k++)&1)
+   t+=resolve(cards,s,s.map(()=>false)).pts[who]}
+  return t/2**(n-1)})
+ return best[1]+(Math.random()-.5)*1.2>best[0]?1:0
+}
+// 달리기 표 정산. 원안: 뛰면 무조건 1개 소모. 반창고 규칙: 부딪혔을 때만 1개 소모
+function spend(left,moves,r,bandage=false){return left.map((v,i)=>v-Number(moves[i]&&!(bandage&&r.safe)))}
 
 const el=document.getElementById('app'),root=location.protocol==='file:'?'../client/':'../'
 const names=['가온','나래','다온','라온']
-let solo,n,day,deck,left,score,album,spots,moves,who,phase,waiting
+let rule='bandage',cross=false,solo,n,day,deck,left,score,album,spots,moves,who,phase,waiting
+const band=()=>rule==='bandage',token=()=>band()?'반창고':'달리기'
+const crashText=()=>band()?'<b>시험 규칙 · 반창고</b> 처음에 반창고 2개를 받아요. 혼자만 뛰어 성공하면 반창고는 그대로! 둘 이상 뛰어 부딪히면 뛴 사람 전원이 두 사진에서 빠지고 반창고를 하나씩 써요. 반창고가 없으면 더는 뛸 수 없어요.':'<b>원안</b> 달리기는 한 판에 두 번, 실패해도 한 번을 써요. 혼자만 뛰면 두 사진에 모두 나와요. 둘 이상 뛰면 서로 엉켜 뛴 사람 전원이 두 사진에서 빠져요.'
+function setRule(){rule=document.getElementById('rule').value;cross=rule==='cross';document.getElementById('crash').innerHTML=crashText()}
 function show(s){el.innerHTML=s;window.scrollTo(0,0)}
 function home(){if(day<6&&!confirm('진행 중인 사진첩을 닫을까요?'))return
 day=6;show(`<section style="background-image:url(${root}cover.webp)"></section><h1>찰칵, 뛰어!</h1><b>“너도 뛰면 우리 둘 다 못 찍어!”</b><p>개학 전 마지막 엿새, 찍고 싶은 사진은 매일 두 장. 나만 몰래 뛰면 두 장 다 내 거야.</p>
-<article><div class="row"><b>참가 인원</b><select id="num"><option value="4">4명</option><option value="3">3명</option></select></div><div class="grid"><button onclick="start(true)">혼자 연습</button><button class="alt" onclick="start(false)">같이 하기</button></div><small>혼자서는 AI와 대결해요. 친구들과는 한 기기를 돌려 쓰세요. 새로고침하면 기록이 사라져요.</small></article>`)}
-function start(mode){solo=mode;n=+document.getElementById('num').value;day=0;deck=draw();left=Array(n).fill(2);score=Array(n).fill(0);album=[];begin()}
+<article><div class="row"><b>참가 인원</b><select id="num"><option value="4">4명</option><option value="3">3명</option></select></div><div class="row"><b>규칙</b><select id="rule" onchange="setRule()"><option value="bandage"${band()?' selected':''}>시험: 반창고</option><option value="base"${rule==='base'?' selected':''}>원안</option></select></div><div class="grid"><button onclick="start(true)">혼자 연습</button><button class="alt" onclick="start(false)">같이 하기</button></div><small>혼자서는 AI와 대결해요. 친구들과는 한 기기를 돌려 쓰세요. 새로고침하면 기록이 사라져요.</small></article>`);setRule()}
+function start(mode){setRule();solo=mode;n=+document.getElementById('num').value;day=0;deck=draw();left=Array(n).fill(2);score=Array(n).fill(0);album=[];begin()}
 function begin(){if(day===6)return end()
-spots=solo?left.map(()=>Number(Math.random()<.5)):[];moves=[];phase=0;who=0;waiting=false;play()}
+spots=solo?left.map((_,i)=>aiSpot(deck[day],n,i)):[];moves=[];phase=0;who=0;waiting=false;play()}
 function face(i){return `<div class="face" style="background-image:url(${root}people.webp);background-position:${100*(i%2)}% ${i>1?100:0}%"></div>`}
-function bar(r){return '<nav>'+left.map((v,i)=>`<div>${face(i)}${names[i]}${solo&&!i?' (나)':''}<b>${score[i]}점 ${r?'<em>+'+r.pts[i]+'</em>':''}</b><small>달리기 ${v}회</small></div>`).join('')+'</nav>'}
+function bar(r){return '<nav>'+left.map((v,i)=>`<div>${face(i)}${names[i]}${solo&&!i?' (나)':''}<b>${score[i]}점 ${r?'<em>+'+r.pts[i]+'</em>':''}</b><small>${token()} ${v}${band()?'개':'회'}</small></div>`).join('')+'</nav>'}
 function cards(pair,r,select=false){return '<div class="grid">'+pair.map((id,a)=>{
 const p=r?.photos[a],s=scenes[id],k='AB'[a]
 return `<div class="tile"><div class="pic" style="background-image:url(${root}${Math.floor(id/6)}.webp);background-position:${id%2*100}% ${Math.floor(id%6/2)*50}%"></div><span class="tag">${k} · ${label[goals[id]]}면 3점</span><b>${s.title}</b>${p?'<strong>'+ (p.group.map(i=>names[i]).join(' · ')||'빈 사진')+'</strong><small>'+(p.group.length?'각 '+(p.bonus?3:1)+'점':'아무도 없어요')+'</small>':''}${select?'<button onclick="choose('+a+')">'+k+'로 갈래</button>':''}</div>`}).join('')+'</div>'}
 function play(){let pair=deck[day],pre=phase?resolve(pair,spots,left.map(()=>false)):null
 show(`<h2>${day+1}일째 · ${phase?'셔터까지 3초':'오늘 어디 갈까?'}</h2>${bar()}${cards(pair,pre)}
-${phase?'<small>위 점수는 모두 그대로 있을 때예요. 한 명만 뛰면 두 곳에, 두 명 이상 뛰면 뛴 사람 모두 0점!</small>':'<p>“'+scenes[pair[0]].title+', 나랑 같이 갈 사람?”</p>'}
+${phase?'<small>위 점수는 모두 그대로 있을 때예요. '+(band()?'한 명만 뛰면 두 곳에 찍히고 반창고는 그대로! 두 명 이상 뛰면 뛴 사람 모두 0점에 반창고 하나씩.':'한 명만 뛰면 두 곳에, 두 명 이상 뛰면 뛴 사람 모두 0점!')+'</small>':'<p>“'+scenes[pair[0]].title+', 나랑 같이 갈 사람?”</p>'}
 ${solo?controls():`<article><b>${names[who]} 차례</b><p>화면을 넘겨주세요. 다른 친구들은 잠깐 눈을 감아요.</p><button onclick="unlock()">${names[who]}만 보기</button></article>`}`)}
 function unlock(){waiting=true;show('<h2>'+names[who]+'의 비밀 선택</h2>'+cards(deck[day],phase?resolve(deck[day],spots,left.map(()=>false)):null)+controls())}
-function controls(){return phase?`<article><b>${names[who]} · ${'AB'[spots[who]]}에서 출발</b>　달리기 ${left[who]}회 남음<div class="grid"><button onclick="choose(0)">포즈 잡기</button><button class="alt" ${left[who]?'':'disabled'} onclick="choose(1)">달리기</button></div><small>혼자 뛰면 두 장 합계 ${resolve(deck[day],spots,left.map((_,i)=>i===who)).pts[who]}점 · 부딪히면 0점</small></article>`:'<div class="grid"><button onclick="choose(0)">A로 갈래</button><button onclick="choose(1)">B로 갈래</button></div>'}
+function controls(){return phase?`<article><b>${names[who]} · ${'AB'[spots[who]]}에서 출발</b>　${token()} ${left[who]}${band()?'개':'회'} 남음<div class="grid"><button onclick="choose(0)">포즈 잡기</button><button class="alt" ${left[who]?'':'disabled'} onclick="choose(1)">달리기</button></div><small>혼자 뛰면 두 장 합계 ${resolve(deck[day],spots,left.map((_,i)=>i===who),cross).pts[who]}점 · ${band()?'다른 누구라도 뛰면 0점, 반창고 하나':'다른 누구라도 뛰면 0점'}</small></article>`:'<div class="grid"><button onclick="choose(0)">A로 갈래</button><button onclick="choose(1)">B로 갈래</button></div>'}
 function choose(x){if(!solo&&!waiting)return;waiting=false
 if(phase)moves[who]=!!x;else spots[who]=x
 if(!solo&&++who<n)return play()
-if(!phase){phase=1;who=0;if(solo)moves=left.map((_,i)=>i?decide(deck[day],spots,left,i,n===3?.24:.18):false);return play()}
-let r=resolve(deck[day],spots,moves)
-moves.forEach((v,i)=>{if(v)left[i]--;score[i]+=r.pts[i]})
+if(!phase){phase=1;who=0;if(solo)moves=left.map((_,i)=>i?decide(deck[day],spots,left,i,n===3?.24:.18,cross,band()):false);return play()}
+let r=resolve(deck[day],spots,moves,cross)
+left=spend(left,moves,r,band());r.pts.forEach((v,i)=>score[i]+=v)
 let runners=names.slice(0,n).filter((_,i)=>moves[i]).join(' · ')
-let caption=r.sprint===0?'모두 그대로, 하나 둘 셋!':r.sprint===1?runners+' 혼자 질주! 두 장 다 찍었다.':runners+' 우당탕! 뛰다가 둘 다 놓쳤다.'
+let caption=r.sprint===0?'모두 그대로, 하나 둘 셋!':r.safe?(r.sprint===1?runners+' 혼자 질주! 두 장 다 찍었다.':runners+' 함께 질주! 모두 두 장에 찍혔다.'):runners+' 우당탕! 뛰다가 엉켜 둘 다 놓쳤다.'+(band()?' 반창고 붙이기!':'')
 let entry='<h2>'+ (day+1)+'일째 · '+caption+'</h2>'+cards(deck[day],r)+'<aside>“'+scenes[deck[day][r.photos[0].group.length?0:1]].q+'”</aside>'
 album.push(entry);show(entry+bar(r)+'<p><button onclick="day++;begin()">'+(day===5?'우리의 사진첩 펼치기':'다음 날로')+'</button></p>')}
 function end(){show('<h1>'+names.slice(0,n).filter((_,i)=>score[i]===Math.max(...score)).join(' · ')+' 우승!</h1>'+bar()+'<p><button onclick="home()">다시 놀러 가기</button></p><h2>우리의 여름 사진첩</h2>'+album.map(x=>'<article>'+x+'</article>').join(''))}
