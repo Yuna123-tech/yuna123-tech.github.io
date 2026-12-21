@@ -1,4 +1,4 @@
-const bucket='jjaekkak-demo-21-1';
+const bucket='jjaekkak-demo-22-1';
 const base=self.registration.scope;
 const resources=['index.html','game.webmanifest','haru192.png','haru512.png'].map(file=>new URL(file,base).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
