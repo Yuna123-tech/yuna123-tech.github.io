@@ -13,15 +13,21 @@
 :root{--ink:#4a3328;--line:#5b3a2e;--paper:#fff8ec;--sun:#ffd166;--coral:#ff7b6b;--sky:#4d96ff;--leaf:#5cc46b;--shadow:0 6px 0 rgba(91,58,46,.22);
  --font:'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#ffeccc;color:var(--ink);font:17px/1.5 var(--font);word-break:keep-all;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#ffeccc;color:var(--ink);font:17px/1.5 var(--font);word-break:keep-all;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 body{background:radial-gradient(circle at 20% 0,#fff6dd,transparent 60%),linear-gradient(#ffe7bf,#ffd9a6)}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 h1,h2,h3{margin:.2em 0;font-weight:400;line-height:1.25}
 small{font-size:.8em}
 a{color:#b4572e}
 .ico{display:inline-block;vertical-align:middle;flex:none}
-#game{max-width:1180px;margin:auto;min-height:100%;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto 1fr;gap:10px;padding:10px}
-#stageWrap{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--line);box-shadow:var(--shadow);aspect-ratio:16/9;max-height:56vh;width:100%;background:#bfe7ff}
+/* 기본(휴대폰 세로·태블릿 세로): 화면 높이를 꽉 채우고, 무대-점수판-패널 순서. 패널만 안에서 스크롤 */
+#game{height:100vh;height:100dvh;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(210px,40%) auto minmax(0,1fr);gap:8px;padding:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#stageWrap{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--line);box-shadow:var(--shadow);min-height:0;width:100%;height:100%;background:#bfe7ff}
+#panel{min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+/* 내용이 짧으면 세로 가운데, 길면 위에서부터 스크롤(잘림 없음) */
+#panel>:first-child{margin-top:auto}#panel>:last-child{margin-bottom:auto}
+.choose.ctxcards{display:none}
+@media (orientation:landscape) and (min-width:640px) and (min-height:700px) and (min-aspect-ratio:16/11){.choose.ctxcards{display:grid;margin-bottom:10px}.ctxcards .card{box-shadow:0 4px 0 var(--line)}.ctxcards .card .art{aspect-ratio:2/1}}
 #stage{width:100%;height:100%;display:block;touch-action:manipulation}
 #hud{position:absolute;inset:8px 8px auto 8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 #hud>*{pointer-events:auto}
@@ -152,25 +158,38 @@ input[type=range]{width:100%;accent-color:var(--coral);height:30px}
 .toast{display:flex;align-items:center;gap:8px;background:#fffdf5;border:3px solid var(--line);border-radius:16px;padding:8px 14px;box-shadow:0 5px 0 rgba(91,58,46,.25);animation:toastin .35s cubic-bezier(.2,1.4,.4,1) both}
 .toast.out{transition:.4s;opacity:0;transform:translateY(-10px)}
 @keyframes toastin{from{transform:translateY(-20px);opacity:0}}
-/* 넓은 가로 화면: 무대 왼쪽, 패널 오른쪽 */
-@media (min-width:960px) and (orientation:landscape){
- #game{grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);grid-template-rows:auto 1fr;align-items:start}
- #stageWrap{grid-row:1/3;max-height:none;position:sticky;top:10px}
- #board{grid-column:2}#panel{grid-column:2}
+/* 태블릿 세로: 무대를 조금 더 크게, 점수판 4칸 한 줄 */
+@media (min-width:600px) and (orientation:portrait){#game{grid-template-rows:minmax(260px,50%) auto minmax(0,1fr);gap:10px;padding:12px}#board{grid-template-columns:repeat(4,1fr)}}
+/* 가로 화면(PC·태블릿 가로·휴대폰 가로): 무대는 왼쪽 전체 높이, 오른쪽에 점수판과 패널 */
+@media (orientation:landscape) and (min-width:640px) and (min-aspect-ratio:16/11){
+ #game{grid-template-columns:minmax(0,1fr) clamp(340px,34vw,560px);grid-template-rows:auto minmax(0,1fr);gap:12px;padding:12px}
+ #stageWrap{grid-row:1/3;grid-column:1}#board{grid-column:2;grid-row:1;grid-template-columns:1fr 1fr}#panel{grid-column:2;grid-row:2}
 }
-/* 낮은 가로 화면(휴대폰 가로) */
-@media (max-height:520px) and (orientation:landscape){
- #game{grid-template-columns:1.2fr 1fr;grid-template-rows:auto 1fr}
- #stageWrap{grid-row:1/3;max-height:calc(100vh - 20px);aspect-ratio:auto;height:calc(100vh - 20px);position:sticky;top:10px}
- #board{grid-template-columns:1fr 1fr}.pl img{width:30px;height:30px}.sc{font-size:20px}
+/* 4:3에 가까운 가로 화면(태블릿 가로): 무대 위, 점수판 4칸, 패널 아래 */
+@media (orientation:landscape) and (max-aspect-ratio:16/11){#game{grid-template-rows:minmax(220px,52%) auto minmax(0,1fr);gap:10px;padding:10px}#board{grid-template-columns:repeat(4,1fr)}}
+/* 태블릿 가로·작은 노트북: 오른쪽 칸을 넓혀 버튼 글자가 줄바꿈되지 않게 */
+@media (orientation:landscape) and (min-width:900px) and (max-width:1199px) and (min-aspect-ratio:16/11){#game{grid-template-columns:minmax(0,1fr) 42vw}}
+@media (orientation:landscape) and (min-width:640px) and (max-width:1199px){.big{gap:6px;padding:8px 10px}.big .ico{width:26px;height:26px}.big b{font-size:19px}}
+/* 아주 큰 화면(QHD 이상): 오른쪽 칸 전체를 비율대로 키움 */
+@media (orientation:landscape) and (min-width:2200px) and (min-height:1200px){#game{grid-template-columns:minmax(0,1fr) 760px}#board,#panel{zoom:1.38}}
+/* 큰 PC 화면: 글자와 버튼을 조금 키움 */
+@media (orientation:landscape) and (min-width:1400px) and (min-height:800px){html{font-size:19px}.panel h2{font-size:28px}.big{min-height:74px}.big b{font-size:23px}.card b{font-size:20px}.sc{font-size:30px}.pl img{width:50px;height:50px}}
+/* 낮은 가로 화면(휴대폰 가로): 촘촘하게 */
+@media (orientation:landscape) and (max-height:520px){
+ #game{gap:8px;padding:8px;grid-template-columns:minmax(0,1fr) clamp(280px,42vw,420px)}
+ .pl{padding:2px 6px 2px 2px}.pl img{width:28px;height:28px}.sc{font-size:19px}.pl b{font-size:14px}
+ .panel{padding:10px}.panel h2{font-size:19px}.big{min-height:50px;padding:6px 10px}.big b{font-size:17px}.big small{font-size:12px}
+ .card .art{aspect-ratio:2/1}.lobby h1{font-size:34px}.intro,.tag,.big small,.keys{display:none}.icon{width:38px;height:38px}
+ .sub{font-size:13px;margin:.2em 0 .4em}.minis{margin:3px 0}.mini{padding:3px 8px;font-size:13px}.mini span{font-size:11px}.modes,.row2{margin:6px 0 10px}.opts{gap:5px 10px}.seg button{min-height:34px;padding:4px}
 }
-@media (max-width:600px) and (orientation:portrait){#stageWrap{aspect-ratio:4/3;max-height:48vh}}
+/* 휴대폰 세로(좁은 화면) */
 @media (max-width:480px){
- #game{padding:6px;gap:8px}.panel{padding:12px}.big{min-height:58px;padding:8px 10px}.big b{font-size:18px}
- #board{grid-template-columns:1fr 1fr}.pl{padding:3px 8px 3px 3px}.pl img{width:34px;height:34px}.sc{font-size:22px}
- .card b{font-size:16px}.modes,.row2{gap:8px}
- .stats{grid-template-columns:1fr 1fr}
+ #game{gap:6px;padding:6px}.panel{padding:12px}.big{min-height:56px;padding:8px 10px}.big b{font-size:18px}
+ #board{grid-template-columns:1fr 1fr;gap:6px}.pl{padding:2px 8px 2px 2px}.pl img{width:32px;height:32px}.sc{font-size:22px}
+ .card b{font-size:16px}.modes,.row2{gap:8px}.stats{grid-template-columns:1fr 1fr}.lobby h1{font-size:38px}.intro{font-size:15px}
 }
+/* 아주 낮은 세로 화면(작은 휴대폰) */
+@media (orientation:portrait) and (max-height:640px){#game{grid-template-rows:minmax(170px,34%) auto minmax(0,1fr)}.card .art{aspect-ratio:2/1}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 
 </style>
@@ -761,7 +780,10 @@ function kidPortrait(i,size=96){
 // 무대: 해솔마을 골목. Canvas 하나에 하늘·먼 산·마을·길을 층으로 나눠 그리고(패럴랙스),
 // 그 위에 두 촬영 장소(A·B 간판과 타이머 카메라), 친구들, 효과를 그립니다.
 const Scene=(()=>{
- let VIEW=840;const GROUND=430,SPOT=[270,730],HOME=500
+ // 화면 비율에 맞춘 배율: 가로로 최대 1300(배경 층 너비), 최소 770(휴대폰 650) 세계 단위를 보여 주고,
+ // 세로는 간판 꼭대기~땅 아래(약 440)가 들어오게 맞춥니다. 큰 PC 화면에서는 확대되어 여백이 없습니다.
+ const VIEW_MAX=1300,VIEW_MIN=770,H_NEED=400,BELOW=90
+ const GROUND=430,SPOT=[270,730],HOME=500
  let cv,ctx,cw=0,ch=0,dpr=1,layers=null,cards=null,clouds=[],t=0
  const cam={x:HOME,zoom:1,tx:HOME,tz:1,follow:null,ox:0,oy:0}
  const imgs={},kids=[0,1,2,3].map(i=>new Kid(i))
@@ -792,7 +814,7 @@ const Scene=(()=>{
  }
  // 배경 층은 크기가 바뀔 때만 다시 그려 두고, 매 프레임에는 복사만 합니다.
  function buildLayers(){
-  const s=cw/VIEW*1.25,mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const x=c.getContext('2d');x.scale(s,s);f(x);return c}
+  const s=baseScale()*1.25,mk=(w,h,f)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*s);c.height=Math.ceil(h*s);const x=c.getContext('2d');x.scale(s,s);f(x);return c}
   const far=mk(1600,200,x=>{
    const g=x.createLinearGradient(0,40,0,200);g.addColorStop(0,'#8ccfa6');g.addColorStop(1,'#b9e3c0')
    x.fillStyle=g;x.beginPath();x.moveTo(0,200);for(let i=0;i<=1600;i+=40)x.lineTo(i,110+Math.sin(i*.006)*38+Math.sin(i*.017)*14);x.lineTo(1600,200);x.fill()
@@ -850,10 +872,13 @@ const Scene=(()=>{
   cam.x=damp(cam.x,fx,rate,dt);cam.zoom=damp(cam.zoom,Motion.reduced?1:cam.tz,rate,dt)
   const sh=Effects.shakeAmount;cam.ox=(Math.random()-.5)*sh;cam.oy=(Math.random()-.5)*sh
  }
- function worldScale(){VIEW=cw/ch<1.45?690:840;return cw/(VIEW/cam.zoom)}
+ // 좁은 화면(휴대폰 세로)은 카메라 삼각대를 화면 밖으로 빼고 조금 더 확대합니다.
+ function baseScale(){const vmin=cw/dpr<600?650:VIEW_MIN;return Math.max(cw/VIEW_MAX,Math.min(cw/vmin,ch/H_NEED))}
+ function worldScale(){return baseScale()*cam.zoom}
  function render(){
   if(!ctx||!layers)return
-  const s=worldScale(),gy=ch*(ch>cw*.75?.72:.8)
+  // 세로가 남으면 일부는 앞쪽 땅(풀밭)으로, 나머지는 하늘로 나눕니다.
+  const s=worldScale(),extra=Math.max(0,ch/s-H_NEED),gy=ch-(BELOW+extra*.4)*s
   ctx.setTransform(1,0,0,1,0,0)
   // 하늘(화면 공간)
   const sky=ctx.createLinearGradient(0,0,0,gy);sky.addColorStop(0,'#7fc8ff');sky.addColorStop(.6,'#bfe7ff');sky.addColorStop(1,'#fff0cf')
@@ -868,6 +893,7 @@ const Scene=(()=>{
   const L=layers
   ctx.drawImage(L.far,par(.25)-300,GROUND-190,1600,200)
   ctx.drawImage(L.town,par(.55)-250,GROUND-200,1500,190)
+  ctx.fillStyle='#5aa850';ctx.fillRect(-400,GROUND+200,1900,2000)
   ctx.drawImage(L.ground,-200,GROUND-20,1400,240)
   for(let a=0;a<2;a++)signboard(a)
   // 그림자 → 캐릭터(뒤쪽 줄 먼저)
@@ -887,7 +913,7 @@ const Scene=(()=>{
   Effects.render(ctx)
   // 앞쪽 풀(살짝 더 빠르게 움직이는 전경)
   ctx.fillStyle='#4f9e46'
-  for(let i=-200;i<1300;i+=46){const x=i+par(1.25),y=GROUND+120;ctx.beginPath();ctx.moveTo(x,y+60);ctx.quadraticCurveTo(x+6,y,x+12,y-6);ctx.quadraticCurveTo(x+10,y+10,x+20,y+60);ctx.fill()}
+  for(let i=-200;i<1300;i+=46){const x=i+par(1.25),y=GROUND+62;ctx.beginPath();ctx.moveTo(x,y+40);ctx.quadraticCurveTo(x+6,y,x+12,y-6);ctx.quadraticCurveTo(x+10,y+10,x+20,y+40);ctx.fill()}
  }
  function cloud(x,y,s){
   ctx.fillStyle='rgba(255,255,255,.92)'
@@ -1317,6 +1343,7 @@ const Game=(()=>{
   const why=!can?(st.tired[i]?'어제 뛰어서 오늘은 숨을 고르는 날이에요.':band()?'반창고가 없어서 달릴 수 없어요.':'달리기를 다 써서 달릴 수 없어요.'):''
   const ph=stay.photos.map((p,a)=>`<div class="mini ${p.bonus?'ok':''}"><b>${'AB'[a]}</b> ${p.group.length}명 <span>${p.group.length?(p.bonus?'목표와 같아요 · 각 3점':'목표와 달라요 · 각 1점'):'아무도 없어요'}</span></div>`).join('')
   return ask(`<h2>${KIDS[i].name} · ${'AB'[spots[i]]}에서 출발</h2>
+  <div class="choose ctxcards">${pair.map((id,a)=>UI.card(id,{key:'AB'[a]})).join('')}</div>
   <div class="minis">${ph}</div><p class="sub">아무도 안 뛰면 나는 <b>${stay.pts[i]}점</b> · 나 혼자 뛰면 <b>${sr}점</b> · 둘 이상 뛰면 뛴 사람 모두 <b>0점</b>${band()?'(반창고 1개 잃음)':''}</p>
   <div class="moves"><button class="big pose" data-v="false" autofocus>${ICON('pose',34)}<span><b>포즈 잡기</b><small>내 장소 사진에 찍혀요</small></span></button>
   <button class="big run" data-v="true" ${can?'':'disabled'}>${ICON('run',34)}<span><b>달리기</b><small>${can?`${tokenName()} ${st.left[i]}${band()?'개':'회'} 남음`:'오늘은 못 해요'}</small></span></button></div>
