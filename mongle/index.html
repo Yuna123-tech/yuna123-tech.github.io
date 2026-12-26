@@ -10,9 +10,14 @@
 .rules p{text-align:left;line-height:1.55;margin:12px 0}.rules article{padding:20px}.rules h1{font-size:26px}.rules b{color:#156050}.rules section{margin:9px 0}.rules #menu:empty{display:none}
 @media(max-height:540px){#how{top:47px;left:8px}#goal{top:5px;padding:6px;font-size:12px}#tip{bottom:54px;font-size:12px}.rules article{width:min(600px,100%);padding:13px}.rules p{font-size:13px}.rules h1{font-size:21px}.rules section{margin:3px 0}}
 @media(max-width:560px) and (max-height:540px){#goal{top:46px}}
+#notes{position:absolute;left:126px;top:max(12px,env(safe-area-inset-top));z-index:3;font-size:14px}
+#strategy{font-size:13px;color:#fff;background:#285d50;padding:12px 14px}
+#bottom button{white-space:nowrap}#menu{flex-wrap:wrap}
+@media(max-width:420px){#bottom{padding:0 7px}#bottom button{padding:12px 10px}#notes{left:50%;transform:translateX(-50%)}#notes,#how{font-size:13px;padding:10px}#partner,#strategy{font-size:12px}}
+@media(max-height:540px){#notes{top:95px;left:8px}#strategy{padding:8px 10px}}
 </style>
 <main><canvas id="field" aria-label="몽글목장 양몰이 게임"></canvas>
 <div id="top"><div class="pill" id="score"><span id="level"></span><b id="count"></b></div><div id="clock" class="pill"></div><button id="audio">소리 켜기</button><button id="pause" aria-label="일시정지">Ⅱ</button></div>
-<div id="bottom"><button id="partner"></button><button id="bark">멍!  ⦿</button></div><div id="tip" role="status" hidden></div>
-<div id="goal" hidden></div><button id="how">? 게임 방법</button><div id="cover" class="home"><article><small id="tag"></small><h1 id="title"></h1><p id="desc"></p><button class="primary" id="play"></button><div id="menu"></div></article></div><div id="stages"></div></main>
+<div id="bottom"><button id="partner"></button><button id="strategy" aria-label="보리의 작전 수첩"></button><button id="bark">멍!  ⦿</button></div><div id="tip" role="status" hidden></div>
+<div id="goal" hidden></div><button id="notes">보리 수첩</button><button id="how">? 게임 방법</button><div id="cover" class="home"><article><small id="tag"></small><h1 id="title"></h1><p id="desc"></p><button class="primary" id="play"></button><div id="menu"></div></article></div><div id="stages"></div></main>
 <script src="game.js"></script></html>

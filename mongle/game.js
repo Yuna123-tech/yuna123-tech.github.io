@@ -85,11 +85,96 @@ function bark(){
  if(p.waiting)continue
  let d=dist(dog,p)||1;p.vx+=380*(p.x-dog.x)/d;p.vy+=380*(p.y-dog.y)/d}
 }
+// Online pairwise logistic preference model. Positive score = player likely to cover.
+const profileKey='mongle-bori-v1'
+let brain={w:[0,0,0],n:0,on:true},stored=true,approach=null,travel=0,nextObs=0,changed=0,observed=0,why='',lastShift=null
+try{
+ const v=JSON.parse(localStorage.getItem(profileKey))
+ if(Array.isArray(v?.w)&&v.w.length===3&&v.w.every(x=>Number.isFinite(x)&&Math.abs(x)<=3)&&Number.isSafeInteger(v.n)&&v.n>=0&&typeof v.on==='boolean')brain={w:v.w,n:v.n,on:v.on}
+}catch{stored=false}
+function saveBrain(){
+ try{localStorage.setItem(profileKey,JSON.stringify(brain));stored=true}catch{stored=false}
+}
+function candidates(){return flock.filter(q=>!q.in&&!q.sleep&&!q.waiting)}
+function traits(p,all){
+ let nearest=240
+ for(const q of all)if(p!==q)nearest=Math.min(nearest,dist(p,q))
+ return [(p.x-M)/M,(p.y-530)/300,(nearest-140)/100]
+}
+function dot(w,x){return w.reduce((a,b,i)=>a+b*x[i],0)}
+function learn(p,sign){
+ const all=candidates()
+ if(!brain.on||all.length<2||!all.includes(p)||time<(p.learnAfter||0))return
+ const x=traits(p,all),grad=[0,0,0]
+ for(let q of all)if(q!==p){
+ const delta=traits(q,all).map((v,i)=>sign*(x[i]-v))
+ const err=1/(1+Math.exp(dot(brain.w,delta)))
+ for(let i=0;i<3;i++)grad[i]+=err*delta[i]/(all.length-1)
+ }
+ if(Math.hypot(...grad)<.01)return
+ brain.w=brain.w.map((v,i)=>clamp(v*.91+grad[i]*1.35,-3,3))
+ brain.n++;observed++;p.learnAfter=time+3;saveBrain()
+}
+function observe(prevX,prevY){
+ if(ball?.wake||!brain.on||time<nextObs||dog.speed<45){travel=0;approach=null;return}
+ let p=candidates().filter(q=>q!==focus&&q.y<dog.y+18&&dist(q,dog)<170).sort((a,b)=>dist(a,dog)-dist(b,dog))[0]
+ if(!p||approach!==p){travel=0;approach=p;return}
+ const dx=dog.x-prevX,dy=dog.y-prevY
+ travel=Math.max(0,travel+((p.x-dog.x)*dx+(p.y-dog.y)*dy)/Math.max(1,dist(p,dog)))
+ if(travel>=32&&dist(p,dog)<126){learn(p,1);nextObs=time+1.25;travel=0}
+}
+const pairs=[['왼쪽','오른쪽'],['입구 가까운','입구에서 먼'],['무리 속','혼자 있는']]
+function tendency(){
+ if(!brain.on)return '학습 꺼짐'
+ const a=brain.w.map(Math.abs),i=a.indexOf(Math.max(...a))
+ if(brain.n<2||a[i]<.24)return '아직 관찰 중'
+ return pairs[i][+(brain.w[i]>0)]+' 양을 자주 맡아'
+}
+function choose(list){
+ const score=p=>Math.min(270,dist(dog,p))-.42*dist(p,ai)+.28*dist(p,goal)+(target===p?170:0)
+ const best=(a,f)=>a.reduce((u,v)=>f(v)>f(u)?v:u)
+ const waiting=list.filter(q=>q.waiting)
+ if(waiting.length){why='겁먹은 양부터 안심시켜 줄게.';return focus?.waiting?focus:best(waiting,score)}
+ if(focus){why='네가 별표로 맡긴 양을 몰고 있어.';return focus}
+ const base=best(list,score)
+ why='우리 둘의 거리와 입구 위치를 보고 골랐어.'
+ if(!brain.on||brain.n<2||list.length<2)return base
+ const adjust=p=>score(p)-145*Math.tanh(dot(brain.w,traits(p,list))*.85)
+ const pick=best(list,adjust)
+ if(pick!==base){
+ let b=traits(base,list),delta=traits(pick,list).map((v,i)=>brain.w[i]*(b[i]-v))
+ let i=delta.indexOf(Math.max(...delta))
+ why='네가 맡을 것 같은 양 대신 '+pairs[i][+(brain.w[i]<0)]+' 양을 골랐어.'
+ if(pick!==target){changed++;lastShift=why;say('보리 · '+pairs[i][+(brain.w[i]<0)]+' 양은 내게 맡겨!',1.7)}
+ }
+ return pick
+}
+function notebook(back,confirm=false){
+ mode='notes'
+ panel('AI 보리  ·  '+brain.n+'번 관찰','보리의 작전 수첩',
+ confirm?'보리가 배운 습관을 지울까?<br>목장 해금과 최고 기록은 그대로 남아.':
+ '<section><b>내가 본 너</b>　'+tendency()+'</section>'+
+ '<section>네가 직접 다가간 양과 내게 맡긴 양을 비교해. 두 번 이상 관찰하면 네가 맡을 가능성이 낮은 양에 더 신경 써.</section>'+
+ (back===resume?'<section><b>지금 내 선택</b>　'+(target&&!target.in?why:'양이 깨어나길 기다리고 있어.')+'</section>':'')+
+ (lastShift?'<section><b>최근 작전 변경</b>　'+lastShift+'</section>':'')+
+ '<section>별표 지정과 겁먹은 양이 우선이야. 학습을 꺼도 기본 양몰이는 계속돼.</section>'+
+ '<section><small>'+(stored?'이 브라우저에 학습 수치와 설정만 저장해.':'저장할 수 없어. 이번 접속 중에만 기억해.')+'</small></section>',
+ confirm?'취소':back===resume?'계속하기':'돌아가기',confirm?()=>notebook(back):back)
+ $('cover').className='rules'
+ if(confirm){opt('학습 기록 지우기',()=>{brain.w=[0,0,0];brain.n=0;lastShift=null;think=0;saveBrain();notebook(back)});return}
+ opt(brain.on?'학습 끄기':'학습 켜기',()=>{brain.on=!brain.on;think=0;saveBrain();notebook(back)})
+ opt('학습 초기화',()=>notebook(back,true))
+}
+$('notes').onclick=()=>notebook(home)
+$('strategy').onclick=()=>notebook(resume)
+
 function tick(dt){
+ const prevX=dog.x,prevY=dog.y
  time+=dt;cd=Math.max(0,cd-dt)
  let dx=+(keys.ArrowRight||keys.d||0)-(keys.ArrowLeft||keys.a||0),dy=+(keys.ArrowDown||keys.s||0)-(keys.ArrowUp||keys.w||0)
  if(dx||dy){ball=null;move(dog,dog.x+dx*100,dog.y+dy*100,293,dt)}
  else if(ball)move(dog,ball.x,ball.y,317,dt);else dog.speed=0
+ observe(prevX,prevY)
  let loose=flock.filter(p=>!p.in&&!p.sleep)
  rings=rings.filter(r=>(r.r+=dt*450)<180)
  if(!loose.length){
@@ -102,10 +187,8 @@ function tick(dt){
  think-=dt
  if(think<=0||target?.in||!target){
  think=.25
- // Allocate the least covered sheep, including cost of changing assignments.
- let utility=p=>Math.min(270,dist(dog,p))-.42*dist(p,ai)+.28*dist(p,goal)+(target===p?170:0)
- let waiting=loose.filter(q=>q.waiting)
- target=waiting.length?(focus?.waiting?focus:waiting.sort((a,b)=>utility(b)-utility(a))[0]):focus||loose.sort((a,b)=>utility(b)-utility(a))[0]
+ target=choose(loose)
+
  }
  let p=target,ax=p.x+p.vx*.12,ay=p.y+p.vy*.12
  let tx=clamp(ax, M-gate+33,M+gate-33),ty=193
@@ -195,11 +278,13 @@ function draw(){
  $('goal').textContent=waiting.length?'보리가 안심시키는 중 · '+waiting.length+'마리':sleeping.length?(sleeping.some(p=>dist(p,dog)<180)?'멍!으로 깨우기':'Zzz 양을 눌러 다가가기')+' · '+sleeping.length+'마리':'▲ 위쪽 입구로 몰기 · '+(flock.length-n)+'마리 남음'
  $('count').textContent=n+' / '+flock.length;$('clock').textContent=fmt(time)
  $('bark').textContent=cd>0?'멍! '+cd.toFixed(1):'멍!  ⦿';$('bark').disabled=cd>0
+ $('strategy').textContent=(!brain.on?'기본 AI':brain.n<2?'관찰 '+brain.n+'/2':'작전 수첩')
  $('partner').textContent=focus?'★ 지정 해제':'보리에게 맡기기'
  }
  $('tip').hidden=mode!=='run'||time>tipUntil
 }
 function controls(){
+ $('notes').hidden=mode!=='home'
  $('how').hidden=mode!=='home';$('goal').hidden=mode!=='run';$('tip').hidden=true
  $('cover').scrollTop=0
  $('cover').hidden=mode==='run';$('cover').className=mode==='home'?'home':''
@@ -228,6 +313,7 @@ function rules(begin){
  panel(paths[stage]+' · '+sizes[stage]+'마리','보리와 함께 양 몰기',
  '<section><b>① 깨우기</b>　빨간 목도리가 나야. Zzz 양을 누르면 가까이 가. 표시가 빨간색이 되면 <b>멍!</b>을 눌러. 다시 짖기까지 2.3초가 걸려.</section>'+
  '<section><b>② 보리와 나누기</b>　방금 깬 양은 겁이 나서 멈춰 있어. AI 보리가 다가가면 움직여. 파란 점선은 보리의 목표야. 깨어 있는 양을 누르면 보리에게 맡겨. 같은 양을 다시 누르면 해제돼. 보리는 겁먹은 양부터 돌봐.</section>'+
+ '<section><b>보리의 작전</b>　'+(brain.on?'네가 자주 맡는 양을 배워 역할을 나눠. 아래 가운데 버튼으로 작전을 확인해.':'학습을 꺼서 기본 작전으로 움직여.')+'</section>'+
  '<section><b>③ 위로 몰기</b>　풀밭을 누르거나 방향키로 움직여. 양은 강아지를 피해 가니까 양 아래에 서 봐. 위쪽 깃발 사이로 '+sizes[stage]+'마리가 모두 들어가면 성공이야.</section>'+
  (stage?'<section>바람이 부는 방향으로 양이 밀려. 화살표를 봐.</section>':'')+
  '<section><b>별 3개</b> '+a+'초 이내 · <b>별 2개</b> '+fmt(a*1.6)+' 이내<br>더 걸려도 별 1개로 통과해. 시간 제한은 없어.</section>',
@@ -238,6 +324,7 @@ function rules(begin){
 $('how').onclick=()=>rules(true)
 function resume(){mode='run';controls()}
 function start(){
+ changed=observed=travel=nextObs=0;approach=lastShift=null;why=""
  relay=0;limit=0;limit=par()
  init();resize();mode='run';controls();$('level').textContent=(stage+1)+'목장'
  say('잠든 양 가까이 가서 멍!을 눌러 줘.',3.5)
@@ -251,11 +338,15 @@ function finish(){
  mode='end';time=Math.round(time*10)/10;let old=data.best[stage],best=!old||time<old
  if(best)data.best[stage]=time;data.open=Math.max(data.open,Math.min(stage+1,2))
  let saved=true;try{localStorage.setItem('mongle-demo1',JSON.stringify(data))}catch{saved=false}
- panel(paths[stage]+'  ·  '+(time<=par()?'★★★':time<=par()*1.6?'★★☆':'★☆☆'),stage===2?'모두 집에 왔어!':'한 마리도 빠짐없이!','보리와 함께 깨운 양 '+relay+'마리<br>'+flock.length+'마리 도착 · '+fmt(time)+(best?' · 최고 기록!':'')+'<br>최고 '+fmt(data.best[stage])+'  /  별 셋 '+par()+'초'+(saved?'':'<br>이 브라우저에 저장할 수 없어.'),stage===2?'첫 목장부터 다시':'다음 목장  ▶',()=>{stage=(stage+1)%3;home();rules(true)})
- opt('기록 도전',start);opt('처음으로',home)
+ result()
+ function result(){
+ mode='end'
+ panel(paths[stage]+'  ·  '+(time<=par()?'★★★':time<=par()*1.6?'★★☆':'★☆☆'),stage===2?'모두 집에 왔어!':'한 마리도 빠짐없이!','이번 판 관찰 '+observed+'회 · 학습으로 목표 변경 '+changed+'회<br>보리와 함께 깨운 양 '+relay+'마리<br>'+flock.length+'마리 도착 · '+fmt(time)+(best?' · 최고 기록!':'')+'<br>최고 '+fmt(data.best[stage])+'  /  별 셋 '+par()+'초'+(saved?'':'<br>이 브라우저에 저장할 수 없어.'),stage===2?'첫 목장부터 다시':'다음 목장  ▶',()=>{stage=(stage+1)%3;home();rules(true)})
+ opt('기록 도전',start);opt('보리 수첩',()=>notebook(result));opt('처음으로',home)
+}
 }
 function point(e){return {x:(e.clientX-innerWidth/2)/scale+M,y:(e.clientY-cv.clientHeight/2)/scale+H/2}}
-function assign(p){if(p.sleep){ball={x:p.x,y:p.y+80};say('가까이 왔을 때 멍!을 눌러 줘.');return}focus=focus===p?null:p;think=0;say(focus?(flock.some(q=>q.waiting)&&!p.waiting?'겁먹은 양을 돌본 뒤 맡을게!':'보리야, 별이 뜬 양을 부탁해!'):'이제 보리가 직접 고를게.',1.6);tone(860)}
+function assign(p){if(p.sleep){ball={x:p.x,y:p.y+80,wake:true};say('가까이 왔을 때 멍!을 눌러 줘.');return}focus=focus===p?null:p;if(focus)learn(focus,-1);think=0;say(focus?(flock.some(q=>q.waiting)&&!p.waiting?'겁먹은 양을 돌본 뒤 맡을게!':'보리야, 별이 뜬 양을 부탁해!'):'이제 보리가 직접 고를게.',1.6);tone(860)}
 cv.onpointerdown=e=>{
  if(mode!=='run'||drag!==null)return
  let a=point(e),p=flock.filter(q=>!q.in&&(dist(a,q)<32||(q.sleep&&Math.abs(a.x-q.x)<36&&Math.abs(a.y-q.y+50)<21))).sort((u,v)=>dist(a,u)-dist(a,v))[0]
