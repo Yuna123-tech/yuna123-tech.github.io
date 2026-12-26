@@ -1,4 +1,4 @@
-const bucket='mongle-demo-4';
+const bucket='mongle-demo-5';
 const base=self.registration.scope;
 const resources=['index.html','game.js'].map(file=>new URL(file,base).href);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
