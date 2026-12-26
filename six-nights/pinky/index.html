@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .seg{display:flex;background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden}.seg button{flex:1;border:0;background:none;min-height:46px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .field{display:grid;gap:4px}.field input{font:18px 'Jua',sans-serif;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:6px 12px;width:100%;background:#fff;color:var(--ink)}
 .note{font-size:14px;color:#4d4520}
-header{display:flex;align-items:center;gap:10px;padding:8px 14px 4px}header h2{font-size:22px;flex:1}
+header{display:flex;align-items:center;gap:7px;padding:8px 12px 4px}header h2{font-size:22px;flex:1;white-space:nowrap}
 .dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--line)}.dots i.on{background:var(--ink)}
 .mini{border:2px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:2px 12px;font-size:15px}
 .kids{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;padding:4px 10px}
@@ -65,6 +65,7 @@ button.ph:disabled{color:var(--ink);cursor:default}button.alley:disabled{color:#
 .pals{display:flex;gap:8px;flex-wrap:wrap}.pal{flex:1;min-height:56px;border:2px solid #b9c2bc;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 6px}
 .pal[aria-pressed=true]{border-color:var(--red);background:#ffe9ec}.pal:disabled{opacity:.4}
 .story{display:grid;gap:5px;list-style:none;margin:0;padding:0;font-size:15px}.story li{padding:6px 10px;border-radius:10px;background:#f2f5ee;animation:up .35s both}.story li.bad{background:#ffe3e6}.story li.good{background:#dff3e5}.story li.fun{background:#ffefb8}
+em{font-style:normal;color:var(--red)}.why i{font-style:normal;color:#9aa59e}
 .dim{color:var(--soft);font-size:14px}
 .talk{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.talk button{flex:none;font-size:15px}
 dialog{border:0;border-radius:20px;padding:20px;max-width:min(560px,94vw);width:100%;color:var(--ink);max-height:88dvh;overflow:auto}dialog::backdrop{background:rgba(20,40,36,.65)}
@@ -92,12 +93,11 @@ const SIDE = 3
 
 // 규칙 숫자. 여기만 바꾸면 앱·서버·실험에 함께 반영됩니다.
 const RULES = {
-  fit: { duo: 3, any: 2, all: 1 }, // 조건을 맞췄을 때 한 사람당 구슬. all은 '사람 수 + 1'의 1
-  alone: 1,      // '누구나' 장소에 혼자 갔을 때(사진은 아님)
+  fit: { duo: 3, any: 2, all: 2 }, // 조건을 맞췄을 때 한 사람당 구슬. all은 '사람 수 + 2'의 2
   start: 1,      // 첫날 아침 딴길에 미리 놓는 구슬
-  miss: 1,       // 둘 이상 모였지만 조건이 틀린 사진
-  promise: 2,    // 약속을 지킨 두 사람이 각각 받는 구슬
-  note: 2,       // 게임이 끝났을 때 들고 있는 친구의 '미안해 쪽지' 한 장
+  miss: 0,       // 조건이 틀리면 사진 실패: 아무도 못 받습니다
+  promise: 2,    // 약속을 지킨 두 사람이 각각 받는 구슬(사진 성공과 별개)
+  note: 3,       // 게임이 끝났을 때 들고 있는 친구의 '미안해 쪽지' 한 장
   crush: 1,      // 비밀 친구와 함께 찍힌 사진 한 장
   onePer: true,  // 한 장소에는 약속 하나만
   guess: 2       // 마지막 지목이 맞았을 때
@@ -111,12 +111,12 @@ const Q = ['내 씨앗은 슬리퍼에 붙었다.', '등에 붙인 거 다 알�
 const DUO = [2, 3, 5, 6, 7, 8, 9, 12, 18], ALL = [0, 4, 14, 20, 21, 23]
 const SCENES = T.map((title, i) => ({ id: i, title, q: Q[i], kind: DUO.includes(i) ? 'duo' : ALL.includes(i) ? 'all' : 'any', art: [Math.floor(i / 6), i % 6] }))
 
-const SIDE_MEAN = 4
+const SIDE_MEAN = 4.25
 // 딴길 카드 12장: 매일 한 장을 펼쳐 구슬을 더합니다. 남은 구슬은 다음 날로 넘어갑니다.
 const SIDES = [
-  ['아이스크림 트럭', 4], ['뽑기 기계', 3], ['떠돌이 강아지', 3], ['동네 야시장', 6],
-  ['만화책 신간', 4], ['고장 난 자판기', 5], ['서커스 천막', 6], ['할머니 심부름값', 2],
-  ['잠자리 떼', 2], ['공짜 솜사탕', 5], ['버려진 보물 지도', 6], ['무지개 끝자락', 2]
+  ['아이스크림 트럭', 4], ['뽑기 기계', 3], ['떠돌이 강아지', 1], ['동네 야시장', 7],
+  ['만화책 신간', 5], ['고장 난 자판기', 6], ['서커스 천막', 7], ['할머니 심부름값', 2],
+  ['잠자리 떼', 1], ['공짜 솜사탕', 6], ['버려진 보물 지도', 8], ['무지개 끝자락', 1]
 ].map(([title, n], id) => ({ id, title, n }))
 
 function shuffle(a, rnd = Math.random) {
@@ -148,10 +148,11 @@ function leader(g) {
 
 const prize = (kind, n, R = RULES) => kind === 'all' ? n + R.fit.all : R.fit[kind]
 
+// 사진이 찍혔는지. 혼자이거나 조건이 틀리면 찍히지 않습니다.
+const shot = (kind, count, n) => count >= 2 && (kind === 'any' || (kind === 'duo' ? count === 2 : count === n))
+
 function photo(kind, count, n, R = RULES) {
-  if (count < 2) return count && kind === 'any' ? R.alone : 0 // 혼자면 찍어 줄 사람이 없습니다.
-  const ok = kind === 'any' || (kind === 'duo' ? count === 2 : count === n)
-  return ok ? prize(kind, n, R) : R.miss
+  return shot(kind, count, n) ? prize(kind, n, R) : R.miss
 }
 
 // 하루 정산. promises: [{a,b,place}] · picks: 사람마다 0~3 · pot: 오늘 딴길에 놓인 구슬
@@ -178,7 +179,7 @@ function resolve({ n, scenes, pot, promises, picks }, R = RULES) {
 // 게임이 끝난 뒤 추가 점수. guess[i]: i가 '나를 비밀 친구로 가진 사람'이라고 지목한 사람(-1은 아무도 없음)
 function finale(g, guess, R = RULES) {
   const n = g.n, withCrush = Array(n).fill(0)
-  for (const d of g.album) for (const grp of d.groups) for (const i of grp) if (grp.includes(g.crush[i])) withCrush[i]++
+  for (const d of g.album) d.groups.forEach((grp, p) => { if (shot(SCENES[d.scenes[p]].kind, grp.length, n)) for (const i of grp) if (grp.includes(g.crush[i])) withCrush[i]++ })
   const notes = g.notes.map(r => r.reduce((a, b) => a + b, 0))
   const hit = guess.map((x, i) => x === -1 ? !g.crush.includes(i) : g.crush[x] === i)
   const total = g.score.map((s, i) => s + withCrush[i] * R.crush + notes[i] * R.note + (hit[i] ? R.guess : 0))
@@ -210,7 +211,7 @@ function table(state, me, crush, spite, R) {
     for (let i = 0; i < n; i++) sum += u[i]
     for (let i = 0; i < n; i++) {
       const p = (k >> 2 * i) & 3
-      const c = p === SIDE ? 0 : i === me && crush >= 0 ? (((k >> 2 * crush) & 3) === p ? R.crush : 0) : R.crush * (at[p] - 1) / (n - 1)
+      const c = p === SIDE || !shot(kinds[p], at[p], n) ? 0 : i === me && crush >= 0 ? (((k >> 2 * crush) & 3) === p ? R.crush : 0) : R.crush * (at[p] - 1) / (n - 1)
       U[k * n + i] = u[i] + c - spite * sum / n
     }
   }
@@ -621,7 +622,7 @@ const netKey = (name = 'key') => { let k = store.get(name); if (!k) { k = newKey
 
 const face = (i, extra = '') => { const id = V.ps[i].id; return `<span class="face" style="--c:var(--c${id});background-image:url(${ART.people});background-position:${id % 2 * 100}% ${(id >> 1) * 100}%;${extra}" role="img" aria-label="${esc(V.ps[i].nick)}"></span>` }
 const art = id => { const [f, c] = SCENES[id].art; return `<span class="art" style="background-image:url(${ART.s[f]});background-position:${c % 2 * 100}% ${(c >> 1) * 50}%"></span>` }
-const goal = k => k === 'duo' ? '딱 둘이면' : k === 'all' ? (V.n === 3 ? '셋 다면' : '넷 다면') : '둘 이상이면'
+const goal = k => k === 'duo' ? '딱 둘만' : k === 'all' ? (V.n === 3 ? '셋 모두' : '넷 모두') : '둘 이상'
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3200) }
 function open(html, sticky) { dlg.innerHTML = html; dlg.dataset.sticky = sticky ? 1 : ''; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0 }
@@ -724,8 +725,8 @@ function rules() {
   <h3>1. 약속</h3><p>선부터 시계 방향으로 돌아요. 선은 날마다 왼쪽으로 옮기고, 모두 한 번씩 한 뒤에는 구슬이 가장 적은 사람이 맡아요. 차례가 되면 친구 한 명에게 “여기 같이 가자!” 하고 새끼손가락을 내밀어요. 친구는 받아도, 거절해도 돼요. 약속은 하루에 한 사람당 하나, 한 장소에도 하나뿐이에요.</p>
   <h3>2. 딴길</h3><p>약속이 끝나면 오늘의 유혹이 나타나 구슬이 놓여요. 첫날에는 1개가 미리 놓여 있어요. 아무도 안 가져간 구슬은 다음 날에도 쌓여요.</p>
   <h3>3. 어디로 갈까</h3><p>약속한 사람은 진짜 갈 곳을 몰래 골라 동시에 공개해요. 약속을 어겨도 돼요. 약속이 없는 사람은 그걸 다 본 다음 차례대로 골라요.</p>
-  <h3>4. 구슬 받기</h3><ul><li>사진은 둘 이상 모여야 찍혀요. 혼자면 0개, ‘누구나’만 혼자도 1개.</li><li><b>단둘</b> 딱 둘이면 3개씩 · <b>누구나</b> 둘 이상이면 2개씩 · <b>다 같이</b> 모두 모이면 사람 수보다 1개 많게(3명이면 4개씩, 4명이면 5개씩). 조건이 틀리면 1개씩.</li><li>둘 다 약속을 지키면 2개씩 더.</li><li>딴길 구슬은 간 사람끼리 똑같이 나누고, 남으면 둬요.</li><li>친구를 바람맞히면 ‘미안해 쪽지’를 줘야 해요. 받은 쪽지는 끝날 때 2점. 둘 다 안 나왔으면 비긴 셈!</li></ul>
-  <h3>5. 비밀 친구</h3><p>처음에 몰래 정해진 ‘더 친해지고 싶은 친구’가 있어요. 그 친구와 함께 찍힌 사진마다 끝에 1점. 마지막 밤에는 나를 비밀 친구로 둔 사람을 지목해 맞히면 2점이에요. 아무도 없다고 할 수도 있어요.</p>
+  <h3>4. 구슬 받기</h3><ul><li><b>조건이 맞아야 찰칵!</b> 틀리면 사진 실패, 아무도 사진 구슬을 못 받아요.</li><li><b>단둘</b> 딱 둘이면 3개씩 · <b>누구나</b> 둘 이상이면 2개씩 · <b>다 같이</b> 모두 모이면 사람 수보다 2개 많게(3명이면 5개씩, 4명이면 6개씩).</li><li><b>약속 보너스는 사진과 따로예요.</b> 둘 다 약속한 곳에 왔으면, 사진이 실패해도 2개씩 받아요.</li><li>딴길 구슬은 간 사람끼리 똑같이 나누고, 남으면 둬요.</li><li>친구를 바람맞히면 ‘미안해 쪽지’를 줘야 해요. 받은 쪽지는 끝날 때 3점. 둘 다 안 나왔으면 비긴 셈!</li></ul>
+  <h3>5. 비밀 친구</h3><p>처음에 몰래 정해진 ‘더 친해지고 싶은 친구’가 있어요. 그 친구와 함께 찍힌(성공한) 사진마다 끝에 1점. 마지막 밤에는 나를 비밀 친구로 둔 사람을 지목해 맞히면 2점이에요. 아무도 없다고 할 수도 있어요.</p>
   <button class="btn go" data-do="close">알겠어요</button>`)
 }
 
@@ -750,9 +751,9 @@ function render() {
    <button class="mini" data-do="crush">비밀 친구</button><button class="mini" data-do="menu">메뉴</button></header>
   <section class="kids" style="--n:${V.n}">${V.ps.map((p, i) => `<div class="kid ${turn(i) ? 'turn' : ''}">${p.say >= 0 ? `<span class="say">${SAY[p.say]}</span>` : ''}${scored && V.result.gain[i] ? `<span class="plus">+${V.result.gain[i]}</span>` : ''}${face(i)}<b>${esc(p.nick)}</b><span class="num">${marble} ${score(i)}</span>
    <div class="${noteN(i) ? 'sorry' : 'me'}">${noteN(i) ? `쪽지 ${noteN(i)}장` : p.away ? 'AI가 대신' : i === V.me && mode !== 'pass' ? '나' : p.bot ? 'AI' : '친구'}</div></div>`).join('')}</section>
-  <section class="places">${V.scenes.map((id, p) => { const s = SCENES[id], v = vows.find(x => x.place === p), taken = canPlace && v; const inside = `${art(id)}<b>${s.title}</b><span class="kind ${s.kind}">${KIND[s.kind]} ${prize(s.kind, V.n)}</span><span class="dim">${goal(s.kind)}</span>${v ? `<span class="vow">${face(v.a)}${pinky}${face(v.b)}</span>` : ''}<span class="who">${V.picks.map((_, i) => shownPick(i) === p ? face(i) : '').join('')}</span>${scored ? `<span class="num">${V.result.groups[p].length ? V.result.groups[p].length === 1 ? V.result.photos[p] ? '혼자 놀기 1개' : '혼자라 못 찍음' : '찰칵! ' + V.result.photos[p] + '개씩' : '아무도 없음'}</span>` : ''}`
+  <section class="places">${V.scenes.map((id, p) => { const s = SCENES[id], v = vows.find(x => x.place === p), taken = canPlace && v; const inside = `${art(id)}<b>${s.title}</b><span class="kind ${s.kind}">${KIND[s.kind]} ${prize(s.kind, V.n)}</span><span class="dim">${goal(s.kind)}</span>${v ? `<span class="vow">${face(v.a)}${pinky}${face(v.b)}</span>` : ''}<span class="who">${V.picks.map((_, i) => shownPick(i) === p ? face(i) : '').join('')}</span>${scored ? `<span class="num">${V.result.groups[p].length ? V.result.groups[p].length === 1 ? '<em>혼자라 사진 실패</em>' : shot(s.kind, V.result.groups[p].length, V.n) ? '찰칵! ' + V.result.photos[p] + '개씩' : `<em>${V.result.groups[p].length}명이라 사진 실패</em>` : '아무도 없음'}</span>` : ''}`
     return `<button class="ph ${sel === p ? 'sel' : ''}" data-do="place" data-v="${p}" ${(canPlace && !taken) || canPick ? '' : 'disabled'} aria-pressed="${sel === p}">${inside}</button>` }).join('')}</section>
-  <button class="alley ${sel === SIDE ? 'sel' : ''}" data-do="place" data-v="3" ${canPick ? '' : 'disabled'} aria-pressed="${sel === SIDE}"><span class="t"><b>딴길 ${sideOn ? '· ' + SIDES[V.side].title : ''}</b>${sideOn ? scored && V.result.side.length ? `${V.result.side.length}명이 ${V.result.share}개씩 가졌어요` : '간 사람끼리 똑같이 나눠요' : '약속이 끝나면 유혹이 나타나요'}</span><span class="who">${V.picks.map((_, i) => shownPick(i) === SIDE ? face(i) : '').join('')}</span><span class="num">${marble} ${sideOn ? scored ? V.pot : V.todayPot : V.pot}</span></button>
+  <button class="alley ${sel === SIDE ? 'sel' : ''}" data-do="place" data-v="3" ${canPick ? '' : 'disabled'} aria-pressed="${sel === SIDE}"><span class="t"><b>딴길 ${sideOn ? '· ' + SIDES[V.side].title : ''}</b>${sideOn ? scored && V.result.side.length ? `${V.result.side.length === 1 ? `혼자 ${V.result.share}개를 다 가졌어요` : `${V.result.side.length}명이 ${V.result.share}개씩 나눴어요`}` : '간 사람끼리 똑같이 나눠요' : '약속이 끝나면 유혹이 나타나요'}</span><span class="who">${V.picks.map((_, i) => shownPick(i) === SIDE ? face(i) : '').join('')}</span><span class="num">${marble} ${sideOn ? scored ? V.pot : V.todayPot : V.pot}</span></button>
   <section class="act">${panel(talking, logs, done, my, scored)}</section>`
 }
 const logLine = l => l.pass ? `<li>${ga(esc(V.ps[l.a].nick))} 오늘은 약속 없이 놀기로 했어요.</li>` : l.yes ? `<li class="good">${pinky} ${wa(esc(V.ps[l.a].nick))} ${ga(esc(V.ps[l.b].nick))} 약속! “${SCENES[V.scenes[l.place]].title}”</li>` : `<li class="bad">${ga(esc(V.ps[l.b].nick))} ${esc(V.ps[l.a].nick)}의 약속을 거절했어요.</li>`
@@ -760,18 +761,24 @@ function stories() {
   const r = V.result, out = []
   V.promises.forEach((p, k) => {
     const A = esc(V.ps[p.a].nick), B = esc(V.ps[p.b].nick)
-    if (r.kept[k] === 'kept') out.push(`<li class="good">${wa(A)} ${ga(B)} 약속을 지켰어요. 2개씩 더!</li>`)
+    if (r.kept[k] === 'kept') out.push(`<li class="good">${wa(A)} ${ga(B)} 약속을 지켰어요. 약속 보너스 2개씩!</li>`)
     else if (r.kept[k] === 'jilted') { const x = r.notes.find(n => [p.a, p.b].includes(n.from)); out.push(`<li class="bad">${ga(esc(V.ps[x.from].nick))} ${eul(esc(V.ps[x.to].nick))} 바람맞혔어요! 미안해 쪽지 1장.</li>`) }
     else out.push(`<li class="fun">${V.picks[p.a] === SIDE && V.picks[p.b] === SIDE ? `${wa(A)} ${ga(B)} 딴길에서 딱 마주쳤어요. “…너도?”` : `${wa(A)} ${B}, 둘 다 약속을 잊었대요. 비긴 셈!`}</li>`)
   })
   r.groups.forEach((g, p) => { if (g.length === V.n) out.push(`<li class="fun">모두 모였다! “${SCENES[V.scenes[p]].q}”</li>`) })
+  r.groups.forEach((g, p) => { const k = SCENES[V.scenes[p]].kind; if (g.length > 1 && !shot(k, g.length, V.n)) out.push(`<li class="bad">“${SCENES[V.scenes[p]].title}”은 ${k === 'duo' ? '딱 둘만' : '모두'} 모여야 해요. ${g.length}명이라 사진 실패, 사진 구슬 0개.</li>`) })
   if (!r.side.length) out.push(`<li>딴길 구슬 ${V.pot}개는 내일도 그 자리에 있어요.</li>`)
   return out.join('')
+}
+// 누가 왜 몇 개를 받았는지: 사진과 약속을 따로 보여 줍니다.
+function why() {
+  const r = V.result
+  return `<table class="why"><thead><tr><th>오늘</th><th>사진</th><th>약속</th><th>딴길</th><th>합계</th></tr></thead><tbody>${V.ps.map((p, i) => { const at = V.picks[i], ok = V.promises.some((q, k) => (q.a === i || q.b === i) && r.kept[k] === 'kept'), z = x => x || '<i>0</i>'; return `<tr><td>${esc(p.nick)}</td><td>${z(at === SIDE ? 0 : r.photos[at])}</td><td>${z(ok ? RULES.promise : 0)}</td><td>${z(at === SIDE ? r.share : 0)}</td><td><b>${r.gain[i]}</b></td></tr>` }).join('')}</tbody></table>`
 }
 function panel(talking, logs, done, my, scored) {
   const story = `<ul class="story">${logs.slice(-3).map(logLine).join('')}</ul>`
   if (talking) return `<h3>새끼손가락 걸 시간</h3>${story}`
-  if (done) return !scored ? `<h3>${ui.show ? '하나, 둘, 셋!' : '어디로 갔을까…'}</h3>` : `<ul class="story">${stories()}</ul>${V.waiting.includes(V.me) || mode === 'pass' ? `<button class="btn go" data-do="next">${V.day < 5 ? '다음 날로' : '마지막 밤으로'}</button>` : '<p>친구들이 확인하고 있어요.</p>'}${wait()}`
+  if (done) return !scored ? `<h3>${ui.show ? '하나, 둘, 셋!' : '어디로 갔을까…'}</h3>` : `<ul class="story">${stories()}</ul>${why()}${V.waiting.includes(V.me) || mode === 'pass' ? `<button class="btn go" data-do="next">${V.day < 5 ? '다음 날로' : '마지막 밤으로'}</button>` : '<p>친구들이 확인하고 있어요.</p>'}${wait()}`
   const who = mode === 'pass' ? esc(V.ps[V.me].nick) + ', ' : '', talk = mode === 'net' ? `<div class="talk">${SAY.map((s, i) => `<button class="mini" data-do="say" data-v="${i}">${s}</button>`).join('')}</div>` : ''
   if (V.stage === 'promise') {
     if (my && V.offer) return `<h3>${who}${esc(V.ps[V.offer.a].nick)}의 새끼손가락</h3><p>“${SCENES[V.scenes[V.offer.place]].title}, 같이 가자!”</p><div class="row"><button class="btn go" data-do="yes">${pinky} 약속!</button><button class="btn" data-do="no">미안, 다음에</button></div>${story}${talk}`
@@ -802,7 +809,7 @@ function guessing_() {
   const mine = V.waiting.includes(V.me)
   app.innerHTML = `<header><h2>마지막 밤</h2><button class="mini" data-do="album">사진첩</button></header><section class="act" style="margin-top:8px">${mode === 'pass' && mine && ui.pass !== 'g' + V.me ? passTo(V.me, '나를 비밀 친구로 둔 사람은 누구였을까요?') : mine ? `<h3>${mode === 'pass' ? esc(V.ps[V.me].nick) + ', ' : ''}누가 나와 친해지고 싶어 했을까요?</h3><p>맞히면 2점이에요. 나를 자꾸 따라다닌 친구를 떠올려 보세요.</p><div class="pals">${V.ps.map((p, i) => i === V.me ? '' : `<button class="pal" data-do="gsel" data-v="${i}" aria-pressed="${ui.g === i}">${face(i)}${esc(p.nick)}</button>`).join('')}<button class="pal" data-do="gsel" data-v="-1" aria-pressed="${ui.g === -1}">아무도 없음</button></div><button class="btn go" data-do="guess" ${ui.g === undefined ? 'disabled' : ''}>하나, 둘, 셋! 지목하기</button>` : `<h3>친구들이 떠올리고 있어요</h3><p>${V.waiting.map(i => esc(V.ps[i].nick)).join(', ')} 기다리는 중</p>${wait()}`}</section>`
 }
-const album = () => `<div class="album">${V.album.flatMap((d, k) => d.groups.map((g, p) => g.length < 2 ? '' : `<figure>${art(d.scenes[p])}<figcaption><b>${DAYNAME[k]}</b> ${g.map(i => esc(V.ps[i].nick)).join(', ')}<br>${SCENES[d.scenes[p]].q}</figcaption></figure>`)).join('')}</div>`
+const album = () => `<div class="album">${V.album.flatMap((d, k) => d.groups.map((g, p) => !shot(SCENES[d.scenes[p]].kind, g.length, V.n) ? '' : `<figure>${art(d.scenes[p])}<figcaption><b>${DAYNAME[k]}</b> ${g.map(i => esc(V.ps[i].nick)).join(', ')}<br>${SCENES[d.scenes[p]].q}</figcaption></figure>`)).join('')}</div>`
 function finish() {
   const f = V.final, rank = V.ps.map((_, i) => i).sort((a, b) => f.total[b] - f.total[a]), w = f.winners.map(i => esc(V.ps[i].nick))
   const mutual = V.crush.flatMap((c, i) => V.crush[c] === i && i < c ? [[i, c]] : [])
