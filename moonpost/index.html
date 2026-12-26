@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#151633"><meta http-equiv="Content-Security-Policy" content="default-src 'self';connect-src 'none';object-src 'none';base-uri 'none'"><title>달밤 우체국 · 편지 도둑 루루</title>
+<link rel="stylesheet" href="night.css">
+<body>
+<main>
+<header><strong>✦ 달밤 우체국 <small>DEMO</small></strong><button id="help">게임 방법</button></header>
+<div class="layout">
+<aside>
+<div class="sky"><div class="moon"></div><div class="roof"></div><canvas id="cat" width="34" height="28" aria-label="날개 달린 우편 가방을 멘 검은 고양이 루루"></canvas>
+<div class="name"><small id="night"></small><h1>편지 도둑 루루</h1></div></div>
+<section class="paper">
+<div class="meter"><b>단서 <span id="found"></span></b><b>분실 <span id="lost"></span></b></div>
+<h2 id="headline"></h2><div id="story" role="status"></div>
+<div id="mind"></div>
+</section>
+<div id="tools"><button id="peek">돋보기 · 1회</button><button id="double">두 줄 경비 · 1회</button></div>
+<div id="badges"></div>
+</aside>
+<section id="game">
+<div class="legend"><b>경비 지도</b><span>루루의 선호　<span class="gold">금</span> › <span class="pink">분홍</span> › <span class="blue">하늘</span></span></div>
+<div id="board"></div>
+<div id="caption"></div>
+<button id="go"></button>
+</section>
+</div>
+</main>
+<dialog><div id="read"></div><button id="close">알겠어</button></dialog>
+<script src="logic.js"></script><script src="game.js"></script>
+</body></html>
