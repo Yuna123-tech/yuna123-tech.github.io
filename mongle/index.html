@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#90dfe9"><meta http-equiv="Content-Security-Policy" content="default-src 'self';connect-src 'none';object-src 'none';base-uri 'none';style-src 'unsafe-inline'"><title>몽글목장 · 두 발짝 콤비</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5186dc"><meta http-equiv="Content-Security-Policy" content="default-src 'self';connect-src 'none';object-src 'none';base-uri 'none';style-src 'unsafe-inline'"><title>몽글목장 · 구름섬 구조대 · DEMO</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}body{margin:0;background:#75c9b2;color:#203e40;font:700 16px system-ui,sans-serif;overflow:hidden;touch-action:none}main{position:relative;height:100dvh;width:100%;margin:auto;overflow:hidden}canvas{width:100%;height:100%;display:block}button,.pill{border:none;background:#fff9df;color:#243f42;font:900 16px system-ui,sans-serif;padding:11px 17px;border-radius:30px;box-shadow:0 4px #24483745;cursor:pointer}button:active{transform:translateY(3px);box-shadow:none}button:focus-visible{outline:4px solid #733f96}button:disabled{opacity:.82}#top,#bottom{position:absolute;left:50%;transform:translateX(-50%);width:min(100%,1020px);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:6px}#top{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(16px,env(safe-area-inset-bottom))}.pill{cursor:auto;font-size:14px}#count{margin-left:10px;color:#176655}#clock{margin-right:auto;font-variant-numeric:tabular-nums}#partner{font-size:14px;background:#264d65;color:white;min-height:49px}#bark,.primary{background:#ffcf4e;box-shadow:0 5px #c87e38,0 8px #293a3733;font-size:18px;padding:14px 23px}#cover{position:absolute;inset:0;background:linear-gradient(#173f4b09,#173f4b59);display:grid;place-items:center;overflow-y:auto;touch-action:pan-y;padding:14px}article{position:relative;text-align:center;width:min(390px,100%);border-radius:32px;background:#fffbeb;padding:25px 20px 24px;box-shadow:0 8px 0 #c7dcad,0 19px 46px #13363350;border:3px solid white}h1{font-size:34px;letter-spacing:-2px;margin:6px 0}small{font-size:13px;color:#286858;letter-spacing:1px}p{font-size:clamp(12px,3.7vw,15px);line-height:1.65;margin:12px 0 17px;word-break:keep-all}#play{min-width:70%}#menu{margin-top:15px;display:flex;gap:8px;justify-content:center}#menu button{font-size:14px;background:#e5efd4;padding:10px 14px}#tip{position:absolute;left:50%;transform:translateX(-50%);top:22%;width:max-content;max-width:95%;text-align:center;background:#183f3be8;color:white;border-radius:22px;padding:9px 16px;pointer-events:none;font-size:14px}#cover.home{background:none;align-items:end;padding-bottom:max(5vh,env(safe-area-inset-bottom))} .home article{padding:16px 16px 20px}.home h1,.home small,.home #menu,[hidden]{display:none!important}.home p{margin:0 0 12px}#audio{font-size:14px;margin-left:auto}#pause{font-size:16px}#stages{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;gap:8px}#stages button{font-size:14px;padding:9px 14px}#stages .active{color:white;background:#254855}
 @media(max-width:500px){#top{padding:0 9px;gap:4px}.pill,#audio,#pause{padding:10px;font-size:13px}#bark{font-size:16px;padding:14px 17px}#partner{font-size:13px;padding:10px 13px}}
@@ -15,8 +15,32 @@
 #bottom button{white-space:nowrap}#menu{flex-wrap:wrap}
 @media(max-width:420px){#bottom{padding:0 7px}#bottom button{padding:12px 10px}#notes{left:50%;transform:translateX(-50%)}#notes,#how{font-size:13px;padding:10px}#partner,#strategy{font-size:12px}}
 @media(max-height:540px){#notes{top:95px;left:8px}#strategy{padding:8px 10px}}
+:root{--ink:#252342;--paper:#fff3cd}
+body{background:var(--ink);color:var(--ink)}
+button,.pill,article,#tip,#goal{border-radius:0!important;border:3px solid var(--ink);color:var(--ink);background:var(--paper);box-shadow:inset 0 3px #fff9e3,inset 0 -4px #dfb889,0 4px var(--ink)}
+button,.pill{padding:10px 14px;letter-spacing:-.4px}
+button:hover{filter:brightness(1.06)}
+button:active{box-shadow:inset 0 3px #2223}
+#play,#bark{background:#ffcb43;color:#32203d;box-shadow:inset 0 4px #fff39d,inset 0 -6px #ef863e,0 5px var(--ink);font-weight:1000}
+#play{min-width:84%}
+#partner,#strategy,#goal,#tip,#stages .active{color:#fff6d2;background:#38345f;box-shadow:inset 0 2px #7776a6,inset 0 -3px #262144,0 3px #272343}
+#strategy{background:#126963}
+#goal,#tip{font-weight:800}
+#stages button:disabled{opacity:1;color:#61566d;background:#e5dbc6;box-shadow:inset 0 -4px #b8a6a4,0 4px var(--ink)}
+#stages .active{color:#ffdc58}
+article,.home article{border:4px solid var(--ink);outline:3px solid #ffdf86;outline-offset:-9px;background:#fff4d6;box-shadow:inset 0 -5px #d59869,0 7px var(--ink),0 10px #17163644;padding:24px}
+.home p{font-weight:800}
+#cover.home{padding-bottom:max(4vh,env(safe-area-inset-bottom))}
+#menu button{box-shadow:inset 0 -4px #afc4ae,0 3px var(--ink)}
+#cover{background:#201d4280}
+#cover.home{background:none}
+#count{color:#a22c38}
+#clock{font-family:monospace}
+#menu{gap:10px}
+@media(max-width:440px){#top{padding:0 5px}#bottom{gap:3px}#bottom button,.pill,#audio,#pause,#notes,#how{padding:10px 8px}#stages button{padding:9px 10px}.home article{padding:18px 11px 21px}.home p{font-size:clamp(12px,3.5vw,15px)}}
+@media(max-height:600px){.home article{padding:11px 14px 16px}.home p{line-height:1.35;font-size:12px;margin-bottom:6px}#play{padding:9px;font-size:15px}#stages{top:5px!important;left:8px;transform:none}#how{top:52px}#notes{top:102px;left:12px}#cover.home{padding-bottom:10px}}
 </style>
-<main><canvas id="field" aria-label="몽글목장 양몰이 게임"></canvas>
+<main><canvas id="field" aria-label="몽글목장 구름섬 구조대 체험판"></canvas>
 <div id="top"><div class="pill" id="score"><span id="level"></span><b id="count"></b></div><div id="clock" class="pill"></div><button id="audio">소리 켜기</button><button id="pause" aria-label="일시정지">Ⅱ</button></div>
 <div id="bottom"><button id="partner"></button><button id="strategy" aria-label="보리의 작전 수첩"></button><button id="bark">멍!  ⦿</button></div><div id="tip" role="status" hidden></div>
 <div id="goal" hidden></div><button id="notes">보리 수첩</button><button id="how">? 게임 방법</button><div id="cover" class="home"><article><small id="tag"></small><h1 id="title"></h1><p id="desc"></p><button class="primary" id="play"></button><div id="menu"></div></article></div><div id="stages"></div></main>
