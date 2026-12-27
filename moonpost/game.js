@@ -58,7 +58,7 @@ function lane(k){
  const el=document.createElement('button')
  el.className=(k<4?'col ':'')+(lines.includes(k)?'guard':'')
  el.textContent=streets[k]
- el.disabled=report||!g.turn.set.some(n=>lanes(n).includes(k))
+ el.disabled=report||!possible(g.turn,k)
  el.setAttribute('aria-pressed',String(lines.includes(k)))
  el.setAttribute('aria-label',streets[k]+(k<4?' 세로':' 가로')+' 경비')
  el.onclick=()=>{select(k);$('board').querySelectorAll('button')[k].focus({preventScroll:true})}
@@ -79,7 +79,7 @@ function render(){
  let v=h.letters[n],note=address(n)
  if(v){
  el.classList.add('letter',['','blue','pink','gold'][v]);note+=' '+names[v]+' 편지'
- if(h.excluded===n){el.textContent='×';note+=' 제외'}else el.append(envelope(v))
+ if(h.excluded===n){el.textContent='제외';note+=' 제외'}else el.append(envelope(v))
  let tag=document.createElement('i');tag.textContent=address(n);el.append(tag)
  }else if(g.lost.includes(n)){el.classList.add('empty');el.textContent='×';note+=' 분실'}
  if(covered(n,lines))el.classList.add('guard')
@@ -91,11 +91,11 @@ function render(){
  $('peek').disabled=!g.peek;$('peek').textContent=g.peek?'돋보기 · 1회':'돋보기 사용함'
  $('double').disabled=!g.boost;$('double').className=both?'on':''
  $('double').textContent=both?'두 줄 취소':g.boost?'두 줄 경비 · 1회':'두 줄 사용함'
- $('go').disabled=!report&&lines.length!==(both?2:1)
+ $('go').disabled=!report&&(lines.length!==(both?2:1)||!legal(g,lines))
  $('badges').textContent='✦ 우표첩 '+prizes.length+'/5'+(persistent?'  ·  게임 방법에서 확인':'  ·  기기 저장 불가')
  if(report){
  let story=['','봉투에 배표가 붙어 있어. 행선지는 배가 끊긴 달섬이야.','봉투 뒷면에는 잉크 묻은 발자국. 루루가 지워진 주소를 덧그리고 있었어.','배표와 발자국을 따라가니 달섬에서 온 편지가 있었어. 루루가 말해. “섬에 남은 친구들도 축제에 오고 싶대.”']
- $('headline').textContent=address(h.dest)+(h.win?' 방어 성공! 단서 +1':' 편지 분실 · 패배까지 '+(4-g.lost.length)+'번')
+ $('headline').textContent=address(h.dest)+(h.win?' 방어 성공! 단서 +1':g.end?' 편지 분실 · 사건 종료':' 편지 분실 · 패배까지 '+(4-g.lost.length)+'번')
  $('story').textContent=h.win?story[g.hits]:g.end?'네 번째 편지까지 사라지고 축제의 아침이 왔어. 루루의 행선지는 여전히 수수께끼야.':'빈 우편함 옆에 고양이 발자국이 남았어. 다음 밤에는 루루의 예상을 뒤집어 봐.'
  $('mind').textContent='루루의 선택  “'+h.reason+'”'
  $('caption').textContent='★ 루루가 간 곳  '+address(h.dest)+'  ·  경비한 길  '+lines.map(k=>streets[k]).join(' + ')
@@ -105,19 +105,50 @@ function render(){
  $('story').textContent=round===1?'축제 초대장이 매일 한 통씩 사라져. 우체국장인 네가 루루를 세 번 막고 이유를 밝혀 줘. 네 통을 잃으면 실패야.':'루루가 네 경비 기록을 보고 오늘의 목적지를 정했어. 금색을 좋아하지만 들킬 것 같으면 다른 편지를 노려.'
  $('mind').textContent=h.excluded!==undefined?'돋보기 단서 · '+address(h.excluded)+'에는 발자국이 없어.':round===1?'첫날은 금색! 금색 편지가 있는 줄을 골라.':'루루의 기억 · '+h.trend+' / '+h.memory
  $('caption').textContent=lines.length?lines.map(i=>streets[i]).join(' + ')+' 경비 · '+h.set.filter(n=>covered(n,lines)&&n!==h.excluded).map(address).join(' / ')+(both&&lines.length===1?' · 한 줄 더 선택':''):'위쪽 알파벳은 세로, 왼쪽 숫자는 가로야.'
- $('go').textContent=!lines.length?'지킬 길을 골라 줘':both&&lines.length===1?'두 번째 길 선택':'이대로 경비하기 ▶'
+ if(lines.length===2&&!legal(g,lines))$('caption').textContent='같은 편지만 겹쳐. 다른 편지를 지키는 길을 골라 줘.'
+ $('go').textContent=!lines.length?'지킬 길을 골라 줘':both&&lines.length===1?'두 번째 길 선택':!legal(g,lines)?'길을 다시 선택해 줘':'이대로 경비하기 ▶'
  }
 }
 function modal(title,content,label='닫기',fn){
- $('read').innerHTML='<h2>'+title+'</h2>'+content
+ $('read').innerHTML='<h2 id="ruleTitle">'+title+'</h2>'+content
  $('close').textContent=label;$('close').onclick=()=>{$('close').closest('dialog').close();if(fn)fn()}
- document.querySelector('dialog').showModal()
+ document.querySelector('dialog').showModal();document.querySelector('dialog').scrollTop=0
 }
-$('help').onclick=()=>modal('루루와의 심리전','<p>축제 전까지 편지 도둑을 3번 막으면 승리해. 초대장 4통을 잃으면 실패야.</p><p>① 세 편지 중 루루의 목적지는 이미 정해져 있어. 첫날은 금색이야. 그다음부터는 네가 자주 지킨 길과 봉투 색, 한 번에 몇 통을 지켰는지 기억해.</p><p>② 지도 위 A~D 또는 왼쪽 1~4 중 하나를 골라. 밝아진 한 줄에 루루가 오면 단서를 얻어. 두 통을 지키는 길이 항상 정답은 아니야.</p><p>③ 한 판에 한 번씩 돋보기로 빈 후보 한 곳을 지우거나, 두 줄 경비로 두 길을 동시에 지킬 수 있어. 돋보기는 즉시 소모돼.</p><h2>기념 우표 '+prizes.length+'/5</h2>'+badges.map(b=>(prizes.includes(b)?'◆ ':'◇ ')+b).join('<br>'))
+const music=$('track'),dialog=document.querySelector('dialog')
+let begun=false,sound=true
+try{sound=localStorage.getItem('moonpost-music')!=='off'}catch{}
+music.volume=.36
+function musicLabel(){
+ $('music').textContent=sound?'♫ 켜짐':'♪ 꺼짐'
+ $('music').setAttribute('aria-label',sound?'배경음악 끄기':'배경음악 켜기')
+ $('music').setAttribute('aria-pressed',String(sound))
+}
+async function syncMusic(){
+ musicLabel()
+ if(!sound||!begun||document.hidden){music.pause();return}
+ try{await music.play()}catch(e){if(e.name!=='AbortError'){sound=false;musicLabel();$('music').textContent='♪ 재시도'}}
+}
+function setSound(v){
+ sound=v
+ try{localStorage.setItem('moonpost-music',v?'on':'off')}catch{}
+ syncMusic()
+}
+$('music').onclick=()=>setSound(!sound)
+document.addEventListener('visibilitychange',syncMusic)
+dialog.oncancel=e=>{if(!begun||$('island')||$('close').textContent==='새 사건에 도전')e.preventDefault()}
+function guide(intro){
+ const info='<p class="victory">루루를 <b>3번 막으면 승리</b> · 편지 <b>4통을 잃으면 패배</b></p>'+
+ '<p>축제 초대장이 매일 밤 사라져. 우체국장이 되어 도둑 루루가 노리는 편지를 지켜 줘.</p>'+
+ '<p><b>① 편지 세 통을 살펴봐.</b><br>루루는 네가 고르기 전에 한 통을 정해. 첫날은 금색을 노려. 다음부터는 네가 자주 지킨 길과 색을 피하기도 해.</p>'+
+ '<p><b>② 한 줄을 골라 경비해.</b><br>위쪽 A~D는 세로, 왼쪽 1~4는 가로야. 예를 들어 B2는 B나 2를 누르면 지킬 수 있어. 경비를 확정해. 그 줄에 루루가 오면 단서 1개를 얻고, 빗나가면 편지 1통을 잃어.</p>'+
+ '<p><b>③ 도구는 한 판에 한 번씩!</b><br>돋보기는 목적지가 아닌 한 곳을 바로 지워. 두 줄 경비는 각 줄이 서로 다른 편지를 적어도 한 통씩 지켜야 해. 확정 전에는 취소할 수 있어.</p>'
+ modal(intro?'달밤 우체국에 온 걸 환영해!':'게임 방법',info+(intro?'<label class="sound"><input type="checkbox" id="allow"> 배경음악과 함께 시작</label>':'<h2>기념 우표 '+prizes.length+'/5</h2>'+badges.map(b=>(prizes.includes(b)?'◆ ':'◇ ')+b).join('<br>')),intro?'게임 시작 ▶':'돌아가기',intro?()=>{begun=true;newCase();setSound($('allow').checked)}:null)
+ if(intro)$('allow').checked=sound
+}
+$('help').onclick=()=>guide(false)
 $('peek').onclick=()=>{
- if(!g.peek||report)return
- let options=g.turn.set.filter(n=>n!==g.turn.dest)
- g.turn.excluded=options[Math.floor(Math.random()*options.length)];g.peek=false;render()
+ if(report||!inspect(g))return
+ lines=lines.filter(k=>possible(g.turn,k));render()
 }
 $('double').onclick=()=>{if(g.boost&&!report){both=!both;lines=lines.slice(0,1);render()}}
 function ending(choice){
@@ -132,8 +163,8 @@ $('go').onclick=()=>{
  }
  if(g.end)newCase();else advance();return
  }
- if(!resolve(g,lines))return
+ if((both&&lines.length!==2)||!resolve(g,lines))return
  if(g.end==='win'){collect(badges[0]);if(!g.lost.length)collect(badges[1]);if(g.peek&&g.boost)collect(badges[2])}
  report=true;render()
 }
-newCase()
+musicLabel();guide(true)

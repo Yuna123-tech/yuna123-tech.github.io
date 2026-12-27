@@ -8,7 +8,7 @@ const cache=new Map()
 function deal(game,rnd=Math.random){
  // Sample a board with one paired line. Commit before any player input.
  const open=Array.from({length:16},(_,i)=>i).filter(i=>!game.lost.includes(i))
- const id=game.lost.join(",")
+ const id=open.join(",")
  const boards=cache.get(id)||[]
  if(!boards.length)
  for(let a of open)for(let b of open)if(a<b)for(let d of open)if(b<d){
@@ -17,8 +17,11 @@ function deal(game,rnd=Math.random){
  }
  cache.set(id,boards)
  let set=boards[Math.floor(rnd()*boards.length)]
- const values=set.map((n,i)=>({n,value:1+((i+game.history.length)%3)}))
- const shift=Math.floor(rnd()*3)
+ const values=[1,2,3]
+ for(let i=2;i>0;i--){
+ const j=Math.floor(rnd()*(i+1))
+ ;[values[i],values[j]]=[values[j],values[i]]
+ }
  const stats=game.history.reduce((s,h)=>{
  for(let k=0;k<8;k++)s.lines[k]*=.78
  for(let i=1;i<=3;i++)s.color[i]*=.7
@@ -27,8 +30,8 @@ function deal(game,rnd=Math.random){
  for(let k of h.plan){s.lines[k]++;if(h.set.filter(i=>lanes(i).includes(k)).length===2)s.pair++;else s.solo++}
  return s
  },{color:[0,0,0,0],lines:Array(8).fill(0),pair:0,solo:0})
- const scored=values.map(({n},i)=>{
- const v=values[(i+shift)%3].value
+ const scored=set.map((n,i)=>{
+ const v=values[i]
  const pair=loadFor(n,set)===2
  const habit=(pair?stats.pair:stats.solo)*.55
  const laneRisk=lanes(n).reduce((s,l)=>s+stats.lines[l],0)
@@ -40,10 +43,28 @@ function deal(game,rnd=Math.random){
  const reason=pick.v===3?'들킬 위험을 감수해도 금색이 더 탐났어.':'네가 지킬 것 같던 '+address(highest.n)+' 금색 봉투를 피했어.'
  return {set,letters:Object.fromEntries(scored.map(i=>[i.n,i.v])),dest:pick.n,reason,memory,trend:stats.pair>stats.solo+.35?'두 통을 지키는 길':stats.solo>stats.pair+.35?'한 통을 지키는 길':'뚜렷한 습관 없음'}
 }
-function freshGame(){let g={history:[],lost:[],hits:0,boost:true,peek:true};g.turn=deal(g);return g}
+function freshGame(rnd=Math.random){let g={history:[],lost:[],hits:0,boost:true,peek:true};g.turn=deal(g,rnd);return g}
+function inspect(g,rnd=Math.random){
+ if(!g.peek||g.end||g.turn.plan||g.turn.excluded!==undefined)return false
+ const others=g.turn.set.filter(n=>n!==g.turn.dest)
+ g.turn.excluded=others[Math.floor(rnd()*2)]
+ g.peek=false
+ return true
+}
+function possible(h,k){
+ return h.set.some(n=>n!==h.excluded&&lanes(n).includes(k))
+}
+function legal(g,plan){
+ const h=g.turn
+ if(!h||g.end||h.plan||!Array.isArray(plan)||plan.length<1||plan.length>(g.boost?2:1))return false
+ const live=h.set.filter(n=>n!==h.excluded)
+ // Each selected street must add at least one distinct candidate.
+ for(const k of plan)if(!live.some(n=>lanes(n).includes(k)&&!plan.some(j=>j!==k&&lanes(n).includes(j))))return false
+ return plan.length===1||plan[0]!==plan[1]
+}
 function resolve(g,plan){
  const h=g.turn
- if(!h||g.end||h.plan||plan.length<1||plan.length>(g.boost?2:1)||new Set(plan).size!==plan.length||!plan.every(k=>h.set.some(n=>lanes(n).includes(k))))return false
+ if(!legal(g,plan))return false
  h.plan=[...plan];h.win=covered(h.dest,plan)
  if(plan.length===2)g.boost=false
  if(h.win)g.hits++;else g.lost.push(h.dest)

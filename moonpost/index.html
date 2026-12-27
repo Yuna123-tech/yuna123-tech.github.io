@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="night.css">
 <body>
 <main>
-<header><strong>✦ 달밤 우체국 <small>DEMO</small></strong><button id="help">게임 방법</button></header>
+<header><strong>✦ 달밤 우체국 <small>DEMO</small></strong><button id="music">♪ 음악</button><button id="help">게임 방법</button></header>
 <div class="layout">
 <aside>
 <div class="sky"><div class="moon"></div><div class="roof"></div><canvas id="cat" width="34" height="28" aria-label="날개 달린 우편 가방을 멘 검은 고양이 루루"></canvas>
@@ -23,6 +23,6 @@
 </section>
 </div>
 </main>
-<dialog><div id="read"></div><button id="close">알겠어</button></dialog>
+<audio id="track" src="moonlight.mp3" preload="none" loop></audio><dialog aria-labelledby="ruleTitle"><div id="read"></div><button id="close">알겠어</button></dialog>
 <script src="logic.js"></script><script src="game.js"></script>
 </body></html>
