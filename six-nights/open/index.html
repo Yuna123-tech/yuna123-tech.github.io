@@ -81,13 +81,13 @@ const CLAIMS = [
   ['보석 둘은 떨어져 있다.', l => gap(l, 'G') > 1],
   ['경보 둘은 붙어 있다.', l => gap(l, 'R') === 1],
   ['경보 둘은 떨어져 있다.', l => gap(l, 'R') > 1],
-  ['빈 서랍은 1번이나 5번이다.', l => any(l, 'E', 1, 5)],
-  ['빈 서랍은 2·3·4번 중에 있다.', l => any(l, 'E', 2, 3, 4)],
+  ['빈 서랍은 1번 아니면 5번이다.', l => any(l, 'E', 1, 5)],
+  ['빈 서랍은 2·3·4번 중 하나다.', l => any(l, 'E', 2, 3, 4)],
   ['빈 서랍 바로 옆에 보석이 있다.', l => near(l, 'E', 'G')],
   ['빈 서랍 바로 옆에 경보가 있다.', l => near(l, 'E', 'R')],
-  ['1번과 5번은 서로 같다.', l => l[0] === l[4]],
-  ['1번과 2번은 서로 다르다.', l => l[0] !== l[1]],
-  ['4번과 5번은 서로 다르다.', l => l[3] !== l[4]],
+  ['1번과 5번은 내용물이 같다.', l => l[0] === l[4]],
+  ['1번과 2번은 내용물이 다르다.', l => l[0] !== l[1]],
+  ['4번과 5번은 내용물이 다르다.', l => l[3] !== l[4]],
   ['1번이나 2번에 보석이 있다.', l => any(l, 'G', 1, 2)],
   ['4번이나 5번에 보석이 있다.', l => any(l, 'G', 4, 5)],
   ['1번이나 2번에 경보가 있다.', l => any(l, 'R', 1, 2)],
@@ -172,7 +172,7 @@ function hide(g, i, m) {
   check(typeof m.lay === 'string' && [...m.lay].sort().join('') === 'EGGRR', '서랍 카드 다섯 장을 모두 놓아 주세요.'); check(lies(m.lay, c).length === 1, '세 장 중 거짓말이 딱 하나여야 해요.')
   s.claims = [...c]; s.lay = m.lay
 }
-function done(g) { const b = g.b; b.pend = null; b.t++; g.stage = b.t >= b.n * R.turns ? 'show' : 'turn' }
+function done(g) { const b = g.b; g.ps.forEach(p => p.say = -1); b.pend = null; b.t++; g.stage = b.t >= b.n * R.turns ? 'show' : 'turn' }
 function openIt(g, dared) {
   const b = g.b, { q, i } = b.pend, a = turn(b), s = b.s[q], v = s.lay[i], k = (dared ? R.dare : 1) * mul(b)
   s.open[i] = v; b.log.push({ k: 'open', a, q, i, v, dared, n: v === 'G' ? pay(b, q, a, k) : v === 'R' ? pay(b, a, q, k) : 0 }); done(g)
@@ -405,7 +405,7 @@ const artCss = url => '.im{display:inline-block;background:center/contain no-rep
 const ONLINE = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg'), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('openit.' + k)) } catch { return null } }, set(k, v) { try { v === null ? localStorage.removeItem('openit.' + k) : localStorage.setItem('openit.' + k, JSON.stringify(v)) } catch { } } }
-const bat = s => { const c = s.charCodeAt(s.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 > 0 }, ga = s => s + (bat(s) ? '이' : '가'), neun = s => s + (bat(s) ? '은' : '는'), eul = s => s + (bat(s) ? '을' : '를')
+const bat = s => { const c = s.charCodeAt(s.length - 1) - 44032; return c >= 0 && c < 11172 ? c % 28 > 0 : /(ng|[lmn013678])$/i.test(s) }, ga = s => s + (bat(s) ? '이' : '가'), neun = s => s + (bat(s) ? '은' : '는'), eul = s => s + (bat(s) ? '을' : '를')
 let mode = null, G = null, V = null, ui = {}, opt = { size: 3, nick: store.get('nick') || '' }, net = {}, timer = 0, link = null
 const KEY = i => 'local-device-seat-000' + i, ig = gem()
 const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('')
@@ -418,7 +418,7 @@ dlg.addEventListener('cancel', e => { if (dlg.dataset.sticky) e.preventDefault()
 // ── 상태
 const secret = v => v.stage === 'hide' || v.stage === 'dare'
 function sync(v) {
-  const tag = v.round + '-' + (v.no ?? 'x'); if (ui.tag !== tag) ui = { tag, seen: 0, lay: null, pick: [], ok: '' }
+  const tag = v.round + '-' + (v.no ?? 'x'); if (ui.tag !== tag) ui = { tag, seen: V ? 0 : v.log?.length || 0, lay: null, pick: [], ok: '' }
   if (ui.step !== v.step || ui.me !== v.me) { ui.step = v.step; ui.sel = null; if (ui.me !== v.me) { ui.lay = null; ui.pick = [] } ui.me = v.me }
   V = v; render()
 }
@@ -464,11 +464,11 @@ function home() {
 }
 const onlineForm = (code = store.get('room') || '') => open(`<h2>온라인으로 함께</h2><label class="field">내 별명<input id="nick" maxlength="8" value="${esc(opt.nick)}" placeholder="비워 두면 동물 이름"></label><button class="btn go" data-do="make">${opt.size}인 방 만들기</button><label class="field" style="margin-top:16px">방 코드<input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(code)}"></label><button class="btn go" data-do="join">이 방에 들어가기</button><button class="btn" data-do="close">닫기</button>`)
 const rules = () => open(`<h2>놀이 방법</h2><p>보석 10개로 시작해, 세 사건이 끝났을 때 보석이 가장 많은 사람이 이겨요.</p>
-  <h3>1. 숨기기</h3><p>서랍 다섯 칸에 보석 2장, 경보 2장, 빈 서랍 1장을 몰래 놓아요. 받은 진술 4장 가운데 3장을 공개해요. <b>둘은 참, 하나는 거짓말</b>이어야 해요.</p>
-  <h3>2. 털기</h3><p>돌아가며 세 번씩 차례가 와요. 차례에는 하나만 해요.</p><ul><li><b>서랍 열기</b> 다른 사람의 서랍을 가리켜요.</li><li><b>거짓말 지목</b> 거짓말 같은 진술을 짚어요. 맞히면 1개 받고, 틀리면 1개 줘요.</li></ul>
-  <div class="leg">${pic('G')}<p>주인에게 1개 받아요.</p>${pic('R')}<p>주인에게 1개 줘요.</p>${pic('E')}<p>아무 일도 없어요.</p></div>
-  <h3>열어 보시지!</h3><p>누가 내 서랍을 가리키면, 사건마다 한 번 도발할 수 있어요. 판돈이 <b>2개</b>가 돼요. 탐정은 그래도 열거나, 물러설 수 있어요. 물러서면 서랍은 닫힌 채 차례가 끝나요.</p>
-  <h3>3. 다음 사건</h3><p>모두 공개하고 새로 숨겨요. <b>마지막 세 번째 사건은 오가는 보석이 두 배</b>예요. 줄 보석이 모자라면 있는 만큼만 줘요.</p><button class="btn go" data-do="close">알겠어요</button>`)
+  <h3>1. 숨기기</h3><p>진술 4장을 무작위로 받아요. 거기에 맞춰 보석 2장, 경보 2장, 빈 서랍 1장을 서랍 다섯 칸에 몰래 놓고, 진술 3장을 골라 공개해요. <b>둘은 참, 하나는 거짓말</b>이어야 해요.</p>
+  <h3>2. 털기</h3><p>돌아가며 세 번씩 차례가 와요. 차례에는 하나만 해요. 거짓말이 다 밝혀져도 세 번씩 끝날 때까지 계속해요.</p><ul><li><b>서랍 열기:</b> 다른 사람의 서랍 하나를 가리켜요.</li><li><b>거짓말 지목:</b> 거짓말 같은 진술을 짚어요. 맞히면 주인에게 보석 1개를 받고, 틀리면 1개를 줘요.</li></ul>
+  <div class="leg">${pic('G')}<p>주인에게 보석 1개를 받아요.</p>${pic('R')}<p>주인에게 보석 1개를 줘요.</p>${pic('E')}<p>아무 일도 없어요.</p></div>
+  <h3>열어 보시지!</h3><p>누가 내 서랍을 가리키면 도발할 수 있어요. 사건마다 한 번뿐이에요. 도발하면 그 서랍의 판돈이 <b>2개</b>가 돼요. 상대는 그래도 열거나 물러설 수 있어요. 물러서면 서랍은 닫힌 채로 차례가 끝나요.</p>
+  <h3>3. 다음 사건</h3><p>모두 공개하고 새로 숨겨요. <b>마지막 세 번째 사건은 오가는 보석이 두 배</b>예요. 줄 보석이 모자라면 있는 만큼만 줘요.</p><h3>진술 읽는 법</h3><p>“1번이나 2번에 보석이 있다”는 둘 중 한 곳에만 있어도, 두 곳에 다 있어도 참이에요. “바로 옆”은 붙어 있는 양쪽 칸이고, 한쪽만 맞아도 참이에요.</p><button class="btn go" data-do="close">알겠어요</button>`)
 
 // ── 기록을 차례로 되짚어 화면 상태를 만듭니다.
 function replay(n) {
@@ -482,12 +482,12 @@ function replay(n) {
   return st
 }
 function tell(e) {
-  const A = nm(e.a), Q = nm(e.q)
+  const A = nm(e.a), Q = nm(e.q), none = x => `${neun(x)} 줄 보석이 없어요.`
   if (e.k === 'point') return [`${ga(A)} ${Q}의 ${e.i + 1}번을 가리켰어요`, '']
   if (e.k === 'dare') return ['열어 보시지!', `${Q}의 도발. 걸린 보석은 ${2 * (V.no === 2 ? 2 : 1)}개!`]
   if (e.k === 'back') return [`${neun(A)} 물러섰어요`, `${Q}의 ${e.i + 1}번은 닫힌 채예요.`]
-  if (e.k === 'lie') return e.ok ? [`거짓말 적발! ${ga(A)} 맞혔어요`, `${Q}에게서 보석 ${e.n}개를 받았어요.`] : [`${A}의 지목이 빗나갔어요`, `그 진술은 참이에요. ${Q}에게 보석 ${e.n}개를 줬어요.`]
-  return e.v === 'G' ? [`${Q}의 ${e.i + 1}번은 보석!`, `${ga(A)} ${e.n}개를 훔쳤어요.`] : e.v === 'R' ? [`따르릉! ${e.i + 1}번은 경보`, `${ga(A)} ${Q}에게 보석 ${e.n}개를 줬어요.`] : [`${Q}의 ${e.i + 1}번은 빈 서랍`, '아무 일도 없었어요.']
+  if (e.k === 'lie') return e.ok ? [`거짓말 적발! ${ga(A)} 맞혔어요`, e.n ? `${Q}에게서 보석 ${e.n}개를 받았어요.` : none(Q)] : [`${A}의 지목이 빗나갔어요`, '그 진술은 참이에요. ' + (e.n ? `${Q}에게 보석 ${e.n}개를 줬어요.` : none(A))]
+  return e.v === 'G' ? [`${Q}의 ${e.i + 1}번은 보석!`, e.n ? `${ga(A)} ${e.n}개를 훔쳤어요.` : none(Q)] : e.v === 'R' ? [`따르릉! ${e.i + 1}번은 경보`, e.n ? `${ga(A)} ${Q}에게 보석 ${e.n}개를 줬어요.` : none(A)] : [`${Q}의 ${e.i + 1}번은 빈 서랍`, '아무 일도 없었어요.']
 }
 function board(i, st, can, all) {
   can = can && i !== V.me; const s = V.s[i], me = i === V.me && mode !== 'pass', p = V.ps[i], sel = ui.sel, d = st.diff?.[i], on = !all && i === (st.last && ui.seen < V.log.length ? V.log[ui.seen].a : (V.first + V.t) % V.n)
@@ -512,10 +512,10 @@ function render() {
   const orderd = mode === 'pass' ? V.ps.map((_, i) => i) : [...V.ps.map((_, i) => i).filter(i => i !== V.me), V.me]
   let a = ''
   if (mine && secret(V) && mode === 'pass' && ui.ok !== V.step + '-' + V.me) return pass(st, orderd)
-  if (V.stage === 'dare' && mine) { const { q, i } = V.pend, v = V.s[q].lay[i]; a = `<div class="act"><h3>${esc(ga(nm(turnNo())))} 내 ${i + 1}번을 노려요</h3><p>${i + 1}번에는 <b class="big">${KIND[v]}</b>${v === 'E' ? '이에요' : v === 'G' ? '이 있어요' : '가 있어요'}. 도발은 이번 사건에 한 번뿐.</p><div class="row"><button class="btn" data-do="dare" data-v="0">그냥 두기</button><button class="btn red" data-do="dare" data-v="1">열어 보시지!<small>판돈 두 배</small></button></div></div>` }
+  if (V.stage === 'dare' && mine) { const { q, i } = V.pend, v = V.s[q].lay[i]; a = `<div class="act"><h3>${esc(ga(nm(turnNo())))} 내 ${i + 1}번을 노려요</h3><p>${i + 1}번에는 <b class="big">${KIND[v]}</b>${v === 'E' ? '이에요' : v === 'G' ? '이 있어요' : '가 있어요'}. 도발은 사건마다 한 번만 할 수 있어요.</p><div class="row"><button class="btn" data-do="dare" data-v="0">그냥 두기</button><button class="btn red" data-do="dare" data-v="1">열어 보시지!<small>판돈 두 배</small></button></div></div>` }
   else if (V.stage === 'face' && mine) a = `<div class="act shout"><div class="shr"><u class="im da${V.ps[V.pend.q].id}"></u><div><h3>“열어 보시지!”</h3><p>${esc(nm(V.pend.q))}의 ${V.pend.i + 1}번에 보석 ${2 * (V.no === 2 ? 2 : 1)}개가 걸렸어요. 허세일까요?</p></div></div><div class="row"><button class="btn" data-do="face" data-v="0">물러서기</button><button class="btn go" data-do="face" data-v="1">연다!</button></div></div>`
   else if (can) { const s = ui.sel; a = `<div class="act"><h3>${mode === 'pass' ? esc(nm(V.me)) + ' 차례' : '내 차례'}</h3>${s ? `<p>${esc(nm(s.q))}의 ${s.op === 'point' ? `${s.i + 1}번 서랍` : `“${CLAIMS[V.s[s.q].claims[s.i]].t}”`}</p><button class="btn go" data-do="go">${s.op === 'point' ? '이 서랍 가리키기' : '이게 거짓말이다!'}</button>` : `<p>서랍 하나를 가리키거나, 거짓말 같은 진술을 누르세요.</p>`}</div>` }
-  else if (e && (play || ui.seen)) { const [h, p] = tell(e); a = `<div class="act ${e.k === 'dare' ? 'shout' : ''}"><div class="shr">${e.k === 'dare' ? `<u class="im da${V.ps[e.q].id}"></u>` : ''}<div><h3>${esc(h)}</h3><p>${esc(p) || '&nbsp;'}${!play && !['show', 'end'].includes(V.stage) ? ` ${esc(nm(w))}${bat(nm(w)) ? '을' : '를'} 기다려요.` : ''}</p></div></div>${!play && mode === 'net' && V.stalled && w !== V.me && V.waiting.length ? `<button class="btn" data-do="cover" data-v="${V.ps[w].id}">AI에게 맡기기</button>` : ''}</div>` }
+  else if (e && (play || ui.seen)) { const [h, p] = tell(e); a = `<div class="act ${e.k === 'dare' ? 'shout' : ''}"><div class="shr">${e.k === 'dare' ? `<u class="im da${V.ps[e.q].id}"></u>` : ''}<div><h3>${esc(h)}</h3><p>${esc(p) || '&nbsp;'}${!play && !['show', 'end'].includes(V.stage) ? ` ${esc(eul(nm(w)))} 기다려요.` : ''}</p></div></div>${!play && mode === 'net' && V.stalled && w !== V.me && V.waiting.length ? `<button class="btn" data-do="cover" data-v="${V.ps[w].id}">AI에게 맡기기</button>` : ''}</div>` }
   else a = `<div class="act"><h3>모두 숨겼어요</h3><p>${esc(nm(V.first))}부터 시작해요.</p></div>`
   if (mode === 'net') a = a.replace(/<\/div>$/, `<div class="talk">${SAY.map((s, i) => `<button data-do="say" data-v="${i}">${s}</button>`).join('')}</div></div>`)
   app.innerHTML = top(`${rd}바퀴째 / 3`) + orderd.map(i => board(i, st, can)).join('') + a; scrollTo(0, y)
@@ -526,7 +526,7 @@ function follow(q) { const e = V.log[ui.seen - 1]; q ??= e?.q; const el = $(`[da
 function pass(st, o) { app.innerHTML = top('') + (st ? o.map(i => board(i, st, false)).join('') : ''); open(`<div style="text-align:center">${face(V.me)}<h2>${esc(nm(V.me))}에게 넘겨 주세요</h2><p>${V.stage === 'hide' ? '혼자만 보면서 서랍을 채울 차례예요.' : '내 서랍이 노려졌어요. 혼자만 보고 정하세요.'}</p><button class="btn go" data-do="ok">받았어요</button></div>`, 1) }
 
 function hiding() {
-  if (!V.waiting.includes(V.me)) { app.innerHTML = top('') + `<div class="hide" style="${col(V.me)}"><h3>다 숨겼어요</h3><p>${V.waiting.map(i => esc(nm(i))).join(', ')}${bat(nm(V.waiting.at(-1))) ? '이' : '가'} 숨기는 중이에요.</p></div>${V.stalled && V.waiting.length && mode === 'net' ? `<div class="act"><button class="btn" data-do="cover" data-v="${V.ps[V.waiting[0]].id}">${esc(nm(V.waiting[0]))} 대신 AI에게 맡기기</button></div>` : ''}`; return }
+  if (!V.waiting.includes(V.me)) { app.innerHTML = top('') + `<div class="hide" style="${col(V.me)}"><h3>다 숨겼어요</h3><p>${esc(ga(V.waiting.map(nm).join(', ')))} 숨기는 중이에요.</p></div>${V.stalled && V.waiting.length && mode === 'net' ? `<div class="act"><button class="btn" data-do="cover" data-v="${V.ps[V.waiting[0]].id}">${esc(nm(V.waiting[0]))} 대신 AI에게 맡기기</button></div>` : ''}`; return }
   if (mode === 'pass' && ui.ok !== V.step + '-' + V.me) return pass()
   const s = V.s[V.me]; if (!ui.lay) { ui.lay = [...'GRERG'].sort(() => Math.random() - .5); ui.pick = []; ui.sw = null }
   const lay = ui.lay.join(''), tf = s.hand.map(c => CLAIMS[c].f(lay)), t = ui.pick.filter(c => tf[s.hand.indexOf(c)]).length, f = ui.pick.length - t, ok = t === 2 && f === 1
@@ -537,11 +537,11 @@ function hiding() {
   <div class="act"><p>고른 진술: 참 ${t}장, 거짓 ${f}장</p><div class="row"><button class="btn" data-do="auto">알아서 놓기</button><button class="btn go" data-do="hide" ${ok ? '' : 'disabled'}>다 숨겼어요</button></div></div>`
 }
 function reveal(st) {
-  app.innerHTML = top('서랍 공개') + V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('') + `<div class="act">${V.no === 1 ? '<p>다음은 마지막 사건. 오가는 보석이 두 배예요.</p>' : ''}<button class="btn go" data-do="next" ${V.waiting.includes(V.me) ? '' : 'disabled'}>${V.waiting.includes(V.me) ? '다음 사건으로' : '친구를 기다리고 있어요'}</button></div>`
+  app.innerHTML = top('서랍 공개') + V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('') + `<div class="act">${V.no === 1 ? '<p>다음은 마지막 사건이에요. 오가는 보석이 두 배예요.</p>' : ''}<button class="btn go" data-do="next" ${V.waiting.includes(V.me) ? '' : 'disabled'}>${V.waiting.includes(V.me) ? '다음 사건으로' : '친구를 기다리고 있어요'}</button></div>`
 }
 function finish(st) {
   const m = Math.max(...V.gems), o = V.ps.map((_, i) => i).sort((a, b) => V.gems[b] - V.gems[a]), w = o.filter(i => V.gems[i] === m)
-  app.innerHTML = top('') + `<div class="hide" style="${col(w[0])}"><div class="champ" style="text-align:center">${w.map(i => face(i)).join('')}<h3 style="font-size:28px">${w.map(i => esc(nm(i))).join(', ')} 승리!</h3></div><table><tr><th></th><th>시작</th>${V.past.map((_, k) => `<th>사건 ${k + 1}</th>`).join('')}</tr>${o.map(i => `<tr class="${V.gems[i] === m ? 'win' : ''}"><td>${face(i)}${esc(nm(i))}</td><td>10</td>${V.past.map((p, k) => `<td class="${k === 2 ? 'num' : ''}">${p[i]}</td>`).join('')}</tr>`).join('')}</table></div>${V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('')}<div class="act"><div class="row"><button class="btn" data-do="home">처음으로</button>${mode !== 'net' || V.host === V.me ? '<button class="btn go" data-do="start">한 판 더</button>' : '<button class="btn" disabled>방장을 기다려요</button>'}</div></div>`
+  app.innerHTML = top('') + `<div class="hide" style="${col(w[0])}"><div class="champ" style="text-align:center">${w.map(i => face(i)).join('')}<h3 style="font-size:28px">${w.map(i => esc(nm(i))).join(', ')} ${w.length > 1 ? '공동 승리!' : '승리!'}</h3></div><table><tr><th></th><th>시작</th>${V.past.map((_, k) => `<th>사건 ${k + 1}</th>`).join('')}</tr>${o.map(i => `<tr class="${V.gems[i] === m ? 'win' : ''}"><td>${face(i)}${esc(nm(i))}</td><td>10</td>${V.past.map((p, k) => `<td class="${k === 2 ? 'num' : ''}">${p[i]}</td>`).join('')}</tr>`).join('')}</table></div>${V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('')}<div class="act"><div class="row"><button class="btn" data-do="home">처음으로</button>${mode !== 'net' || V.host === V.me ? '<button class="btn go" data-do="start">한 판 더</button>' : '<button class="btn" disabled>방장을 기다려요</button>'}</div></div>`
 }
 function lobby() {
   app.innerHTML = `<main class="home"><h1 style="font-size:44px">방 ${V.code}</h1><p>코드를 알려 주거나 주소를 보내세요.</p><button class="btn go" data-do="share">초대 주소 보내기</button>${Array.from({ length: V.size }, (_, i) => V.ps[i] ? `<div class="bd" style="margin:0;${col(i)}"><div class="top">${face(i)}<b>${esc(nm(i))}</b></div></div>` : '<div class="bd" style="margin:0;--c:#9db3b1"><div class="top"><b>빈자리</b></div></div>').join('')}
