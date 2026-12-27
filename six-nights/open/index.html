@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>열어 보시지!</title>
+<meta name="claude:search" content="서랍 다섯 칸과 진술 세 장, 그중 하나는 거짓말. 상대의 서랍을 추리해 보석을 훔치는 2~4인 추리·심리전 보드게임 시험판. 혼자 AI와 연습하거나 한 기기를 돌려 가며 플레이한다.">
+<meta name="theme-color" content="#0f4a4e">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/do-hyeon@5.0.13/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-dodum@5.0.13/index.css">
+<style>
+:root{color-scheme:light;--bg:#0f4a4e;--deep:#0a3438;--ink:#14262b;--soft:#4c6166;--gold:#ffd257;--red:#d3222f;--gem:#1f93ab;--p0:#e4702f;--p1:#4a7fb5;--p2:#c8527a;--p3:#4f8f4a}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3,b,button,.num{font-family:'Do Hyeon','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:400}h1,h2,h3,p{margin:0}
+button{font-size:18px;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
+#app{max-width:620px;margin:auto;min-height:100dvh;display:flex;flex-direction:column}
+.btn{min-height:52px;border:0;border-radius:10px;background:#fff;padding:8px 14px;width:100%;box-shadow:0 3px 0 rgba(0,0,0,.28)}.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.go{background:var(--gold)}.btn.red{background:var(--red);color:#fff}.btn:disabled{background:#c9d3d2;color:#4c6166;box-shadow:none;cursor:default}
+.btn small{display:block;font:14px/1.35 'Gowun Dodum',sans-serif}.row{display:flex;gap:8px}.row>*{flex:1}
+.hd{width:34px;height:36px;flex:none}.pic{width:78%;max-width:44px}.ig{width:1.15em;height:1.15em;vertical-align:-.22em}
+/* 첫 화면 */
+.home{padding:20px 16px 28px;display:grid;gap:11px}.home .cv{width:min(100%,330px);margin:0 auto}.home h1{text-align:center;color:var(--gold);font-size:clamp(46px,15vw,68px);line-height:1}.home>p{text-align:center;color:#fff;font-size:17px;margin-bottom:4px}
+.seg{display:flex;background:var(--deep);border-radius:10px;padding:4px}.seg button{flex:1;border:0;border-radius:7px;background:none;color:#fff;min-height:46px}.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.field{display:grid;gap:4px}.field input{font:19px 'Do Hyeon',sans-serif;min-height:48px;border:2px solid var(--ink);border-radius:9px;padding:6px 12px;width:100%;background:#fff;color:var(--ink)}
+/* 놀이판 */
+header{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;color:#fff}header h2{font-size:23px}header .x2{background:var(--gold);color:var(--ink);border-radius:6px;padding:0 7px;font-size:15px}header .t{flex:1;font-size:15px}
+.mini{border:0;background:var(--deep);color:#fff;border-radius:8px;min-height:42px;padding:2px 13px;font-size:16px}
+.bd{margin:0 8px 9px;background:#fff;border-radius:12px;padding:7px 8px 8px;position:relative;border-top:6px solid var(--c);transition:opacity .2s}
+.bd.turn{box-shadow:0 0 0 3px var(--gold)}.bd .top{display:flex;align-items:center;gap:7px;min-height:38px}.bd .top b{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gems{margin-left:auto;font-size:21px;white-space:nowrap;display:flex;align-items:center;gap:3px}.gems .ig{width:1.05em}
+.tag{font:15px/1.3 'Do Hyeon';border-radius:6px;padding:2px 7px;background:var(--red);color:#fff;white-space:nowrap}.tag.off{background:#dde4e3;color:#4c6166;text-decoration:line-through}
+.fl{position:absolute;right:8px;top:-15px;font:19px/28px 'Do Hyeon';border-radius:99px;padding:0 11px;color:#fff;z-index:2;animation:up .4s both}.fl.p{background:#147a4c}.fl.m{background:var(--red)}@keyframes up{from{transform:translateY(16px);opacity:0}}
+.dr{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:5px 0 7px}
+.d{border:0;border-radius:7px;background:var(--c);color:#fff;height:58px;padding:0;position:relative;display:grid;place-items:center;font-size:22px;box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 4.5px rgba(255,255,255,.55)}
+.d::after{content:'';position:absolute;left:50%;bottom:9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--gold)}.d>span{margin-top:-13px}
+.d.o{background:var(--deep);box-shadow:inset 0 5px 0 #06201f}.d.o::after{display:none}.d.o i,.d.mine i{position:absolute;left:5px;top:1px;font:14px 'Do Hyeon';color:#fff}.d.new{animation:pop .45s both}@keyframes pop{0%{transform:scaleY(.2)}60%{transform:scaleY(1.12)}}
+.d.mine{opacity:1}.d.mine .pic{background:#fff;border-radius:6px;padding:3px;width:38px}.d.mine::after{display:none}
+.d.pt{outline:4px solid var(--gold);outline-offset:1px;animation:sh .28s 3}@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.d.sel,.c.sel{outline:4px solid var(--gold);outline-offset:1px}.d:disabled{color:#fff;cursor:default}
+.cl{display:grid;gap:4px}.c{border:0;border-left:5px solid #c4cfce;background:#eef2f1;border-radius:6px;min-height:38px;padding:5px 9px;text-align:left;font:16px/1.35 'Gowun Dodum',sans-serif;display:flex;align-items:center;gap:8px;width:100%}
+.c:disabled{color:var(--ink);cursor:default}.c span{flex:1}.c em{font:15px/1.3 'Do Hyeon';font-style:normal;border-radius:5px;padding:1px 7px;color:#fff;background:#147a4c;white-space:nowrap}.c.F{background:#fbdcde;border-color:var(--red)}.c em.F,.c.F em{background:var(--red)}.c.T{border-color:#147a4c}
+.say{position:absolute;left:44px;top:-14px;background:var(--gold);border-radius:9px;padding:2px 10px;font:16px 'Do Hyeon';z-index:3;animation:up .3s both}
+.act{position:sticky;bottom:0;margin-top:auto;background:var(--deep);color:#fff;padding:11px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:9px;z-index:5}.act h3{font-size:21px;line-height:1.25}.act p{font-size:15px;color:#d5e4e2}.act .btn{color:var(--ink)}.act .btn.red{color:#fff}
+.big{color:var(--gold)}.act.shout{background:var(--red)}.act.shout h3{font-size:30px}.act.shout p{color:#fff}
+.talk{display:flex;gap:6px;overflow-x:auto}.talk button{flex:none;border:0;border-radius:8px;background:#fff;min-height:40px;font-size:15px;padding:0 11px}
+/* 숨기기 */
+.hide{background:#fff;margin:0 8px 9px;border-radius:12px;padding:12px;border-top:6px solid var(--c)}.hide h3{font-size:21px}.hide p{font-size:15px;color:var(--soft)}.hide .d{height:74px}.hide .d.mine .pic{width:46px;max-width:none}.hide .dr{margin:10px 0 14px}
+.hide .c{border:2px solid #c4cfce;min-height:46px;margin-top:6px}.hide .c[aria-pressed=true]{border-color:var(--ink);background:#fff4cf}.hide .c .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:16px 'Do Hyeon'}
+dialog{border:0;border-radius:14px;padding:20px 18px;max-width:min(540px,94vw);width:100%;color:var(--ink);max-height:88dvh;overflow:auto}dialog::backdrop{background:rgba(4,24,26,.72)}dialog h2{font-size:28px;margin-bottom:6px}dialog h3{font-size:20px;margin:14px 0 2px}dialog ul{padding-left:1.2em;margin:4px 0}dialog .btn{margin-top:11px}dialog .hd{width:92px;height:96px;display:block;margin:4px auto}
+.leg{display:grid;grid-template-columns:52px 1fr;gap:6px 10px;align-items:center}.leg .pic{width:46px;max-width:none}
+table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px 4px;border-bottom:1px solid #d4dddc;text-align:center;font-weight:400}td:first-child,th:first-child{text-align:left}td .hd{width:28px;height:30px;vertical-align:middle;margin-right:5px}tr.win{background:#fff4cf}td.num{font-size:21px}
+#link{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;text-align:center;padding:6px 12px;font-size:14px;z-index:19}
+#toast{position:fixed;left:12px;right:12px;bottom:120px;margin:auto;max-width:420px;background:#fff;border-radius:10px;padding:12px 16px;text-align:center;z-index:20;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+@media(min-width:560px){.d{height:72px}.pic{max-width:52px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><dialog id="dlg" aria-live="polite"></dialog><div id="toast" role="status" hidden></div>
+<script>var Noble=(()=>{var jt=Object.defineProperty;var on=Object.getOwnPropertyDescriptor;var sn=Object.getOwnPropertyNames;var cn=Object.prototype.hasOwnProperty;var fn=(t,n)=>{for(var e in n)jt(t,e,{get:n[e],enumerable:!0})},an=(t,n,e,r)=>{if(n&&typeof n=="object"||typeof n=="function")for(let o of sn(n))!cn.call(t,o)&&o!==e&&jt(t,o,{get:()=>n[o],enumerable:!(r=on(n,o))||r.enumerable});return t};var un=t=>an(jt({},"__esModule",{value:!0}),t);var qn={};fn(qn,{schnorr:()=>rn});var ct=typeof globalThis=="object"&&"crypto"in globalThis?globalThis.crypto:void 0;/*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) */function ln(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"}function _t(t){if(!Number.isSafeInteger(t)||t<0)throw new Error("positive integer expected, got "+t)}function ft(t,...n){if(!ln(t))throw new Error("Uint8Array expected");if(n.length>0&&!n.includes(t.length))throw new Error("Uint8Array expected of length "+n+", got length="+t.length)}function ve(t){if(typeof t!="function"||typeof t.create!="function")throw new Error("Hash should be wrapped by utils.createHasher");_t(t.outputLen),_t(t.blockLen)}function wt(t,n=!0){if(t.destroyed)throw new Error("Hash instance has been destroyed");if(n&&t.finished)throw new Error("Hash#digest() has already been called")}function Ae(t,n){ft(t);let e=n.outputLen;if(t.length<e)throw new Error("digestInto() expects output buffer of length at least "+e)}function at(...t){for(let n=0;n<t.length;n++)t[n].fill(0)}function qt(t){return new DataView(t.buffer,t.byteOffset,t.byteLength)}function W(t,n){return t<<32-n|t>>>n}function dn(t){if(typeof t!="string")throw new Error("string expected");return new Uint8Array(new TextEncoder().encode(t))}function St(t){return typeof t=="string"&&(t=dn(t)),ft(t),t}function Se(...t){let n=0;for(let r=0;r<t.length;r++){let o=t[r];ft(o),n+=o.length}let e=new Uint8Array(n);for(let r=0,o=0;r<t.length;r++){let i=t[r];e.set(i,o),o+=i.length}return e}var gt=class{};function Ie(t){let n=r=>t().update(St(r)).digest(),e=t();return n.outputLen=e.outputLen,n.blockLen=e.blockLen,n.create=()=>t(),n}function Nt(t=32){if(ct&&typeof ct.getRandomValues=="function")return ct.getRandomValues(new Uint8Array(t));if(ct&&typeof ct.randomBytes=="function")return Uint8Array.from(ct.randomBytes(t));throw new Error("crypto.getRandomValues must be defined")}function hn(t,n,e,r){if(typeof t.setBigUint64=="function")return t.setBigUint64(n,e,r);let o=BigInt(32),i=BigInt(4294967295),c=Number(e>>o&i),f=Number(e&i),s=r?4:0,u=r?0:4;t.setUint32(n+s,c,r),t.setUint32(n+u,f,r)}function He(t,n,e){return t&n^~t&e}function Oe(t,n,e){return t&n^t&e^n&e}var Rt=class extends gt{constructor(n,e,r,o){super(),this.finished=!1,this.length=0,this.pos=0,this.destroyed=!1,this.blockLen=n,this.outputLen=e,this.padOffset=r,this.isLE=o,this.buffer=new Uint8Array(n),this.view=qt(this.buffer)}update(n){wt(this),n=St(n),ft(n);let{view:e,buffer:r,blockLen:o}=this,i=n.length;for(let c=0;c<i;){let f=Math.min(o-this.pos,i-c);if(f===o){let s=qt(n);for(;o<=i-c;c+=o)this.process(s,c);continue}r.set(n.subarray(c,c+f),this.pos),this.pos+=f,c+=f,this.pos===o&&(this.process(e,0),this.pos=0)}return this.length+=n.length,this.roundClean(),this}digestInto(n){wt(this),Ae(n,this),this.finished=!0;let{buffer:e,view:r,blockLen:o,isLE:i}=this,{pos:c}=this;e[c++]=128,at(this.buffer.subarray(c)),this.padOffset>o-c&&(this.process(r,0),c=0);for(let x=c;x<o;x++)e[x]=0;hn(r,o-8,BigInt(this.length*8),i),this.process(r,0);let f=qt(n),s=this.outputLen;if(s%4)throw new Error("_sha2: outputLen should be aligned to 32bit");let u=s/4,h=this.get();if(u>h.length)throw new Error("_sha2: outputLen bigger than state");for(let x=0;x<u;x++)f.setUint32(4*x,h[x],i)}digest(){let{buffer:n,outputLen:e}=this;this.digestInto(n);let r=n.slice(0,e);return this.destroy(),r}_cloneInto(n){n||(n=new this.constructor),n.set(...this.get());let{blockLen:e,buffer:r,length:o,finished:i,destroyed:c,pos:f}=this;return n.destroyed=c,n.finished=i,n.length=o,n.pos=f,o%e&&n.buffer.set(r),n}clone(){return this._cloneInto()}},J=Uint32Array.from([1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225]);var xn=Uint32Array.from([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]),rt=new Uint32Array(64),Gt=class extends Rt{constructor(n=32){super(64,n,8,!1),this.A=J[0]|0,this.B=J[1]|0,this.C=J[2]|0,this.D=J[3]|0,this.E=J[4]|0,this.F=J[5]|0,this.G=J[6]|0,this.H=J[7]|0}get(){let{A:n,B:e,C:r,D:o,E:i,F:c,G:f,H:s}=this;return[n,e,r,o,i,c,f,s]}set(n,e,r,o,i,c,f,s){this.A=n|0,this.B=e|0,this.C=r|0,this.D=o|0,this.E=i|0,this.F=c|0,this.G=f|0,this.H=s|0}process(n,e){for(let x=0;x<16;x++,e+=4)rt[x]=n.getUint32(e,!1);for(let x=16;x<64;x++){let m=rt[x-15],H=rt[x-2],q=W(m,7)^W(m,18)^m>>>3,p=W(H,17)^W(H,19)^H>>>10;rt[x]=p+rt[x-7]+q+rt[x-16]|0}let{A:r,B:o,C:i,D:c,E:f,F:s,G:u,H:h}=this;for(let x=0;x<64;x++){let m=W(f,6)^W(f,11)^W(f,25),H=h+m+He(f,s,u)+xn[x]+rt[x]|0,p=(W(r,2)^W(r,13)^W(r,22))+Oe(r,o,i)|0;h=u,u=s,s=f,f=c+H|0,c=i,i=o,o=r,r=H+p|0}r=r+this.A|0,o=o+this.B|0,i=i+this.C|0,c=c+this.D|0,f=f+this.E|0,s=s+this.F|0,u=u+this.G|0,h=h+this.H|0,this.set(r,o,i,c,f,s,u,h)}roundClean(){at(rt)}destroy(){this.set(0,0,0,0,0,0,0,0),at(this.buffer)}};var Ct=Ie(()=>new Gt);var kt=class extends gt{constructor(n,e){super(),this.finished=!1,this.destroyed=!1,ve(n);let r=St(e);if(this.iHash=n.create(),typeof this.iHash.update!="function")throw new Error("Expected instance of class which extends utils.Hash");this.blockLen=this.iHash.blockLen,this.outputLen=this.iHash.outputLen;let o=this.blockLen,i=new Uint8Array(o);i.set(r.length>o?n.create().update(r).digest():r);for(let c=0;c<i.length;c++)i[c]^=54;this.iHash.update(i),this.oHash=n.create();for(let c=0;c<i.length;c++)i[c]^=106;this.oHash.update(i),at(i)}update(n){return wt(this),this.iHash.update(n),this}digestInto(n){wt(this),ft(n,this.outputLen),this.finished=!0,this.iHash.digestInto(n),this.oHash.update(n),this.oHash.digestInto(n),this.destroy()}digest(){let n=new Uint8Array(this.oHash.outputLen);return this.digestInto(n),n}_cloneInto(n){n||(n=Object.create(Object.getPrototypeOf(this),{}));let{oHash:e,iHash:r,finished:o,destroyed:i,blockLen:c,outputLen:f}=this;return n=n,n.finished=o,n.destroyed=i,n.blockLen=c,n.outputLen=f,n.oHash=e._cloneInto(n.oHash),n.iHash=r._cloneInto(n.iHash),n}clone(){return this._cloneInto()}destroy(){this.destroyed=!0,this.oHash.destroy(),this.iHash.destroy()}},Kt=(t,n,e)=>new kt(t,n).update(e).digest();Kt.create=(t,n)=>new kt(t,n);/*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */var Qt=BigInt(0),Xt=BigInt(1);function mt(t){return t instanceof Uint8Array||ArrayBuffer.isView(t)&&t.constructor.name==="Uint8Array"}function Jt(t){if(!mt(t))throw new Error("Uint8Array expected")}function yt(t,n){if(typeof n!="boolean")throw new Error(t+" boolean expected, got "+n)}function It(t){let n=t.toString(16);return n.length&1?"0"+n:n}function Te(t){if(typeof t!="string")throw new Error("hex string expected, got "+typeof t);return t===""?Qt:BigInt("0x"+t)}var _e=typeof Uint8Array.from([]).toHex=="function"&&typeof Uint8Array.fromHex=="function",bn=Array.from({length:256},(t,n)=>n.toString(16).padStart(2,"0"));function Et(t){if(Jt(t),_e)return t.toHex();let n="";for(let e=0;e<t.length;e++)n+=bn[t[e]];return n}var $={_0:48,_9:57,A:65,F:70,a:97,f:102};function Le(t){if(t>=$._0&&t<=$._9)return t-$._0;if(t>=$.A&&t<=$.F)return t-($.A-10);if(t>=$.a&&t<=$.f)return t-($.a-10)}function Ht(t){if(typeof t!="string")throw new Error("hex string expected, got "+typeof t);if(_e)return Uint8Array.fromHex(t);let n=t.length,e=n/2;if(n%2)throw new Error("hex string expected, got unpadded hex of length "+n);let r=new Uint8Array(e);for(let o=0,i=0;o<e;o++,i+=2){let c=Le(t.charCodeAt(i)),f=Le(t.charCodeAt(i+1));if(c===void 0||f===void 0){let s=t[i]+t[i+1];throw new Error('hex string expected, got non-hex character "'+s+'" at index '+i)}r[o]=c*16+f}return r}function G(t){return Te(Et(t))}function $t(t){return Jt(t),Te(Et(Uint8Array.from(t).reverse()))}function X(t,n){return Ht(t.toString(16).padStart(n*2,"0"))}function Ft(t,n){return X(t,n).reverse()}function R(t,n,e){let r;if(typeof n=="string")try{r=Ht(n)}catch(i){throw new Error(t+" must be hex string or Uint8Array, cause: "+i)}else if(mt(n))r=Uint8Array.from(n);else throw new Error(t+" must be hex string or Uint8Array");let o=r.length;if(typeof e=="number"&&o!==e)throw new Error(t+" of length "+e+" expected, got "+o);return r}function ot(...t){let n=0;for(let r=0;r<t.length;r++){let o=t[r];Jt(o),n+=o.length}let e=new Uint8Array(n);for(let r=0,o=0;r<t.length;r++){let i=t[r];e.set(i,o),o+=i.length}return e}var Wt=t=>typeof t=="bigint"&&Qt<=t;function ut(t,n,e){return Wt(t)&&Wt(n)&&Wt(e)&&n<=t&&t<e}function F(t,n,e,r){if(!ut(n,e,r))throw new Error("expected valid "+t+": "+e+" <= n < "+r+", got "+n)}function qe(t){let n;for(n=0;t>Qt;t>>=Xt,n+=1);return n}var lt=t=>(Xt<<BigInt(t))-Xt,Yt=t=>new Uint8Array(t),Ue=t=>Uint8Array.from(t);function Ne(t,n,e){if(typeof t!="number"||t<2)throw new Error("hashLen must be a number");if(typeof n!="number"||n<2)throw new Error("qByteLen must be a number");if(typeof e!="function")throw new Error("hmacFn must be a function");let r=Yt(t),o=Yt(t),i=0,c=()=>{r.fill(1),o.fill(0),i=0},f=(...x)=>e(o,r,...x),s=(x=Yt(0))=>{o=f(Ue([0]),x),r=f(),x.length!==0&&(o=f(Ue([1]),x),r=f())},u=()=>{if(i++>=1e3)throw new Error("drbg: tried 1000 values");let x=0,m=[];for(;x<n;){r=f();let H=r.slice();m.push(H),x+=r.length}return ot(...m)};return(x,m)=>{c(),s(x);let H;for(;!(H=m(u()));)s();return c(),H}}var pn={bigint:t=>typeof t=="bigint",function:t=>typeof t=="function",boolean:t=>typeof t=="boolean",string:t=>typeof t=="string",stringOrUint8Array:t=>typeof t=="string"||mt(t),isSafeInteger:t=>Number.isSafeInteger(t),array:t=>Array.isArray(t),field:(t,n)=>n.Fp.isValid(t),hash:t=>typeof t=="function"&&Number.isSafeInteger(t.outputLen)};function dt(t,n,e={}){let r=(o,i,c)=>{let f=pn[i];if(typeof f!="function")throw new Error("invalid validator function");let s=t[o];if(!(c&&s===void 0)&&!f(s,t))throw new Error("param "+String(o)+" is invalid. Expected "+i+", got "+s)};for(let[o,i]of Object.entries(n))r(o,i,!1);for(let[o,i]of Object.entries(e))r(o,i,!0);return t}function te(t){let n=new WeakMap;return(e,...r)=>{let o=n.get(e);if(o!==void 0)return o;let i=t(e,...r);return n.set(e,i),i}}/*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */var z=BigInt(0),Z=BigInt(1),ht=BigInt(2),gn=BigInt(3),Ce=BigInt(4),ke=BigInt(5),Ve=BigInt(8);function C(t,n){let e=t%n;return e>=z?e:n+e}function j(t,n,e){let r=t;for(;n-- >z;)r*=r,r%=e;return r}function Vt(t,n){if(t===z)throw new Error("invert: expected non-zero number");if(n<=z)throw new Error("invert: expected positive modulus, got "+n);let e=C(t,n),r=n,o=z,i=Z,c=Z,f=z;for(;e!==z;){let u=r/e,h=r%e,x=o-c*u,m=i-f*u;r=e,e=h,o=c,i=f,c=x,f=m}if(r!==Z)throw new Error("invert: does not exist");return C(o,n)}function Ze(t,n){let e=(t.ORDER+Z)/Ce,r=t.pow(n,e);if(!t.eql(t.sqr(r),n))throw new Error("Cannot find square root");return r}function wn(t,n){let e=(t.ORDER-ke)/Ve,r=t.mul(n,ht),o=t.pow(r,e),i=t.mul(n,o),c=t.mul(t.mul(i,ht),o),f=t.mul(i,t.sub(c,t.ONE));if(!t.eql(t.sqr(f),n))throw new Error("Cannot find square root");return f}function mn(t){if(t<BigInt(3))throw new Error("sqrt is not defined for small field");let n=t-Z,e=0;for(;n%ht===z;)n/=ht,e++;let r=ht,o=Ot(t);for(;Re(o,r)===1;)if(r++>1e3)throw new Error("Cannot find square root: probably non-prime P");if(e===1)return Ze;let i=o.pow(r,n),c=(n+Z)/ht;return function(s,u){if(s.is0(u))return u;if(Re(s,u)!==1)throw new Error("Cannot find square root");let h=e,x=s.mul(s.ONE,i),m=s.pow(u,n),H=s.pow(u,c);for(;!s.eql(m,s.ONE);){if(s.is0(m))return s.ZERO;let q=1,p=s.sqr(m);for(;!s.eql(p,s.ONE);)if(q++,p=s.sqr(p),q===h)throw new Error("Cannot find square root");let D=Z<<BigInt(h-q-1),N=s.pow(x,D);h=q,x=s.sqr(N),m=s.mul(m,x),H=s.mul(H,N)}return H}}function yn(t){return t%Ce===gn?Ze:t%Ve===ke?wn:mn(t)}var En=["create","isValid","is0","neg","inv","sqrt","sqr","eql","add","sub","mul","pow","div","addN","subN","mulN","sqrN"];function ee(t){let n={ORDER:"bigint",MASK:"bigint",BYTES:"isSafeInteger",BITS:"isSafeInteger"},e=En.reduce((r,o)=>(r[o]="function",r),n);return dt(t,e)}function Bn(t,n,e){if(e<z)throw new Error("invalid exponent, negatives unsupported");if(e===z)return t.ONE;if(e===Z)return n;let r=t.ONE,o=n;for(;e>z;)e&Z&&(r=t.mul(r,o)),o=t.sqr(o),e>>=Z;return r}function ne(t,n,e=!1){let r=new Array(n.length).fill(e?t.ZERO:void 0),o=n.reduce((c,f,s)=>t.is0(f)?c:(r[s]=c,t.mul(c,f)),t.ONE),i=t.inv(o);return n.reduceRight((c,f,s)=>t.is0(f)?c:(r[s]=t.mul(c,r[s]),t.mul(c,f)),i),r}function Re(t,n){let e=(t.ORDER-Z)/ht,r=t.pow(n,e),o=t.eql(r,t.ONE),i=t.eql(r,t.ZERO),c=t.eql(r,t.neg(t.ONE));if(!o&&!i&&!c)throw new Error("invalid Legendre symbol result");return o?1:i?0:-1}function re(t,n){n!==void 0&&_t(n);let e=n!==void 0?n:t.toString(2).length,r=Math.ceil(e/8);return{nBitLength:e,nByteLength:r}}function Ot(t,n,e=!1,r={}){if(t<=z)throw new Error("invalid field: expected ORDER > 0, got "+t);let{nBitLength:o,nByteLength:i}=re(t,n);if(i>2048)throw new Error("invalid field: expected ORDER of <= 2048 bytes");let c,f=Object.freeze({ORDER:t,isLE:e,BITS:o,BYTES:i,MASK:lt(o),ZERO:z,ONE:Z,create:s=>C(s,t),isValid:s=>{if(typeof s!="bigint")throw new Error("invalid field element: expected bigint, got "+typeof s);return z<=s&&s<t},is0:s=>s===z,isOdd:s=>(s&Z)===Z,neg:s=>C(-s,t),eql:(s,u)=>s===u,sqr:s=>C(s*s,t),add:(s,u)=>C(s+u,t),sub:(s,u)=>C(s-u,t),mul:(s,u)=>C(s*u,t),pow:(s,u)=>Bn(f,s,u),div:(s,u)=>C(s*Vt(u,t),t),sqrN:s=>s*s,addN:(s,u)=>s+u,subN:(s,u)=>s-u,mulN:(s,u)=>s*u,inv:s=>Vt(s,t),sqrt:r.sqrt||(s=>(c||(c=yn(t)),c(f,s))),toBytes:s=>e?Ft(s,i):X(s,i),fromBytes:s=>{if(s.length!==i)throw new Error("Field.fromBytes: expected "+i+" bytes, got "+s.length);return e?$t(s):G(s)},invertBatch:s=>ne(f,s),cmov:(s,u,h)=>h?u:s});return Object.freeze(f)}function De(t){if(typeof t!="bigint")throw new Error("field order must be bigint");let n=t.toString(2).length;return Math.ceil(n/8)}function oe(t){let n=De(t);return n+Math.ceil(n/2)}function Me(t,n,e=!1){let r=t.length,o=De(n),i=oe(n);if(r<16||r<i||r>1024)throw new Error("expected "+i+"-1024 bytes of input, got "+r);let c=e?$t(t):G(t),f=C(c,n-Z)+Z;return e?Ft(f,o):X(f,o)}/*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */var ze=BigInt(0),ae=BigInt(1);function se(t,n){let e=n.negate();return t?e:n}function je(t,n){if(!Number.isSafeInteger(t)||t<=0||t>n)throw new Error("invalid window size, expected [1.."+n+"], got W="+t)}function ie(t,n){je(t,n);let e=Math.ceil(n/t)+1,r=2**(t-1),o=2**t,i=lt(t),c=BigInt(t);return{windows:e,windowSize:r,mask:i,maxNumber:o,shiftBy:c}}function Pe(t,n,e){let{windowSize:r,mask:o,maxNumber:i,shiftBy:c}=e,f=Number(t&o),s=t>>c;f>r&&(f-=i,s+=ae);let u=n*r,h=u+Math.abs(f)-1,x=f===0,m=f<0,H=n%2!==0;return{nextN:s,offset:h,isZero:x,isNeg:m,isNegF:H,offsetF:u}}function vn(t,n){if(!Array.isArray(t))throw new Error("array expected");t.forEach((e,r)=>{if(!(e instanceof n))throw new Error("invalid point at index "+r)})}function An(t,n){if(!Array.isArray(t))throw new Error("array of scalars expected");t.forEach((e,r)=>{if(!n.isValid(e))throw new Error("invalid scalar at index "+r)})}var ce=new WeakMap,Ge=new WeakMap;function fe(t){return Ge.get(t)||1}function Ke(t,n){return{constTimeNegate:se,hasPrecomputes(e){return fe(e)!==1},unsafeLadder(e,r,o=t.ZERO){let i=e;for(;r>ze;)r&ae&&(o=o.add(i)),i=i.double(),r>>=ae;return o},precomputeWindow(e,r){let{windows:o,windowSize:i}=ie(r,n),c=[],f=e,s=f;for(let u=0;u<o;u++){s=f,c.push(s);for(let h=1;h<i;h++)s=s.add(f),c.push(s);f=s.double()}return c},wNAF(e,r,o){let i=t.ZERO,c=t.BASE,f=ie(e,n);for(let s=0;s<f.windows;s++){let{nextN:u,offset:h,isZero:x,isNeg:m,isNegF:H,offsetF:q}=Pe(o,s,f);o=u,x?c=c.add(se(H,r[q])):i=i.add(se(m,r[h]))}return{p:i,f:c}},wNAFUnsafe(e,r,o,i=t.ZERO){let c=ie(e,n);for(let f=0;f<c.windows&&o!==ze;f++){let{nextN:s,offset:u,isZero:h,isNeg:x}=Pe(o,f,c);if(o=s,!h){let m=r[u];i=i.add(x?m.negate():m)}}return i},getPrecomputes(e,r,o){let i=ce.get(r);return i||(i=this.precomputeWindow(r,e),e!==1&&ce.set(r,o(i))),i},wNAFCached(e,r,o){let i=fe(e);return this.wNAF(i,this.getPrecomputes(i,e,o),r)},wNAFCachedUnsafe(e,r,o,i){let c=fe(e);return c===1?this.unsafeLadder(e,r,i):this.wNAFUnsafe(c,this.getPrecomputes(c,e,o),r,i)},setWindowSize(e,r){je(r,n),Ge.set(e,r),ce.delete(e)}}}function We(t,n,e,r){vn(e,t),An(r,n);let o=e.length,i=r.length;if(o!==i)throw new Error("arrays of points and scalars must have equal length");let c=t.ZERO,f=qe(BigInt(o)),s=1;f>12?s=f-3:f>4?s=f-2:f>0&&(s=2);let u=lt(s),h=new Array(Number(u)+1).fill(c),x=Math.floor((n.BITS-1)/s)*s,m=c;for(let H=x;H>=0;H-=s){h.fill(c);for(let p=0;p<i;p++){let D=r[p],N=Number(D>>BigInt(H)&u);h[N]=h[N].add(e[p])}let q=c;for(let p=h.length-1,D=c;p>0;p--)D=D.add(h[p]),q=q.add(D);if(m=m.add(q),H!==0)for(let p=0;p<s;p++)m=m.double()}return m}function ue(t){return ee(t.Fp),dt(t,{n:"bigint",h:"bigint",Gx:"field",Gy:"field"},{nBitLength:"isSafeInteger",nByteLength:"isSafeInteger"}),Object.freeze({...re(t.n,t.nBitLength),...t,p:t.Fp.ORDER})}/*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */function Ye(t){t.lowS!==void 0&&yt("lowS",t.lowS),t.prehash!==void 0&&yt("prehash",t.prehash)}function Sn(t){let n=ue(t);dt(n,{a:"field",b:"field"},{allowInfinityPoint:"boolean",allowedPrivateKeyLengths:"array",clearCofactor:"function",fromBytes:"function",isTorsionFree:"function",toBytes:"function",wrapPrivateKey:"boolean"});let{endo:e,Fp:r,a:o}=n;if(e){if(!r.eql(o,r.ZERO))throw new Error("invalid endo: CURVE.a must be 0");if(typeof e!="object"||typeof e.beta!="bigint"||typeof e.splitScalar!="function")throw new Error('invalid endo: expected "beta": bigint and "splitScalar": function')}return Object.freeze({...n})}var he=class extends Error{constructor(n=""){super(n)}},tt={Err:he,_tlv:{encode:(t,n)=>{let{Err:e}=tt;if(t<0||t>256)throw new e("tlv.encode: wrong tag");if(n.length&1)throw new e("tlv.encode: unpadded data");let r=n.length/2,o=It(r);if(o.length/2&128)throw new e("tlv.encode: long form length too big");let i=r>127?It(o.length/2|128):"";return It(t)+i+o+n},decode(t,n){let{Err:e}=tt,r=0;if(t<0||t>256)throw new e("tlv.encode: wrong tag");if(n.length<2||n[r++]!==t)throw new e("tlv.decode: wrong tlv");let o=n[r++],i=!!(o&128),c=0;if(!i)c=o;else{let s=o&127;if(!s)throw new e("tlv.decode(long): indefinite length not supported");if(s>4)throw new e("tlv.decode(long): byte length is too big");let u=n.subarray(r,r+s);if(u.length!==s)throw new e("tlv.decode: length bytes not complete");if(u[0]===0)throw new e("tlv.decode(long): zero leftmost byte");for(let h of u)c=c<<8|h;if(r+=s,c<128)throw new e("tlv.decode(long): not minimal encoding")}let f=n.subarray(r,r+c);if(f.length!==c)throw new e("tlv.decode: wrong value length");return{v:f,l:n.subarray(r+c)}}},_int:{encode(t){let{Err:n}=tt;if(t<et)throw new n("integer: negative integers are not allowed");let e=It(t);if(Number.parseInt(e[0],16)&8&&(e="00"+e),e.length&1)throw new n("unexpected DER parsing assertion: unpadded hex");return e},decode(t){let{Err:n}=tt;if(t[0]&128)throw new n("invalid signature integer: negative");if(t[0]===0&&!(t[1]&128))throw new n("invalid signature integer: unnecessary leading zero");return G(t)}},toSig(t){let{Err:n,_int:e,_tlv:r}=tt,o=R("signature",t),{v:i,l:c}=r.decode(48,o);if(c.length)throw new n("invalid signature: left bytes after parsing");let{v:f,l:s}=r.decode(2,i),{v:u,l:h}=r.decode(2,s);if(h.length)throw new n("invalid signature: left bytes after parsing");return{r:e.decode(f),s:e.decode(u)}},hexFromSig(t){let{_tlv:n,_int:e}=tt,r=n.encode(2,e.encode(t.r)),o=n.encode(2,e.encode(t.s)),i=r+o;return n.encode(48,i)}};function le(t,n){return Et(X(t,n))}var et=BigInt(0),k=BigInt(1),or=BigInt(2),de=BigInt(3),In=BigInt(4);function Hn(t){let n=Sn(t),{Fp:e}=n,r=Ot(n.n,n.nBitLength),o=n.toBytes||((S,a,b)=>{let w=a.toAffine();return ot(Uint8Array.from([4]),e.toBytes(w.x),e.toBytes(w.y))}),i=n.fromBytes||(S=>{let a=S.subarray(1),b=e.fromBytes(a.subarray(0,e.BYTES)),w=e.fromBytes(a.subarray(e.BYTES,2*e.BYTES));return{x:b,y:w}});function c(S){let{a,b}=n,w=e.sqr(S),v=e.mul(w,S);return e.add(e.add(v,e.mul(S,a)),b)}function f(S,a){let b=e.sqr(a),w=c(S);return e.eql(b,w)}if(!f(n.Gx,n.Gy))throw new Error("bad curve params: generator point");let s=e.mul(e.pow(n.a,de),In),u=e.mul(e.sqr(n.b),BigInt(27));if(e.is0(e.add(s,u)))throw new Error("bad curve params: a or b");function h(S){return ut(S,k,n.n)}function x(S){let{allowedPrivateKeyLengths:a,nByteLength:b,wrapPrivateKey:w,n:v}=n;if(a&&typeof S!="bigint"){if(mt(S)&&(S=Et(S)),typeof S!="string"||!a.includes(S.length))throw new Error("invalid private key");S=S.padStart(b*2,"0")}let L;try{L=typeof S=="bigint"?S:G(R("private key",S,b))}catch{throw new Error("invalid private key, expected hex or "+b+" bytes, got "+typeof S)}return w&&(L=C(L,v)),F("private key",L,k,v),L}function m(S){if(!(S instanceof p))throw new Error("ProjectivePoint expected")}let H=te((S,a)=>{let{px:b,py:w,pz:v}=S;if(e.eql(v,e.ONE))return{x:b,y:w};let L=S.is0();a==null&&(a=L?e.ONE:e.inv(v));let T=e.mul(b,a),U=e.mul(w,a),y=e.mul(v,a);if(L)return{x:e.ZERO,y:e.ZERO};if(!e.eql(y,e.ONE))throw new Error("invZ was invalid");return{x:T,y:U}}),q=te(S=>{if(S.is0()){if(n.allowInfinityPoint&&!e.is0(S.py))return;throw new Error("bad point: ZERO")}let{x:a,y:b}=S.toAffine();if(!e.isValid(a)||!e.isValid(b))throw new Error("bad point: x or y not FE");if(!f(a,b))throw new Error("bad point: equation left != right");if(!S.isTorsionFree())throw new Error("bad point: not in prime-order subgroup");return!0});class p{constructor(a,b,w){if(a==null||!e.isValid(a))throw new Error("x required");if(b==null||!e.isValid(b)||e.is0(b))throw new Error("y required");if(w==null||!e.isValid(w))throw new Error("z required");this.px=a,this.py=b,this.pz=w,Object.freeze(this)}static fromAffine(a){let{x:b,y:w}=a||{};if(!a||!e.isValid(b)||!e.isValid(w))throw new Error("invalid affine point");if(a instanceof p)throw new Error("projective point not allowed");let v=L=>e.eql(L,e.ZERO);return v(b)&&v(w)?p.ZERO:new p(b,w,e.ONE)}get x(){return this.toAffine().x}get y(){return this.toAffine().y}static normalizeZ(a){let b=ne(e,a.map(w=>w.pz));return a.map((w,v)=>w.toAffine(b[v])).map(p.fromAffine)}static fromHex(a){let b=p.fromAffine(i(R("pointHex",a)));return b.assertValidity(),b}static fromPrivateKey(a){return p.BASE.multiply(x(a))}static msm(a,b){return We(p,r,a,b)}_setWindowSize(a){Y.setWindowSize(this,a)}assertValidity(){q(this)}hasEvenY(){let{y:a}=this.toAffine();if(e.isOdd)return!e.isOdd(a);throw new Error("Field doesn't support isOdd")}equals(a){m(a);let{px:b,py:w,pz:v}=this,{px:L,py:T,pz:U}=a,y=e.eql(e.mul(b,U),e.mul(L,v)),O=e.eql(e.mul(w,U),e.mul(T,v));return y&&O}negate(){return new p(this.px,e.neg(this.py),this.pz)}double(){let{a,b}=n,w=e.mul(b,de),{px:v,py:L,pz:T}=this,U=e.ZERO,y=e.ZERO,O=e.ZERO,E=e.mul(v,v),V=e.mul(L,L),d=e.mul(T,T),l=e.mul(v,L);return l=e.add(l,l),O=e.mul(v,T),O=e.add(O,O),U=e.mul(a,O),y=e.mul(w,d),y=e.add(U,y),U=e.sub(V,y),y=e.add(V,y),y=e.mul(U,y),U=e.mul(l,U),O=e.mul(w,O),d=e.mul(a,d),l=e.sub(E,d),l=e.mul(a,l),l=e.add(l,O),O=e.add(E,E),E=e.add(O,E),E=e.add(E,d),E=e.mul(E,l),y=e.add(y,E),d=e.mul(L,T),d=e.add(d,d),E=e.mul(d,l),U=e.sub(U,E),O=e.mul(d,V),O=e.add(O,O),O=e.add(O,O),new p(U,y,O)}add(a){m(a);let{px:b,py:w,pz:v}=this,{px:L,py:T,pz:U}=a,y=e.ZERO,O=e.ZERO,E=e.ZERO,V=n.a,d=e.mul(n.b,de),l=e.mul(b,L),g=e.mul(w,T),I=e.mul(v,U),B=e.add(b,w),A=e.add(L,T);B=e.mul(B,A),A=e.add(l,g),B=e.sub(B,A),A=e.add(b,v);let _=e.add(L,U);return A=e.mul(A,_),_=e.add(l,I),A=e.sub(A,_),_=e.add(w,v),y=e.add(T,U),_=e.mul(_,y),y=e.add(g,I),_=e.sub(_,y),E=e.mul(V,A),y=e.mul(d,I),E=e.add(y,E),y=e.sub(g,E),E=e.add(g,E),O=e.mul(y,E),g=e.add(l,l),g=e.add(g,l),I=e.mul(V,I),A=e.mul(d,A),g=e.add(g,I),I=e.sub(l,I),I=e.mul(V,I),A=e.add(A,I),l=e.mul(g,A),O=e.add(O,l),l=e.mul(_,A),y=e.mul(B,y),y=e.sub(y,l),l=e.mul(B,g),E=e.mul(_,E),E=e.add(E,l),new p(y,O,E)}subtract(a){return this.add(a.negate())}is0(){return this.equals(p.ZERO)}wNAF(a){return Y.wNAFCached(this,a,p.normalizeZ)}multiplyUnsafe(a){let{endo:b,n:w}=n;F("scalar",a,et,w);let v=p.ZERO;if(a===et)return v;if(this.is0()||a===k)return this;if(!b||Y.hasPrecomputes(this))return Y.wNAFCachedUnsafe(this,a,p.normalizeZ);let{k1neg:L,k1:T,k2neg:U,k2:y}=b.splitScalar(a),O=v,E=v,V=this;for(;T>et||y>et;)T&k&&(O=O.add(V)),y&k&&(E=E.add(V)),V=V.double(),T>>=k,y>>=k;return L&&(O=O.negate()),U&&(E=E.negate()),E=new p(e.mul(E.px,b.beta),E.py,E.pz),O.add(E)}multiply(a){let{endo:b,n:w}=n;F("scalar",a,k,w);let v,L;if(b){let{k1neg:T,k1:U,k2neg:y,k2:O}=b.splitScalar(a),{p:E,f:V}=this.wNAF(U),{p:d,f:l}=this.wNAF(O);E=Y.constTimeNegate(T,E),d=Y.constTimeNegate(y,d),d=new p(e.mul(d.px,b.beta),d.py,d.pz),v=E.add(d),L=V.add(l)}else{let{p:T,f:U}=this.wNAF(a);v=T,L=U}return p.normalizeZ([v,L])[0]}multiplyAndAddUnsafe(a,b,w){let v=p.BASE,L=(U,y)=>y===et||y===k||!U.equals(v)?U.multiplyUnsafe(y):U.multiply(y),T=L(this,b).add(L(a,w));return T.is0()?void 0:T}toAffine(a){return H(this,a)}isTorsionFree(){let{h:a,isTorsionFree:b}=n;if(a===k)return!0;if(b)return b(p,this);throw new Error("isTorsionFree() has not been declared for the elliptic curve")}clearCofactor(){let{h:a,clearCofactor:b}=n;return a===k?this:b?b(p,this):this.multiplyUnsafe(n.h)}toRawBytes(a=!0){return yt("isCompressed",a),this.assertValidity(),o(p,this,a)}toHex(a=!0){return yt("isCompressed",a),Et(this.toRawBytes(a))}}p.BASE=new p(n.Gx,n.Gy,e.ONE),p.ZERO=new p(e.ZERO,e.ONE,e.ZERO);let{endo:D,nBitLength:N}=n,Y=Ke(p,D?Math.ceil(N/2):N);return{CURVE:n,ProjectivePoint:p,normPrivateKeyToScalar:x,weierstrassEquation:c,isWithinCurveOrder:h}}function On(t){let n=ue(t);return dt(n,{hash:"hash",hmac:"function",randomBytes:"function"},{bits2int:"function",bits2int_modN:"function",lowS:"boolean"}),Object.freeze({lowS:!0,...n})}function Xe(t){let n=On(t),{Fp:e,n:r,nByteLength:o,nBitLength:i}=n,c=e.BYTES+1,f=2*e.BYTES+1;function s(d){return C(d,r)}function u(d){return Vt(d,r)}let{ProjectivePoint:h,normPrivateKeyToScalar:x,weierstrassEquation:m,isWithinCurveOrder:H}=Hn({...n,toBytes(d,l,g){let I=l.toAffine(),B=e.toBytes(I.x),A=ot;return yt("isCompressed",g),g?A(Uint8Array.from([l.hasEvenY()?2:3]),B):A(Uint8Array.from([4]),B,e.toBytes(I.y))},fromBytes(d){let l=d.length,g=d[0],I=d.subarray(1);if(l===c&&(g===2||g===3)){let B=G(I);if(!ut(B,k,e.ORDER))throw new Error("Point is not on curve");let A=m(B),_;try{_=e.sqrt(A)}catch(K){let P=K instanceof Error?": "+K.message:"";throw new Error("Point is not on curve"+P)}let M=(_&k)===k;return(g&1)===1!==M&&(_=e.neg(_)),{x:B,y:_}}else if(l===f&&g===4){let B=e.fromBytes(I.subarray(0,e.BYTES)),A=e.fromBytes(I.subarray(e.BYTES,2*e.BYTES));return{x:B,y:A}}else{let B=c,A=f;throw new Error("invalid Point, expected length of "+B+", or uncompressed "+A+", got "+l)}}});function q(d){let l=r>>k;return d>l}function p(d){return q(d)?s(-d):d}let D=(d,l,g)=>G(d.slice(l,g));class N{constructor(l,g,I){F("r",l,k,r),F("s",g,k,r),this.r=l,this.s=g,I!=null&&(this.recovery=I),Object.freeze(this)}static fromCompact(l){let g=o;return l=R("compactSignature",l,g*2),new N(D(l,0,g),D(l,g,2*g))}static fromDER(l){let{r:g,s:I}=tt.toSig(R("DER",l));return new N(g,I)}assertValidity(){}addRecoveryBit(l){return new N(this.r,this.s,l)}recoverPublicKey(l){let{r:g,s:I,recovery:B}=this,A=v(R("msgHash",l));if(B==null||![0,1,2,3].includes(B))throw new Error("recovery id invalid");let _=B===2||B===3?g+n.n:g;if(_>=e.ORDER)throw new Error("recovery id 2 or 3 invalid");let M=(B&1)===0?"02":"03",Q=h.fromHex(M+le(_,e.BYTES)),K=u(_),P=s(-A*K),xt=s(I*K),nt=h.BASE.multiplyAndAddUnsafe(Q,P,xt);if(!nt)throw new Error("point at infinify");return nt.assertValidity(),nt}hasHighS(){return q(this.s)}normalizeS(){return this.hasHighS()?new N(this.r,s(-this.s),this.recovery):this}toDERRawBytes(){return Ht(this.toDERHex())}toDERHex(){return tt.hexFromSig(this)}toCompactRawBytes(){return Ht(this.toCompactHex())}toCompactHex(){let l=o;return le(this.r,l)+le(this.s,l)}}let Y={isValidPrivateKey(d){try{return x(d),!0}catch{return!1}},normPrivateKeyToScalar:x,randomPrivateKey:()=>{let d=oe(n.n);return Me(n.randomBytes(d),n.n)},precompute(d=8,l=h.BASE){return l._setWindowSize(d),l.multiply(BigInt(3)),l}};function S(d,l=!0){return h.fromPrivateKey(d).toRawBytes(l)}function a(d){if(typeof d=="bigint")return!1;if(d instanceof h)return!0;let g=R("key",d).length,I=e.BYTES,B=I+1,A=2*I+1;if(!(n.allowedPrivateKeyLengths||o===B))return g===B||g===A}function b(d,l,g=!0){if(a(d)===!0)throw new Error("first arg must be private key");if(a(l)===!1)throw new Error("second arg must be public key");return h.fromHex(l).multiply(x(d)).toRawBytes(g)}let w=n.bits2int||function(d){if(d.length>8192)throw new Error("input is too large");let l=G(d),g=d.length*8-i;return g>0?l>>BigInt(g):l},v=n.bits2int_modN||function(d){return s(w(d))},L=lt(i);function T(d){return F("num < 2^"+i,d,et,L),X(d,o)}function U(d,l,g=y){if(["recovered","canonical"].some(st=>st in g))throw new Error("sign() legacy options not supported");let{hash:I,randomBytes:B}=n,{lowS:A,prehash:_,extraEntropy:M}=g;A==null&&(A=!0),d=R("msgHash",d),Ye(g),_&&(d=R("prehashed msgHash",I(d)));let Q=v(d),K=x(l),P=[T(K),T(Q)];if(M!=null&&M!==!1){let st=M===!0?B(e.BYTES):M;P.push(R("extraEntropy",st))}let xt=ot(...P),nt=Q;function zt(st){let bt=w(st);if(!H(bt))return;let Pt=u(bt),vt=h.BASE.multiply(bt).toAffine(),it=s(vt.x);if(it===et)return;let At=s(Pt*s(nt+it*K));if(At===et)return;let pt=(vt.x===it?0:2)|Number(vt.y&k),Be=At;return A&&q(At)&&(Be=p(At),pt^=1),new N(it,Be,pt)}return{seed:xt,k2sig:zt}}let y={lowS:n.lowS,prehash:!1},O={lowS:n.lowS,prehash:!1};function E(d,l,g=y){let{seed:I,k2sig:B}=U(d,l,g),A=n;return Ne(A.hash.outputLen,A.nByteLength,A.hmac)(I,B)}h.BASE._setWindowSize(8);function V(d,l,g,I=O){let B=d;l=R("msgHash",l),g=R("publicKey",g);let{lowS:A,prehash:_,format:M}=I;if(Ye(I),"strict"in I)throw new Error("options.strict was renamed to lowS");if(M!==void 0&&M!=="compact"&&M!=="der")throw new Error("format must be compact or der");let Q=typeof B=="string"||mt(B),K=!Q&&!M&&typeof B=="object"&&B!==null&&typeof B.r=="bigint"&&typeof B.s=="bigint";if(!Q&&!K)throw new Error("invalid signature, expected Uint8Array, hex string or Signature instance");let P,xt;try{if(K&&(P=new N(B.r,B.s)),Q){try{M!=="compact"&&(P=N.fromDER(B))}catch(pt){if(!(pt instanceof tt.Err))throw pt}!P&&M!=="der"&&(P=N.fromCompact(B))}xt=h.fromHex(g)}catch{return!1}if(!P||A&&P.hasHighS())return!1;_&&(l=n.hash(l));let{r:nt,s:zt}=P,st=v(l),bt=u(zt),Pt=s(st*bt),vt=s(nt*bt),it=h.BASE.multiplyAndAddUnsafe(xt,Pt,vt)?.toAffine();return it?s(it.x)===nt:!1}return{CURVE:n,getPublicKey:S,getSharedSecret:b,sign:E,verify:V,ProjectivePoint:h,Signature:N,utils:Y}}/*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */function Ln(t){return{hash:t,hmac:(n,...e)=>Kt(t,n,Se(...e)),randomBytes:Nt}}function Qe(t,n){let e=r=>Xe({...t,...Ln(r)});return{...e(n),create:e}}/*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */var Tt=BigInt("0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f"),Zt=BigInt("0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141"),we=BigInt(0),Lt=BigInt(1),Dt=BigInt(2),Je=(t,n)=>(t+n/Dt)/n;function Fe(t){let n=Tt,e=BigInt(3),r=BigInt(6),o=BigInt(11),i=BigInt(22),c=BigInt(23),f=BigInt(44),s=BigInt(88),u=t*t*t%n,h=u*u*t%n,x=j(h,e,n)*h%n,m=j(x,e,n)*h%n,H=j(m,Dt,n)*u%n,q=j(H,o,n)*H%n,p=j(q,i,n)*q%n,D=j(p,f,n)*p%n,N=j(D,s,n)*D%n,Y=j(N,f,n)*p%n,S=j(Y,e,n)*h%n,a=j(S,c,n)*q%n,b=j(a,r,n)*u%n,w=j(b,Dt,n);if(!be.eql(be.sqr(w),t))throw new Error("Cannot find square root");return w}var be=Ot(Tt,void 0,void 0,{sqrt:Fe}),me=Qe({a:we,b:BigInt(7),Fp:be,n:Zt,Gx:BigInt("55066263022277343669578718895168534326250603453777594175500187360389116729240"),Gy:BigInt("32670510020758816978083085130507043184471273380659243275938904335757337482424"),h:BigInt(1),lowS:!0,endo:{beta:BigInt("0x7ae96a2b657c07106e64479eac3434e99cf0497512f58995c1396c28719501ee"),splitScalar:t=>{let n=Zt,e=BigInt("0x3086d221a7d46bcde86c90e49284eb15"),r=-Lt*BigInt("0xe4437ed6010e88286f547fa90abfe4c3"),o=BigInt("0x114ca50f7a8e2f3f657c1108d9d44cfd8"),i=e,c=BigInt("0x100000000000000000000000000000000"),f=Je(i*t,n),s=Je(-r*t,n),u=C(t-f*e-s*o,n),h=C(-f*r-s*i,n),x=u>c,m=h>c;if(x&&(u=n-u),m&&(h=n-h),u>c||h>c)throw new Error("splitScalar: Endomorphism failed, k="+t);return{k1neg:x,k1:u,k2neg:m,k2:h}}}},Ct),$e={};function Mt(t,...n){let e=$e[t];if(e===void 0){let r=Ct(Uint8Array.from(t,o=>o.charCodeAt(0)));e=ot(r,r),$e[t]=e}return Ct(ot(e,...n))}var ye=t=>t.toRawBytes(!0).slice(1),pe=t=>X(t,32),xe=t=>C(t,Tt),Ut=t=>C(t,Zt),Ee=me.ProjectivePoint,Un=(t,n,e)=>Ee.BASE.multiplyAndAddUnsafe(t,n,e);function ge(t){let n=me.utils.normPrivateKeyToScalar(t),e=Ee.fromPrivateKey(n);return{scalar:e.hasEvenY()?n:Ut(-n),bytes:ye(e)}}function tn(t){F("x",t,Lt,Tt);let n=xe(t*t),e=xe(n*t+BigInt(7)),r=Fe(e);r%Dt!==we&&(r=xe(-r));let o=new Ee(t,r,Lt);return o.assertValidity(),o}var Bt=G;function en(...t){return Ut(Bt(Mt("BIP0340/challenge",...t)))}function Tn(t){return ge(t).bytes}function _n(t,n,e=Nt(32)){let r=R("message",t),{bytes:o,scalar:i}=ge(n),c=R("auxRand",e,32),f=pe(i^Bt(Mt("BIP0340/aux",c))),s=Mt("BIP0340/nonce",f,o,r),u=Ut(Bt(s));if(u===we)throw new Error("sign failed: k is zero");let{bytes:h,scalar:x}=ge(u),m=en(h,o,r),H=new Uint8Array(64);if(H.set(h,0),H.set(pe(Ut(x+m*i)),32),!nn(H,r,o))throw new Error("sign: Invalid signature produced");return H}function nn(t,n,e){let r=R("signature",t,64),o=R("message",n),i=R("publicKey",e,32);try{let c=tn(Bt(i)),f=Bt(r.subarray(0,32));if(!ut(f,Lt,Tt))return!1;let s=Bt(r.subarray(32,64));if(!ut(s,Lt,Zt))return!1;let u=en(pe(f),ye(c),o),h=Un(c,s,Ut(-u));return!(!h||!h.hasEvenY()||h.toAffine().x!==f)}catch{return!1}}var rn={getPublicKey:Tn,sign:_n,verify:nn,utils:{randomPrivateKey:me.utils.randomPrivateKey,lift_x:tn,pointToBytes:ye,numberToBytesBE:X,bytesToNumberBE:G,taggedHash:Mt,mod:C}};return un(qn);})();
+</script>
+<script type="module">
+// rules.js
+// 하나는 거짓말 · 규칙의 바탕 (앱과 실험이 함께 씁니다)
+// 서랍 다섯 칸: G 보석 2, R 경보 2, E 빈 서랍 1
+const KIND = { G: '보석', R: '경보', E: '빈 서랍' }
+const LAYOUTS = (() => { const s = new Set(), go = (p, r) => r.length ? [...r].forEach((c, i) => go(p + c, r.slice(0, i) + r.slice(i + 1))) : s.add(p); go('', 'GGRRE'); return [...s] })()
+const at = (l, c) => [...l].flatMap((x, i) => x === c ? [i] : [])
+const gap = (l, c) => at(l, c)[1] - at(l, c)[0], near = (l, a, b) => at(l, a).some(i => l[i - 1] === b || l[i + 1] === b)
+const any = (l, c, ...n) => n.some(i => l[i - 1] === c), NUM = [1, 2, 3, 4, 5]
+const CLAIMS = [
+  ...NUM.map(n => [`${n}번에 보석이 있다.`, l => l[n - 1] === 'G']),
+  ...NUM.map(n => [`${n}번에 경보가 있다.`, l => l[n - 1] === 'R']),
+  ...NUM.map(n => [`${n}번에는 보석이 없다.`, l => l[n - 1] !== 'G']),
+  ...NUM.map(n => [`${n}번에는 경보가 없다.`, l => l[n - 1] !== 'R']),
+  ['보석 둘은 붙어 있다.', l => gap(l, 'G') === 1],
+  ['보석 둘은 떨어져 있다.', l => gap(l, 'G') > 1],
+  ['경보 둘은 붙어 있다.', l => gap(l, 'R') === 1],
+  ['경보 둘은 떨어져 있다.', l => gap(l, 'R') > 1],
+  ['빈 서랍은 1번이나 5번이다.', l => any(l, 'E', 1, 5)],
+  ['빈 서랍은 2·3·4번 중에 있다.', l => any(l, 'E', 2, 3, 4)],
+  ['빈 서랍 바로 옆에 보석이 있다.', l => near(l, 'E', 'G')],
+  ['빈 서랍 바로 옆에 경보가 있다.', l => near(l, 'E', 'R')],
+  ['1번과 5번은 서로 같다.', l => l[0] === l[4]],
+  ['1번과 2번은 서로 다르다.', l => l[0] !== l[1]],
+  ['4번과 5번은 서로 다르다.', l => l[3] !== l[4]],
+  ['1번이나 2번에 보석이 있다.', l => any(l, 'G', 1, 2)],
+  ['4번이나 5번에 보석이 있다.', l => any(l, 'G', 4, 5)],
+  ['1번이나 2번에 경보가 있다.', l => any(l, 'R', 1, 2)],
+  ['4번이나 5번에 경보가 있다.', l => any(l, 'R', 4, 5)],
+  ['2번이나 4번에 보석이 있다.', l => any(l, 'G', 2, 4)]
+].map(([t, f], id) => ({ id, t, f }))
+const lies = (l, c) => c.map((id, i) => CLAIMS[id].f(l) ? -1 : i).filter(i => i >= 0)
+const valid = (l, c) => lies(l, c).length === 1
+const options = c => LAYOUTS.filter(l => valid(l, c))
+
+const R = { start: 10, turns: 3, cases: 3, hand: 4, dare: 2, last: 2 }
+const T = CLAIMS.map(c => LAYOUTS.map(l => c.f(l))), cache = new Map()
+const lieAt = (s, l) => { let k = -1; for (let i = 0; i < 3; i++) if (!T[s[i]][l]) { if (k >= 0) return -1; k = i } return k }
+// 진술 3장에 맞는 배치들과, 놓는 사람이 고를 만한 정도 w
+function info(s) {
+  const key = s.join(); let z = cache.get(key); if (z) return z
+  const o = []; for (let l = 0; l < LAYOUTS.length; l++) { const x = lieAt(s, l); if (x >= 0) o.push({ l: LAYOUTS[l], x }) }
+  const ev = [0, 0, 0, 0, 0], pl = [0, 0, 0]
+  for (const k of o) { for (let i = 0; i < 5; i++) ev[i] += (k.l[i] === 'G') - (k.l[i] === 'R'); pl[k.x]++ }
+  for (const k of o) { let v = 0; for (let i = 0; i < 5; i++) { const p = Math.exp(2 * ev[i] / o.length); v += k.l[i] === 'G' ? -p : k.l[i] === 'R' ? p : 0 } k.w = Math.exp(3 * (v / 5 - pl[k.x] / o.length)) }
+  cache.set(key, o); return o
+}
+// 받은 진술로 놓을 수 있는 모든 방법. 단서가 너무 센 묶음(가능한 배치 4개 미만)은 AI가 피합니다.
+function ways(h) { const all = []; for (let a = 0; a < h.length; a++) for (let b = a + 1; b < h.length; b++) for (let c = b + 1; c < h.length; c++) { const s = [h[a], h[b], h[c]], o = info(s); for (const k of o) all.push({ claims: s, lay: k.l, w: k.w * (o.length < 4 ? .01 : 1) }) } return all }
+const playable = h => ways(h).length > 0
+function aiHide(h, rnd = Math.random) { const all = ways(h); let r = rnd() * all.reduce((a, x) => a + x.w, 0); for (const x of all) if ((r -= x.w) <= 0) return x; return all.at(-1) }
+// 밝혀진 것(open: 칸별 내용, known: 진술별 'T'/'F')과 어긋나지 않는 배치만 남깁니다.
+const left = b => info(b.claims).filter(k => b.open.every((v, i) => !v || k.l[i] === v) && b.known.every((v, i) => !v || (v === 'F') === (k.x === i)))
+const odds = (b, i) => { const c = left(b); let g = 0, a = 0; for (const k of c) { g += k.l[i] === 'G'; a += k.l[i] === 'R' } return [g / c.length, a / c.length] }
+function moves(boards, me) {
+  const out = []
+  boards.forEach((b, q) => { if (q === me) return; const c = left(b)
+    for (let i = 0; i < 5; i++) if (!b.open[i]) { const [g, a] = odds(b, i); out.push({ op: 'point', q, i, ev: g - a }) }
+    if (!b.known.includes('F')) for (let i = 0; i < 3; i++) if (!b.known[i]) out.push({ op: 'lie', q, i, ev: 2 * c.filter(k => k.x === i).length / c.length - 1 }) })
+  return out
+}
+function aiTurn(boards, me, rnd = Math.random, wobble = .25) { return moves(boards, me).map(m => ({ ...m, s: m.ev + (rnd() - .5) * wobble })).reduce((a, m) => m.s > a.s ? m : a) }
+// 도발표: 실험에서 서로 속고 속이며 자리 잡은 확률. 줄은 그 칸이 탐정에게 얼마나 좋아 보이는지(나쁨→좋음)
+const DARE = { G: [.5, .55, .7, .8, .5, .35, .12, .03], R: [.02, .02, .05, .6, .75, .9, .9, 1], E: [.5, .5, .5, .5, .5, .5, .5, .5] }
+function aiDare(b, i, v, rnd = Math.random) { const [g, a] = odds(b, i); return rnd() < DARE[v][Math.min(7, Math.floor((g - a + 1) * 4))] }
+function aiFace(b, i, rnd = Math.random) { const [g, a] = odds(b, i); return rnd() < (g - a <= -.9 ? 0 : g - a >= .999 ? 1 : .5) }
+
+// game.js
+// 방 하나의 진행 상태. 혼자·돌려 하기는 이 기기에서, 온라인은 방장 기기에서 이 코드를 돌립니다.
+// 단계: lobby → hide(모두 몰래 놓기) → turn(가리키기·지목) → dare(주인이 도발할지) → face(탐정이 열지 물러설지) → … → show(사건 끝) → end
+
+const NAMES = ['여우', '너구리', '고양이', '까치']
+const SAY = ['열어 보시지!', '거긴 빈 서랍이야', '진짜 열 거야?', '거기 보석 있어', '믿어 줘', '후회할 텐데', '눈빛이 수상해', '잘했어!']
+const STALL = 90000
+function check(v, msg = '이미 지나간 순서예요. 화면을 다시 확인해 주세요.') { if (!v) throw Error(msg) }
+const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, auto = p => p.bot || p.away
+function player(id, key, nick) { nick = typeof nick === 'string' ? nick.trim() : ''; check(/^[가-힣a-zA-Z0-9 ]{0,8}$/.test(nick), '별명은 한글, 영문, 숫자로 8자까지 쓸 수 있어요.'); return { id, key, nick: nick || NAMES[id], bot: !key, away: false, say: -1 } }
+const host = g => g.ps.find(p => !auto(p))
+function create(key, { size, nick, id = 0 }) { check(int(size, 2, 4), '2명에서 4명까지 할 수 있어요.'); check(int(id, 0, 3)); return { size, round: 0, stage: 'lobby', since: 0, step: 0, ps: [player(id, key, nick)], b: null } }
+
+function begin(g, now, rnd) {
+  const spare = [0, 1, 2, 3].filter(i => !g.ps.some(p => p.id === i)); while (g.ps.length < g.size) g.ps.push(player(spare.shift(), '', ''))
+  g.ps.sort((a, b) => a.id - b.id); g.round++; const deck = CLAIMS.map(c => c.id); for (let i = deck.length - 1; i; i--) { const j = Math.floor(rnd() * (i + 1));[deck[i], deck[j]] = [deck[j], deck[i]] }
+  g.b = { n: g.size, no: -1, first: Math.floor(rnd() * g.size), gems: Array(g.size).fill(R.start), deck, past: [] }; deal(g, rnd); g.since = now
+}
+function deal(g, rnd) { // 진술은 36장이라 4명이 사건마다 4장씩 받으면 두 사건 뒤 다시 섞습니다.
+  const b = g.b; b.no++; if (b.no) b.first = (b.first + 1) % b.n
+  if (b.deck.length < b.n * R.hand + 4) { b.deck = CLAIMS.map(c => c.id); for (let i = 35; i; i--) { const j = Math.floor(rnd() * (i + 1));[b.deck[i], b.deck[j]] = [b.deck[j], b.deck[i]] } }
+  b.base = [...b.gems]; b.t = 0; b.log = []; b.pend = null; b.ready = Array(b.n).fill(false)
+  b.s = g.ps.map(() => { let hand = b.deck.splice(0, R.hand); while (!playable(hand)) hand = [...hand.slice(1), b.deck.shift()]; return { hand, claims: null, lay: null, open: [0, 0, 0, 0, 0], known: [0, 0, 0], dare: 1 } })
+  g.stage = 'hide'; g.ps.forEach(p => p.say = -1)
+}
+const turn = b => (b.first + b.t) % b.n
+function waiting(g) {
+  const b = g.b
+  if (g.stage === 'hide') return b.s.flatMap((s, i) => s.lay ? [] : [i])
+  if (g.stage === 'turn' || g.stage === 'face') return [turn(b)]
+  if (g.stage === 'dare') return [b.pend.q]
+  if (g.stage === 'show') return b.ready.flatMap((r, i) => r ? [] : [i])
+  return []
+}
+const mul = b => b.no === R.cases - 1 ? R.last : 1
+function pay(b, from, to, k) { k = Math.min(k, b.gems[from]); b.gems[from] -= k; b.gems[to] += k; return k }
+function hide(g, i, m) {
+  const s = g.b.s[i], c = m.claims
+  check(Array.isArray(c) && c.length === 3 && new Set(c).size === 3 && c.every(x => s.hand.includes(x)), '진술을 세 장 골라 주세요.')
+  check(typeof m.lay === 'string' && [...m.lay].sort().join('') === 'EGGRR', '서랍 카드 다섯 장을 모두 놓아 주세요.'); check(lies(m.lay, c).length === 1, '세 장 중 거짓말이 딱 하나여야 해요.')
+  s.claims = [...c]; s.lay = m.lay
+}
+function done(g) { const b = g.b; b.pend = null; b.t++; g.stage = b.t >= b.n * R.turns ? 'show' : 'turn' }
+function openIt(g, dared) {
+  const b = g.b, { q, i } = b.pend, a = turn(b), s = b.s[q], v = s.lay[i], k = (dared ? R.dare : 1) * mul(b)
+  s.open[i] = v; b.log.push({ k: 'open', a, q, i, v, dared, n: v === 'G' ? pay(b, q, a, k) : v === 'R' ? pay(b, a, q, k) : 0 }); done(g)
+}
+function point(g, m) { const b = g.b, a = turn(b); check(int(m.q, 0, b.n - 1) && m.q !== a && int(m.i, 0, 4) && !b.s[m.q].open[m.i], '이미 열린 서랍이에요.'); b.pend = { q: m.q, i: m.i }; b.log.push({ k: 'point', a, q: m.q, i: m.i }); if (b.s[m.q].dare) g.stage = 'dare'; else openIt(g, false) }
+function accuse(g, m) {
+  const b = g.b, a = turn(b), s = b.s[m.q]; check(int(m.q, 0, b.n - 1) && m.q !== a && int(m.i, 0, 2) && !s.known[m.i] && !s.known.includes('F'), '이미 밝혀진 진술이에요.')
+  const ok = lies(s.lay, s.claims)[0] === m.i
+  if (ok) s.known = s.known.map((_, j) => j === m.i ? 'F' : 'T'); else s.known[m.i] = 'T'
+  b.log.push({ k: 'lie', a, q: m.q, i: m.i, ok, n: ok ? pay(b, m.q, a, mul(b)) : pay(b, a, m.q, mul(b)) }); done(g)
+}
+function dare(g, yes) { const b = g.b, { q, i } = b.pend; if (!yes) return openIt(g, false); b.s[q].dare = 0; b.log.push({ k: 'dare', a: turn(b), q, i }); g.stage = 'face' }
+function face(g, yes) { const b = g.b; if (yes) return openIt(g, true); b.log.push({ k: 'back', a: turn(b), q: b.pend.q, i: b.pend.i }); done(g) }
+function next(g, rnd) { const b = g.b; b.past.push([...b.gems]); if (b.no === R.cases - 1) g.stage = 'end'; else deal(g, rnd) }
+
+function run(g, now = Date.now(), rnd = Math.random) {
+  for (let n = 0; n < 200; n++) {
+    if (!g.b || g.stage === 'end' || g.stage === 'lobby') return g
+    const b = g.b
+    if (g.stage === 'show' && !waiting(g).length) { next(g, rnd); g.step++; g.since = now; continue }
+    if (g.stage === 'hide' && !waiting(g).length) { g.stage = 'turn'; g.step++; g.since = now; continue }
+    if (!g.ps.some(p => !auto(p))) return g
+    const i = waiting(g).find(x => auto(g.ps[x])); if (i === undefined) return g
+    if (g.stage === 'hide') hide(g, i, aiHide(b.s[i].hand, rnd))
+    else if (g.stage === 'show') b.ready[i] = true
+    else if (g.stage === 'turn') { const m = aiTurn(b.s, i, rnd); m.op === 'point' ? point(g, m) : accuse(g, m) }
+    else if (g.stage === 'dare') dare(g, aiDare(b.s[i], b.pend.i, b.s[i].lay[b.pend.i], rnd))
+    else face(g, aiFace(b.s[b.pend.q], b.pend.i, rnd))
+    g.step++; g.since = now
+  }
+  return g
+}
+function act(g, key, m, now = Date.now(), rnd = Math.random) {
+  const op = m.op, i = g.ps.findIndex(p => p.key && p.key === key), me = g.ps[i]
+  if (op === 'join') {
+    if (me) { me.away = false; return run(g, now, rnd) }
+    check(g.stage === 'lobby' && g.ps.length < g.size, '이미 시작했거나 빈자리가 없어요.'); const free = [0, 1, 2, 3].filter(x => !g.ps.some(p => p.id === x))
+    g.ps.push(player(free.includes(m.id) ? m.id : free[0], key, m.nick)); return g
+  }
+  check(me, '이 방에 자리가 없어요. 다시 입장해 주세요.')
+  if (op === 'read') return g
+  if (op === 'back') { me.away = false; return run(g, now, rnd) }
+  if (op === 'leave') { if (g.stage === 'lobby') g.ps.splice(i, 1); else me.away = true; return run(g, now, rnd) }
+  if (op === 'say') { check(int(m.say, 0, SAY.length - 1)); me.say = m.say; return g }
+  check(m.round === g.round && m.stage === g.stage); me.away = false
+  if (op === 'start') { check(['lobby', 'end'].includes(g.stage) && host(g) === me, '방장이 시작할 수 있어요.'); begin(g, now, rnd); g.step++; return run(g, now, rnd) }
+  check(m.no === g.b.no)
+  if (op === 'cover') { const who = g.ps.findIndex(p => p.id === m.id); check(who !== i && waiting(g).includes(who) && now - g.since >= STALL, '조금만 더 기다려 주세요.'); g.ps[who].away = true; return run(g, now, rnd) }
+  check(waiting(g).includes(i))
+  if (g.stage !== 'hide' && g.stage !== 'show') check(m.t === g.b.t)
+  const b = g.b
+  if (op === 'hide' && g.stage === 'hide') hide(g, i, m)
+  else if (op === 'point' && g.stage === 'turn') point(g, m)
+  else if (op === 'lie' && g.stage === 'turn') accuse(g, m)
+  else if (op === 'dare' && g.stage === 'dare') { check(typeof m.yes === 'boolean'); dare(g, m.yes) }
+  else if (op === 'face' && g.stage === 'face') { check(typeof m.yes === 'boolean'); face(g, m.yes) }
+  else if (op === 'next' && g.stage === 'show') b.ready[i] = true
+  else check(false, '알 수 없는 요청이에요.')
+  g.step++; g.since = now; return run(g, now, rnd)
+}
+// key 주인이 봐도 되는 것만. 남의 배치·거짓말·받은 진술은 사건이 끝날 때까지 빠집니다.
+function view(g, key, now = Date.now()) {
+  const me = g.ps.findIndex(p => p.key && p.key === key), b = g.b, h = host(g), all = g.stage === 'show' || g.stage === 'end'
+  const v = { size: g.size, round: g.round, stage: g.stage, step: g.step, me, host: h ? g.ps.indexOf(h) : -1, stalled: now - g.since >= STALL, ps: g.ps.map(({ id, nick, bot, away, say }) => ({ id, nick, bot, away, say })), waiting: waiting(g) }
+  if (!b) return v
+  return Object.assign(v, { n: b.n, no: b.no, t: b.t, first: b.first, base: b.base, gems: b.gems, past: b.past, log: b.log, pend: b.pend, ready: b.ready,
+    s: b.s.map((s, i) => ({ placed: !!s.lay, claims: g.stage === 'hide' && i !== me ? null : s.claims, open: s.open, known: s.known, dare: s.dare, lay: all || i === me ? s.lay : null, lie: s.lay && (all || i === me) ? lies(s.lay, s.claims)[0] : null, hand: i === me ? s.hand : null })) })
+}
+
+// net.js
+// 서버 없이 온라인: 방을 만든 사람의 브라우저가 game.js를 돌리는 '진행자'가 됩니다.
+// 기기끼리는 공개 중계소(웹소켓)로 암호화한 쪽지만 주고받습니다. 웹과 같은 443 포트를 쓰는 Nostr가 주 경로, MQTT가 예비입니다.
+// 여러 중계소에 동시에 보내므로 몇 곳이 멈춰도 이어집니다. 중복은 번호로 걸러 냅니다.
+
+const RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt']
+const enc = new TextEncoder(), dec = new TextDecoder()
+const okKey = k => typeof k === 'string' && /^[a-zA-Z0-9-]{20,64}$/.test(k)
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('')
+
+// ───── 필요한 만큼만 만든 MQTT 3.1.1 (QoS 0)
+const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b] }
+function packet(head, ...parts) {
+  const len = parts.reduce((s, p) => s + p.length, 0), size = []; let n = len
+  do { let d = n % 128; n = Math.floor(n / 128); size.push(n ? d | 128 : d) } while (n)
+  const out = new Uint8Array(1 + size.length + len); out[0] = head; out.set(size, 1); let at = 1 + size.length
+  for (const p of parts) { out.set(p, at); at += p.length } return out
+}
+function relay(url, topics, onMessage, onChange) {
+  let ws, ready = false, dead = false, retry = 0, ping, last = 0
+  function open() {
+    if (dead) return
+    let buf = new Uint8Array(0); const w = ws = new WebSocket(url, 'mqtt'); w.binaryType = 'arraybuffer'; last = Date.now()
+    w.onopen = () => w.send(packet(0x10, str('MQTT'), [4, 2, 0, 30], str('sn-' + rid())))
+    w.onmessage = e => {
+      last = Date.now(); const add = new Uint8Array(e.data), b = new Uint8Array(buf.length + add.length); b.set(buf); b.set(add, buf.length); buf = b
+      for (;;) {
+        let len = 0, mul = 1, i = 1, d
+        do { if (i >= buf.length) return; d = buf[i++]; len += (d & 127) * mul; mul *= 128 } while (d & 128 && i < 5)
+        if (len > 200000) return w.close()
+        if (buf.length < i + len) return
+        const type = buf[0] >> 4, body = buf.slice(i, i + len); buf = buf.slice(i + len)
+        if (type === 2) { if (body[1]) return w.close(); w.send(packet(0x82, [0, 1], ...topics.map(t => new Uint8Array([...str(t), 0])))) }
+        else if (type === 9) { ready = true; retry = 0; onChange() }
+        else if (type === 3) { const n = body[0] << 8 | body[1]; onMessage(dec.decode(body.slice(2, 2 + n)), body.slice(2 + n)) }
+      }
+    }
+    w.onclose = () => { if (w !== ws) return; ready = false; onChange(); if (!dead) setTimeout(open, Math.min(15000, 800 * 2 ** retry++)) }
+  }
+  ping = setInterval(() => { if (ready) try { ws.send(packet(0xc0)) } catch { } if (ws && Date.now() - last > 45000) ws.close() }, 15000)
+  open()
+  return { get ready() { return ready }, send(t, data) { if (ready) try { ws.send(packet(0x30, str(t), data)); return true } catch { } return false }, wake() { if (!ready && ws?.readyState > 1) { retry = 0; open() } }, close() { dead = true; clearInterval(ping); try { ws.close() } catch { } } }
+}
+// ───── Nostr 중계소: 저장되지 않는 일회성 이벤트(kind 20000번대)만 씁니다. 서명 열쇠는 접속할 때마다 새로 만듭니다.
+const KIND_NOTE = 27391, hex = a => Array.from(a, x => x.toString(16).padStart(2, '0')).join('')
+function nostr(url, topics, onMessage, onChange) {
+  const sk = crypto.getRandomValues(new Uint8Array(32)), pk = hex(window.Noble.schnorr.getPublicKey(sk))
+  let ws, ready = false, dead = false, retry = 0
+  function open() {
+    if (dead) return
+    const w = ws = new WebSocket(url)
+    w.onopen = () => w.send(JSON.stringify(['REQ', 'r', { kinds: [KIND_NOTE], '#t': topics, limit: 0 }]))
+    w.onmessage = e => {
+      if (typeof e.data !== 'string' || e.data.length > 200000) return
+      let m; try { m = JSON.parse(e.data) } catch { return }
+      if (m[0] === 'EOSE') { ready = true; retry = 0; onChange() } else if (m[0] === 'CLOSED') w.close()
+      else if (m[0] === 'EVENT' && m[2]?.kind === KIND_NOTE) try { onMessage('', Uint8Array.from(atob(m[2].content), c => c.charCodeAt(0))) } catch { }
+    }
+    w.onclose = () => { if (w !== ws) return; ready = false; onChange(); if (!dead) setTimeout(open, Math.min(20000, 1000 * 2 ** retry++)) }
+  }
+  open()
+  return {
+    get ready() { return ready },
+    send(t, data) {
+      if (!ready) return false
+      let b = ''; for (let i = 0; i < data.length; i += 8192) b += String.fromCharCode(...data.subarray(i, i + 8192))
+      const at = Math.floor(Date.now() / 1000), tags = [['t', t]], content = btoa(b)
+      crypto.subtle.digest('SHA-256', enc.encode(JSON.stringify([0, pk, at, KIND_NOTE, tags, content]))).then(h => { const id = new Uint8Array(h); try { ws.send(JSON.stringify(['EVENT', { id: hex(id), pubkey: pk, created_at: at, kind: KIND_NOTE, tags, content, sig: hex(window.Noble.schnorr.sign(id, sk)) }])) } catch { } })
+      return true
+    },
+    wake() { if (!ready && ws?.readyState > 1) { retry = 0; open() } }, close() { dead = true; try { ws.close() } catch { } }
+  }
+}
+// 방 코드로 만든 열쇠로 암호화합니다. 중계소에는 코드도 내용도 드러나지 않습니다.
+async function bus(code, make, onMessage, onChange) {
+  const raw = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits', 'deriveKey']), kdf = s => ({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('open-it-one-lie-' + s), iterations: 150000 })
+  const key = await crypto.subtle.deriveKey(kdf('key'), raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+  const room = 'oil/' + Array.from(new Uint8Array(await crypto.subtle.deriveBits(kdf('topic'), raw, 128)), x => x.toString(16).padStart(2, '0')).join('')
+  const list = (window.RELAYS || RELAYS).map(u => (/mqtt$/.test(u) ? relay : nostr)(u, [`${room}/${make}`], async (t, data) => {
+    try { onMessage(JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, 12) }, key, data.slice(12))))) } catch { /* 남의 쪽지거나 깨진 쪽지 */ }
+  }, () => onChange(list.some(r => r.ready))))
+  return {
+    get ready() { return list.some(r => r.ready) },
+    async send(to, m) { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(m)))), d = new Uint8Array(12 + c.length); d.set(iv); d.set(c, 12); return list.map(r => r.send(`${room}/${to}`, d)).some(Boolean) },
+    wake() { list.forEach(r => r.wake()) }, close() { list.forEach(r => r.close()) }
+  }
+}
+
+// ───── 방장: 방 상태를 들고 요청을 처리합니다.
+function Host({ code, G, key, onView, onState, save }) {
+  // rev는 시각에서 시작합니다. 방장이 새로고침해도 친구가 가진 번호보다 항상 커서 새 정보로 받아들여집니다.
+  let rev = Date.now(), dead = false, line
+  const guests = new Map() // sid → {key, at, done: 요청 번호 → 답, n, since}
+  const pack = k => ({ ...view(G, k), code, rev })
+  function handle(k, m) {
+    try {
+      const before = JSON.stringify(G), g = structuredClone(G); act(g, k, m); G = g // 실패한 요청은 원본을 건드리지 않습니다.
+      if (JSON.stringify(G) !== before) { rev++; save(G); for (const [sid, x] of guests) if (x.key && Date.now() - x.at < 45000 && !(x.key === k)) line?.send('g/' + sid, { push: pack(x.key) }); onView(pack(key)) }
+      return m.op === 'leave' ? { left: true } : m.op === 'read' && m.rev === rev ? { same: true, rev } : pack(k)
+    } catch (e) { return { error: e.message } }
+  }
+  bus(code, 'h', d => {
+    if (dead || !d || typeof d.sid !== 'string' || !/^[0-9a-f]{24}$/.test(d.sid) || !Number.isInteger(d.id) || !d.m || typeof d.m !== 'object' || !okKey(d.m.key) || JSON.stringify(d).length > 1500) return
+    const now = Date.now(); let x = guests.get(d.sid)
+    if (!x) { if (guests.size > 24) for (const [s, y] of guests) if (now - y.at > 60000) guests.delete(s); if (guests.size > 24) return; guests.set(d.sid, x = { key: null, done: new Map(), n: 0, since: now }) }
+    if (now - x.since > 5000) { x.n = 0; x.since = now } if (++x.n > 40) return
+    x.at = now
+    if (!x.done.has(d.id)) { // 여러 중계소로 온 같은 요청은 한 번만 처리하고, 다시 물으면 같은 답을 줍니다.
+      const { key: k, ...m } = d.m; if (k === key || m.op === 'create') return
+      const r = handle(k, m); if (!r.error) x.key = k
+      x.done.set(d.id, r); if (x.done.size > 30) x.done.delete(x.done.keys().next().value)
+    } else if (now - (x.sent?.[d.id] || 0) < 800) return
+    x.sent = { ...(x.sent || {}), [d.id]: now }; if (Object.keys(x.sent).length > 40) x.sent = { [d.id]: now }
+    line?.send('g/' + d.sid, { id: d.id, r: x.done.get(d.id) })
+  }, up => { if (!dead) onState(up ? 'open' : 'wait') }).then(b => { if (dead) b.close(); else line = b })
+  return { call: async m => handle(key, m), wake() { line?.wake() }, close() { dead = true; for (const [sid] of guests) line?.send('g/' + sid, { bye: true }); setTimeout(() => line?.close(), 600) } }
+}
+
+// ───── 친구: 방장에게 요청을 보내고 새 화면 정보를 받습니다. 끊겨도 주소가 그대로라 저절로 이어집니다.
+function Guest({ code, key, onView, onState, onBye }) {
+  const sid = rid(), waitFor = new Map(); let line, dead = false, seq = 0, joined = false, heard = 0, rev = -1
+  const starting = bus(code, 'g/' + sid, d => {
+    if (dead || !d) return; heard = Date.now(); if (joined) onState('open')
+    if (d.bye) return onBye()
+    if (d.push) { rev = Math.max(rev, d.push.rev); return onView(d.push) }
+    const f = waitFor.get(d.id); if (f) { waitFor.delete(d.id); if (d.r?.rev) rev = Math.max(rev, d.r.rev); f(d.r) }
+  }, () => { }).then(b => { line = b; if (dead) b.close() })
+  async function ask(m, limit = 9000) {
+    await starting; const id = ++seq, end = Date.now() + limit; let answer
+    const got = new Promise(ok => waitFor.set(id, r => ok(answer = r || {})))
+    while (!answer && !dead && Date.now() < end) { const sent = await line.send('h', { sid, id, m: { key, ...m } }); await Promise.race([got, new Promise(r => setTimeout(r, sent ? 2500 : 300))]) }
+    waitFor.delete(id); return answer || null
+  }
+  const beat = setInterval(async () => {
+    if (!joined || document.hidden) return
+    const r = await ask({ op: 'read', rev }, 3500); if (r && !r.error && !r.same) onView(r)
+    if (joined && Date.now() - heard > 16000) onState('wait')
+  }, 7000)
+  return {
+    async call(m) {
+      const r = await ask(m, m.op === 'join' ? 15000 : 9000)
+      if (!r) return { error: m.op === 'join' ? '방을 찾지 못했어요. 코드가 맞는지, 방장이 화면을 켜 두었는지 확인해 주세요.' : '방장의 답이 늦어요. 잠시 후 다시 눌러 주세요.' }
+      if (m.op === 'join' && !r.error) joined = true
+      return r
+    },
+    wake() { line?.wake(); if (joined) ask({ op: 'join' }).then(r => { if (r && !r.error) onView(r) }) },
+    close() { dead = true; clearInterval(beat); setTimeout(() => line?.close(), 300) }
+  }
+}
+
+// art.js
+// 직접 그린 도형 그림. 앱과 인쇄물이 함께 씁니다.
+const COL = ['#e4702f', '#4a7fb5', '#c8527a', '#4f8f4a']
+const HEAD = [
+  '<path d="M12 14 26 30H60L74 14l4 34Q70 78 43 82 16 78 8 48z" fill="#e4702f"/><path d="M10 50q14 4 22 14 5 8 11 18Q16 78 10 50zM76 50q-14 4-22 14-5 8-11 18 27-4 33-32z" fill="#fff"/><circle cx="29" cy="47" r="4.5" fill="#14262b"/><circle cx="57" cy="47" r="4.5" fill="#14262b"/><ellipse cx="43" cy="76" rx="6" ry="4.5" fill="#14262b"/>',
+  '<circle cx="17" cy="24" r="12" fill="#6f8796"/><circle cx="69" cy="24" r="12" fill="#6f8796"/><path d="M8 48Q10 18 43 18t35 30q-4 32-35 34Q12 80 8 48z" fill="#9fb3bf"/><path d="M9 44q16-10 32 4-4 20-20 17Q10 60 9 44zM77 44q-16-10-32 4 4 20 20 17 11-5 12-21z" fill="#26404a"/><circle cx="27" cy="51" r="5" fill="#fff"/><circle cx="59" cy="51" r="5" fill="#fff"/><ellipse cx="43" cy="68" rx="6" ry="4.5" fill="#14262b"/>',
+  '<path d="M12 10 32 24H54L74 10l4 38q-4 32-35 34Q12 80 8 48z" fill="#f3e3d3"/><path d="M12 10 32 24q-16 4-22 16zM43 21h11L74 10l3 32q-18 2-34-21z" fill="#c8527a"/><ellipse cx="28" cy="48" rx="5" ry="6.5" fill="#14262b"/><ellipse cx="58" cy="48" rx="5" ry="6.5" fill="#14262b"/><path d="M38 61h10l-5 5zM43 66v4m-8-1q4 6 8 1 4 5 8-1" fill="#14262b" stroke="#14262b" stroke-width="2"/>',
+  '<circle cx="43" cy="46" r="36" fill="#1d3238"/><path d="M12 58q12-14 31-2 19-12 31 2-8 24-31 25-23-1-31-25z" fill="#fff"/><circle cx="28" cy="42" r="8" fill="#fff"/><circle cx="58" cy="42" r="8" fill="#fff"/><circle cx="29" cy="42" r="4" fill="#14262b"/><circle cx="57" cy="42" r="4" fill="#14262b"/><path d="M35 50h16l-8 27z" fill="#51666d"/>']
+const head = (id, cls = 'hd') => `<svg class="${cls}" viewBox="0 0 86 90" aria-hidden="true">${HEAD[id]}</svg>`
+const GEM = '<path d="M12 10h26l10 14-23 24L2 24z" fill="#3fc1d6"/><path d="M12 10 18 24 25 48 2 24zM38 10 32 24 25 48 48 24z" fill="#1f93ab"/><path d="M12 10h26l-6 14H18z" fill="#a6ebf4"/>'
+const BELL = '<path d="M9 36q5-4 5-15 0-12 11-12t11 12q0 11 5 15z" fill="#e02f3c"/><path d="M7 36h36v5H7z" fill="#a81824"/><circle cx="25" cy="44" r="4" fill="#a81824"/><path d="M8 7Q3 12 3 20M42 7q5 5 5 13" fill="none" stroke="#e02f3c" stroke-width="3.5" stroke-linecap="round"/>'
+const NONE = '<path d="M5 5h40M5 5v40M5 5l32 32M5 24q10 0 13-6 6-3 6-13M5 38q17-2 22-11 9-5 11-22" fill="none" stroke="#7c8f92" stroke-width="2"/><circle cx="34" cy="39" r="4.5" fill="#7c8f92"/><path d="M27 35l4 3m-5 3h4m11-6-4 3m5 3h-4" stroke="#7c8f92" stroke-width="1.8"/>'
+const pic = (v, cls = 'pic') => `<svg class="${cls}" viewBox="0 0 50 50" role="img" aria-label="${{ G: '보석', R: '경보', E: '빈 서랍' }[v]}">${{ G: GEM, R: BELL, E: NONE }[v]}</svg>`
+// 표지: 서랍장 하나. 가운데 서랍만 살짝 열려 붉은 빛이 샙니다.
+function cover(cls = 'cv') {
+  const d = (x, y, c, n) => `<g transform="translate(${x} ${y})"><rect width="84" height="58" rx="6" fill="${c}"/><rect x="7" y="7" width="70" height="44" rx="4" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5"/><circle cx="42" cy="36" r="6" fill="#ffe08a"/><text x="42" y="24" text-anchor="middle" font-size="15" fill="#fff" font-family="Do Hyeon">${n}</text></g>`
+  return `<svg class="${cls}" viewBox="0 0 320 262" aria-hidden="true"><rect x="16" y="54" width="288" height="196" rx="12" fill="#7a3f22"/><rect x="26" y="64" width="268" height="176" rx="6" fill="#55290f"/><path d="M40 250h22v12H40zM258 250h22v12h-22z" fill="#55290f"/>
+  ${d(31, 69, COL[0], 1)}${d(118, 69, COL[1], 2)}${d(205, 69, COL[2], 3)}${d(31, 178, COL[3], 4)}${d(205, 178, COL[0], 5)}
+  <path d="M112 130h96l22 50H90z" fill="#2a0c08"/><path d="M118 134h84l14 36H104z" fill="#e02f3c" opacity=".35"/><g transform="translate(135 122)">${BELL}</g><rect x="84" y="172" width="152" height="60" rx="7" fill="#f0b429"/><rect x="92" y="180" width="136" height="44" rx="4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/><circle cx="160" cy="203" r="8" fill="#7a3f22"/>
+  <g transform="translate(28 -2) scale(.66)">${HEAD[0]}</g><g transform="translate(98 -2) scale(.66)">${HEAD[1]}</g><g transform="translate(168 -2) scale(.66)">${HEAD[2]}</g><g transform="translate(236 -2) scale(.66)">${HEAD[3]}</g></svg>`
+}
+
+{
+const ONLINE = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)
+const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg'), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')
+const store = { get(k) { try { return JSON.parse(localStorage.getItem('openit.' + k)) } catch { return null } }, set(k, v) { try { v === null ? localStorage.removeItem('openit.' + k) : localStorage.setItem('openit.' + k, JSON.stringify(v)) } catch { } } }
+const bat = s => { const c = s.charCodeAt(s.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 > 0 }, ga = s => s + (bat(s) ? '이' : '가'), neun = s => s + (bat(s) ? '은' : '는'), eul = s => s + (bat(s) ? '을' : '를')
+let mode = null, G = null, V = null, ui = {}, opt = { size: 3, nick: store.get('nick') || '' }, net = {}, timer = 0, link = null
+const KEY = i => 'local-device-seat-000' + i, ig = pic('G', 'ig')
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('')
+const netKey = (n = 'key') => { let k = store.get(n); if (!k) { k = newKey(); store.set(n, k) } return k }
+const nm = i => V.ps[i].nick, face = i => head(V.ps[i].id), col = i => `--c:var(--p${V.ps[i].id})`
+function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3000) }
+function open(html, sticky) { dlg.innerHTML = html; dlg.dataset.sticky = sticky ? 1 : ''; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0 }
+dlg.addEventListener('cancel', e => { if (dlg.dataset.sticky) e.preventDefault() })
+
+// ── 상태
+const secret = v => v.stage === 'hide' || v.stage === 'dare'
+function sync(v) {
+  const tag = v.round + '-' + (v.no ?? 'x'); if (ui.tag !== tag) ui = { tag, seen: 0, lay: null, pick: [], ok: '' }
+  if (ui.step !== v.step || ui.me !== v.me) { ui.step = v.step; ui.sel = null; if (ui.me !== v.me) { ui.lay = null; ui.pick = [] } ui.me = v.me }
+  V = v; render()
+}
+function localView() { if (mode === 'solo') return view(G, KEY(0)); const w = waiting(G).filter(i => !G.ps[i].bot); return view(G, KEY(w.length ? G.ps[w[0]].id : 0)) }
+async function send(m) {
+  const full = { round: V.round, stage: V.stage, no: V.no, t: V.t, ...m }
+  if (mode !== 'net') {
+    try { if (mode === 'pass' && m.op === 'next') { for (const p of G.ps) if (G.stage === 'show' && G.b.no === full.no && !G.b.ready[G.ps.indexOf(p)]) act(G, p.key, full) } else act(G, G.ps[V.me].key, full) } catch (e) { toast(e.message) }
+    store.set('local', G.stage === 'end' ? null : { mode, G }); return sync(localView())
+  }
+  if (ui.busy) return; ui.busy = true; const r = await call(full); ui.busy = false; if (r) { if (r.left) return home(); take(r) }
+}
+async function call(m) { const r = await link?.call(m); if (r?.error) { if (m.op !== 'read') toast(r.error); return null } return r || null }
+function take(r) { if (r.same || r.rev < net.rev) return; net.rev = r.rev; net.code = r.code; sync(r) }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'net') link?.wake() })
+const linkState = st => { net.wait = st !== 'open'; bar() }
+function bar() { let e = $('#link'); if (!e) { e = document.createElement('div'); e.id = 'link'; e.setAttribute('role', 'status'); document.body.append(e) } e.hidden = mode !== 'net' || !net.wait; e.textContent = net.host ? '친구들과 연결하고 있어요…' : '방장과 다시 연결하고 있어요. 방장이 화면을 켜 두어야 해요.' }
+async function hostRoom(code, g) {
+  mode = 'net'; net = { code, rev: -1, host: true, wait: true }; store.set('room', code)
+  link = Host({ code, G: g, key: netKey('hostkey'), onView: v => { if (mode === 'net') take(v) }, onState: linkState, save: x => store.set('hosting', { code, G: x }) })
+  const r = await link.call({ op: 'back' }); take(r); bar(); address(code)
+}
+async function enter(m) {
+  if (!ONLINE) return; opt.nick = $('#nick')?.value.trim() ?? opt.nick; store.set('nick', opt.nick); link?.close(); link = null; V = null; ui = {}
+  if (m.op === 'create') { let g; try { g = create(netKey('hostkey'), { size: opt.size, nick: opt.nick }) } catch (e) { return toast(e.message) } const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join(''); store.set('hosting', { code, G: g }); dlg.close(); return hostRoom(code, g) }
+  if (!/^[A-Z2-9]{6}$/.test(m.code)) return toast('방 코드는 여섯 글자예요.')
+  const mine = store.get('hosting'); if (mine?.code === m.code) { dlg.close(); return hostRoom(m.code, mine.G) }
+  toast('방을 찾고 있어요…'); const my = link = Guest({ code: m.code, key: netKey(), onView: v => { if (mode === 'net' && link === my) take(v) }, onState: linkState, onBye: () => { if (mode === 'net') { store.set('room', null); home(); toast('방장이 방을 닫았어요.') } } })
+  const r = await call({ nick: opt.nick, op: 'join' }); if (!r) { my.close(); if (link === my) link = null; return }
+  if (dlg.open) dlg.close(); mode = 'net'; net = { code: m.code, rev: -1 }; store.set('room', m.code); address(m.code); take(r)
+}
+const address = c => { try { history.replaceState(null, '', '#' + c) } catch { } }
+function startLocal(m) { mode = m; G = create(KEY(0), { size: opt.size, nick: '', id: 0 }); if (m === 'pass') for (let i = 1; i < opt.size; i++) act(G, KEY(i), { op: 'join', id: i }); V = null; ui = {}; act(G, KEY(0), { op: 'start', round: 0, stage: 'lobby' }); sync(localView()) }
+
+// ── 첫 화면
+function home() {
+  clearTimeout(timer); link?.close(); link = null; mode = null; V = null; bar(); if (dlg.open) dlg.close(); try { history.replaceState(null, '', location.pathname + location.search) } catch { }
+  const saved = store.get('local'), room = store.get('room')
+  app.innerHTML = `<main class="home">${cover()}<h1>열어 보시지!</h1><p>진술 세 장. 그중 하나는 거짓말.</p>
+  ${saved ? '<button class="btn go" data-do="resume">하던 판 이어 하기</button>' : ''}<div class="seg" role="group" aria-label="인원">${[2, 3, 4].map(n => `<button data-do="size" data-v="${n}" aria-pressed="${opt.size === n}">${n}명</button>`).join('')}</div>
+  <button class="btn ${saved ? '' : 'go'}" data-do="solo">혼자 AI와 하기</button><button class="btn" data-do="pass">한 기기로 돌려 하기<small>몰래 볼 때만 휴대폰을 넘겨요</small></button>
+  <button class="btn" data-do="online" ${ONLINE ? '' : 'disabled'}>온라인으로 함께<small>${ONLINE ? room ? '하던 방 ' + room + '에 다시 들어가거나 새로 만들기' : '방을 만들어 친구를 초대해요' : '공개 사이트에 올리면 열려요'}</small></button><button class="btn" data-do="rules">놀이 방법</button></main>`
+}
+const onlineForm = (code = store.get('room') || '') => open(`<h2>온라인으로 함께</h2><label class="field">내 별명<input id="nick" maxlength="8" value="${esc(opt.nick)}" placeholder="비워 두면 동물 이름"></label><button class="btn go" data-do="make">${opt.size}인 방 만들기</button><label class="field" style="margin-top:16px">방 코드<input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(code)}"></label><button class="btn go" data-do="join">이 방에 들어가기</button><button class="btn" data-do="close">닫기</button>`)
+const rules = () => open(`<h2>놀이 방법</h2><p>보석 10개로 시작해, 세 사건이 끝났을 때 보석이 가장 많은 사람이 이겨요.</p>
+  <h3>1. 숨기기</h3><p>서랍 다섯 칸에 보석 2장, 경보 2장, 빈 서랍 1장을 몰래 놓아요. 받은 진술 4장 가운데 3장을 공개해요. <b>둘은 참, 하나는 거짓말</b>이어야 해요.</p>
+  <h3>2. 털기</h3><p>돌아가며 세 번씩 차례가 와요. 차례에는 하나만 해요.</p><ul><li><b>서랍 열기</b> 다른 사람의 서랍을 가리켜요.</li><li><b>거짓말 지목</b> 거짓말 같은 진술을 짚어요. 맞히면 1개 받고, 틀리면 1개 줘요.</li></ul>
+  <div class="leg">${pic('G')}<p>주인에게 1개 받아요.</p>${pic('R')}<p>주인에게 1개 줘요.</p>${pic('E')}<p>아무 일도 없어요.</p></div>
+  <h3>열어 보시지!</h3><p>누가 내 서랍을 가리키면, 사건마다 한 번 도발할 수 있어요. 판돈이 <b>2개</b>가 돼요. 탐정은 그래도 열거나, 물러설 수 있어요. 물러서면 서랍은 닫힌 채 차례가 끝나요.</p>
+  <h3>3. 다음 사건</h3><p>모두 공개하고 새로 숨겨요. <b>마지막 세 번째 사건은 오가는 보석이 두 배</b>예요. 줄 보석이 모자라면 있는 만큼만 줘요.</p><button class="btn go" data-do="close">알겠어요</button>`)
+
+// ── 기록을 차례로 되짚어 화면 상태를 만듭니다.
+function replay(n) {
+  const st = { gems: [...V.base], open: V.s.map(() => [0, 0, 0, 0, 0]), known: V.s.map(() => [0, 0, 0]), dare: V.s.map(() => 1), pt: null, diff: null, last: null }
+  for (const e of V.log.slice(0, n)) {
+    st.diff = null; st.last = e; let f, t
+    if (e.k === 'point') { st.pt = e; continue } if (e.k === 'dare') { st.dare[e.q] = 0; continue } st.pt = null; if (e.k === 'back') continue
+    if (e.k === 'open') { st.open[e.q][e.i] = e.v; if (e.v === 'G') [f, t] = [e.q, e.a]; else if (e.v === 'R') [f, t] = [e.a, e.q] } else { if (e.ok) { st.known[e.q] = [0, 1, 2].map(j => j === e.i ? 'F' : 'T');[f, t] = [e.q, e.a] } else { st.known[e.q][e.i] = 'T';[f, t] = [e.a, e.q] } }
+    if (f !== undefined) { st.gems[f] -= e.n; st.gems[t] += e.n; if (e.n) st.diff = { [f]: -e.n, [t]: e.n } }
+  }
+  return st
+}
+function tell(e) {
+  const A = nm(e.a), Q = nm(e.q)
+  if (e.k === 'point') return [`${ga(A)} ${Q}의 ${e.i + 1}번을 가리켰어요`, '']
+  if (e.k === 'dare') return ['열어 보시지!', `${Q}의 도발. 걸린 보석은 ${2 * (V.no === 2 ? 2 : 1)}개!`]
+  if (e.k === 'back') return [`${neun(A)} 물러섰어요`, `${Q}의 ${e.i + 1}번은 닫힌 채예요.`]
+  if (e.k === 'lie') return e.ok ? [`거짓말 적발! ${ga(A)} 맞혔어요`, `${Q}에게서 보석 ${e.n}개를 받았어요.`] : [`${A}의 지목이 빗나갔어요`, `그 진술은 참이에요. ${Q}에게 보석 ${e.n}개를 줬어요.`]
+  return e.v === 'G' ? [`${Q}의 ${e.i + 1}번은 보석!`, `${ga(A)} ${e.n}개를 훔쳤어요.`] : e.v === 'R' ? [`따르릉! ${e.i + 1}번은 경보`, `${ga(A)} ${Q}에게 보석 ${e.n}개를 줬어요.`] : [`${Q}의 ${e.i + 1}번은 빈 서랍`, '아무 일도 없었어요.']
+}
+function board(i, st, can, all) {
+  can = can && i !== V.me; const s = V.s[i], me = i === V.me && mode !== 'pass', p = V.ps[i], sel = ui.sel, d = st.diff?.[i], on = !all && i === (st.last && ui.seen < V.log.length ? V.log[ui.seen].a : (V.first + V.t) % V.n)
+  return `<section class="bd ${on ? 'turn' : ''}" style="${col(i)}" data-seat="${i}">${d ? `<span class="fl ${d > 0 ? 'p' : 'm'}">${d > 0 ? '+' : '−'}${Math.abs(d)}</span>` : ''}${p.say >= 0 && !all ? `<span class="say">${SAY[p.say]}</span>` : ''}
+  <div class="top">${face(i)}<b>${esc(nm(i))}${i === V.me && mode !== 'pass' ? ' (나)' : ''}</b>${all ? '' : `<span class="tag ${st.dare[i] ? '' : 'off'}">도발</span>`}<span class="gems num">${ig}${st.gems[i]}</span></div>
+  <div class="dr">${[0, 1, 2, 3, 4].map(j => { const v = st.open[i][j], pt = st.pt?.q === i && st.pt.i === j, sl = sel?.op === 'point' && sel.q === i && sel.i === j, fresh = st.last?.k === 'open' && st.last.q === i && st.last.i === j
+    if (v) return `<div class="d o ${fresh ? 'new' : ''}"><i>${j + 1}</i>${pic(v)}</div>`
+    if (all || me) return `<div class="d mine ${pt ? 'pt' : ''}"><i>${j + 1}</i>${pic(s.lay[j])}</div>`
+    return `<button class="d ${pt ? 'pt' : ''} ${sl ? 'sel' : ''}" data-do="sel" data-op="point" data-q="${i}" data-i="${j}" ${can ? '' : 'disabled'} aria-label="${esc(nm(i))}의 ${j + 1}번 서랍"><span>${j + 1}</span></button>` }).join('')}</div>
+  <div class="cl">${s.claims.map((c, j) => { const k = all ? (s.lie === j ? 'F' : 'T') : st.known[i][j] || (me ? (s.lie === j ? 'F' : 'T') : 0), pub = all || st.known[i][j], sl = sel?.op === 'lie' && sel.q === i && sel.i === j
+    return `<button class="c ${pub ? k : ''} ${sl ? 'sel' : ''}" data-do="sel" data-op="lie" data-q="${i}" data-i="${j}" ${can && !st.known[i][j] && !st.known[i].includes('F') ? '' : 'disabled'}><span>${CLAIMS[c].t}</span>${k ? `<em class="${k}">${k === 'F' ? '거짓' : '참'}</em>` : ''}</button>` }).join('')}</div></section>`
+}
+const caseName = () => `사건 ${V.no + 1}`, top = t => `<header><h2>${caseName()}</h2>${V.no === 2 ? '<span class="x2 num">보석 두 배</span>' : ''}<span class="t">${t}</span><button class="mini" data-do="rules">규칙</button><button class="mini" data-do="menu">메뉴</button></header>`
+
+function render() {
+  clearTimeout(timer); if (V.stage === 'lobby') return lobby()
+  if (V.stage === 'hide') return hiding()
+  const y = scrollY, play = ui.seen < V.log.length, st = replay(ui.seen), e = st.last, w = V.waiting[0]
+  if (play) timer = setTimeout(() => { ui.seen++; render(); follow() }, ui.seen === 0 ? 700 : e.k === 'point' ? 1000 : e.k === 'dare' ? 1500 : 2100)
+  if (!play && (V.stage === 'show' || V.stage === 'end')) { if (!ui.end) { timer = setTimeout(() => { ui.end = 1; render(); scrollTo(0, 0) }, 2000) } else return V.stage === 'end' ? finish(st) : reveal(st) }
+  const mine = !play && !ui.end && V.waiting.includes(V.me), can = mine && V.stage === 'turn', rd = Math.min(3, Math.floor(V.t / V.n) + 1)
+  const orderd = mode === 'pass' ? V.ps.map((_, i) => i) : [...V.ps.map((_, i) => i).filter(i => i !== V.me), V.me]
+  let a = ''
+  if (mine && secret(V) && mode === 'pass' && ui.ok !== V.step + '-' + V.me) return pass(st, orderd)
+  if (V.stage === 'dare' && mine) { const { q, i } = V.pend, v = V.s[q].lay[i]; a = `<div class="act"><h3>${esc(ga(nm(turnNo())))} 내 ${i + 1}번을 노려요</h3><p>${i + 1}번에는 <b class="big">${KIND[v]}</b>${v === 'E' ? '이에요' : v === 'G' ? '이 있어요' : '가 있어요'}. 도발은 이번 사건에 한 번뿐.</p><div class="row"><button class="btn" data-do="dare" data-v="0">그냥 두기</button><button class="btn red" data-do="dare" data-v="1">열어 보시지!<small>판돈 두 배</small></button></div></div>` }
+  else if (V.stage === 'face' && mine) a = `<div class="act shout"><h3>“열어 보시지!”</h3><p>${esc(nm(V.pend.q))}의 ${V.pend.i + 1}번에 보석 ${2 * (V.no === 2 ? 2 : 1)}개가 걸렸어요. 허세일까요?</p><div class="row"><button class="btn" data-do="face" data-v="0">물러서기</button><button class="btn go" data-do="face" data-v="1">연다!</button></div></div>`
+  else if (can) { const s = ui.sel; a = `<div class="act"><h3>${mode === 'pass' ? esc(nm(V.me)) + ' 차례' : '내 차례'}</h3>${s ? `<p>${esc(nm(s.q))}의 ${s.op === 'point' ? `${s.i + 1}번 서랍` : `“${CLAIMS[V.s[s.q].claims[s.i]].t}”`}</p><button class="btn go" data-do="go">${s.op === 'point' ? '이 서랍 가리키기' : '이게 거짓말이다!'}</button>` : `<p>서랍 하나를 가리키거나, 거짓말 같은 진술을 누르세요.</p>`}</div>` }
+  else if (e && (play || ui.seen)) { const [h, p] = tell(e); a = `<div class="act ${e.k === 'dare' ? 'shout' : ''}"><h3>${esc(h)}</h3><p>${esc(p) || '&nbsp;'}${!play && !['show', 'end'].includes(V.stage) ? ` ${esc(nm(w))}${bat(nm(w)) ? '을' : '를'} 기다려요.` : ''}</p>${!play && mode === 'net' && V.stalled && w !== V.me && V.waiting.length ? `<button class="btn" data-do="cover" data-v="${V.ps[w].id}">AI에게 맡기기</button>` : ''}</div>` }
+  else a = `<div class="act"><h3>모두 숨겼어요</h3><p>${esc(nm(V.first))}부터 시작해요.</p></div>`
+  if (mode === 'net') a = a.replace(/<\/div>$/, `<div class="talk">${SAY.map((s, i) => `<button data-do="say" data-v="${i}">${s}</button>`).join('')}</div></div>`)
+  app.innerHTML = top(`${rd}바퀴째 / 3`) + orderd.map(i => board(i, st, can)).join('') + a; scrollTo(0, y)
+  if (mine && ui.fol !== V.step) { ui.fol = V.step; if (V.pend) follow(V.pend.q); else if (can) scrollTo({ top: 0, behavior: 'smooth' }) }
+}
+const turnNo = () => (V.first + V.t) % V.n
+function follow(q) { const e = V.log[ui.seen - 1]; q ??= e?.q; const el = $(`[data-seat="${q}"]`); if (!el) return; const r = el.getBoundingClientRect(), bot = innerHeight - ($('.act')?.offsetHeight || 0); if (r.top < 0 || r.bottom > bot) scrollTo({ top: scrollY + r.top - 16, behavior: 'smooth' }) }
+function pass(st, o) { app.innerHTML = top('') + (st ? o.map(i => board(i, st, false)).join('') : ''); open(`<div style="text-align:center">${face(V.me)}<h2>${esc(nm(V.me))}에게 넘겨 주세요</h2><p>${V.stage === 'hide' ? '혼자만 보면서 서랍을 채울 차례예요.' : '내 서랍이 노려졌어요. 혼자만 보고 정하세요.'}</p><button class="btn go" data-do="ok">받았어요</button></div>`, 1) }
+
+function hiding() {
+  if (!V.waiting.includes(V.me)) { app.innerHTML = top('') + `<div class="hide" style="${col(V.me)}"><h3>다 숨겼어요</h3><p>${V.waiting.map(i => esc(nm(i))).join(', ')}${bat(nm(V.waiting.at(-1))) ? '이' : '가'} 숨기는 중이에요.</p></div>${V.stalled && V.waiting.length && mode === 'net' ? `<div class="act"><button class="btn" data-do="cover" data-v="${V.ps[V.waiting[0]].id}">${esc(nm(V.waiting[0]))} 대신 AI에게 맡기기</button></div>` : ''}`; return }
+  if (mode === 'pass' && ui.ok !== V.step + '-' + V.me) return pass()
+  const s = V.s[V.me]; if (!ui.lay) { ui.lay = [...'GRERG'].sort(() => Math.random() - .5); ui.pick = []; ui.sw = null }
+  const lay = ui.lay.join(''), tf = s.hand.map(c => CLAIMS[c].f(lay)), t = ui.pick.filter(c => tf[s.hand.indexOf(c)]).length, f = ui.pick.length - t, ok = t === 2 && f === 1
+  app.innerHTML = top('') + `<div class="hide" style="${col(V.me)}"><h3>${mode === 'pass' ? esc(nm(V.me)) + ', ' : ''}서랍을 채우세요</h3><p>두 칸을 차례로 누르면 자리가 바뀌어요.</p>
+  <div class="dr">${ui.lay.map((v, i) => `<button class="d mine ${ui.sw === i ? 'sel' : ''}" data-do="swap" data-i="${i}" aria-label="${i + 1}번 ${KIND[v]}"><i>${i + 1}</i>${pic(v)}</button>`).join('')}</div>
+  <h3>진술 세 장을 고르세요</h3><p>참 둘, 거짓말 하나. 다른 사람에게는 어느 것이 거짓인지 보이지 않아요.</p>
+  ${s.hand.map((c, i) => `<button class="c ${tf[i] ? 'T' : 'F'}" aria-pressed="${ui.pick.includes(c)}" data-do="pick" data-c="${c}"><span class="ck">${ui.pick.includes(c) ? '✓' : ''}</span><span>${CLAIMS[c].t}</span><em>${tf[i] ? '참' : '거짓'}</em></button>`).join('')}</div>
+  <div class="act"><p>고른 진술: 참 ${t}장, 거짓 ${f}장</p><div class="row"><button class="btn" data-do="auto">알아서 놓기</button><button class="btn go" data-do="hide" ${ok ? '' : 'disabled'}>다 숨겼어요</button></div></div>`
+}
+function reveal(st) {
+  app.innerHTML = top('서랍 공개') + V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('') + `<div class="act">${V.no === 1 ? '<p>다음은 마지막 사건. 오가는 보석이 두 배예요.</p>' : ''}<button class="btn go" data-do="next" ${V.waiting.includes(V.me) ? '' : 'disabled'}>${V.waiting.includes(V.me) ? '다음 사건으로' : '친구를 기다리고 있어요'}</button></div>`
+}
+function finish(st) {
+  const m = Math.max(...V.gems), o = V.ps.map((_, i) => i).sort((a, b) => V.gems[b] - V.gems[a]), w = o.filter(i => V.gems[i] === m)
+  app.innerHTML = top('') + `<div class="hide" style="${col(w[0])}"><div style="text-align:center">${w.map(i => face(i)).join('')}<h3 style="font-size:28px">${w.map(i => esc(nm(i))).join(', ')} 승리!</h3></div><table><tr><th></th><th>시작</th>${V.past.map((_, k) => `<th>사건 ${k + 1}</th>`).join('')}</tr>${o.map(i => `<tr class="${V.gems[i] === m ? 'win' : ''}"><td>${face(i)}${esc(nm(i))}</td><td>10</td>${V.past.map((p, k) => `<td class="${k === 2 ? 'num' : ''}">${p[i]}</td>`).join('')}</tr>`).join('')}</table></div>${V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('')}<div class="act"><div class="row"><button class="btn" data-do="home">처음으로</button>${mode !== 'net' || V.host === V.me ? '<button class="btn go" data-do="start">한 판 더</button>' : '<button class="btn" disabled>방장을 기다려요</button>'}</div></div>`
+}
+function lobby() {
+  app.innerHTML = `<main class="home"><h1 style="font-size:44px">방 ${V.code}</h1><p>코드를 알려 주거나 주소를 보내세요.</p><button class="btn go" data-do="share">초대 주소 보내기</button>${Array.from({ length: V.size }, (_, i) => V.ps[i] ? `<div class="bd" style="margin:0;${col(i)}"><div class="top">${face(i)}<b>${esc(nm(i))}</b></div></div>` : '<div class="bd" style="margin:0;--c:#9db3b1"><div class="top"><b>빈자리</b></div></div>').join('')}
+  ${V.host === V.me ? `<button class="btn go" data-do="start">시작하기${V.ps.length < V.size ? '<small>빈자리는 AI가 맡아요</small>' : ''}</button><p>방장은 끝날 때까지 이 화면을 켜 두세요.</p>` : '<p>방장이 시작하면 바로 열려요.</p>'}<button class="btn" data-do="leave">나가기</button></main>`
+}
+const DO = {
+  size: d => { opt.size = +d.v; home() }, solo: () => { store.set('local', null); startLocal('solo') }, pass: () => { store.set('local', null); startLocal('pass') }, online: () => onlineForm(), rules, close: () => dlg.close(), home,
+  resume: () => { const s = store.get('local'); mode = s.mode; G = s.G; ui = {}; const v = localView(); ui = { tag: v.round + '-' + (v.no ?? 'x'), seen: v.log?.length || 0, pick: [], lay: null, ok: '', step: v.step, me: v.me }; sync(v) },
+  make: () => enter({ op: 'create' }), join: () => enter({ op: 'join', code: $('#code').value.trim().toUpperCase() }), leave: () => mode === 'net' && !net.host ? send({ op: 'leave' }).then(() => { store.set('room', null); home() }) : home(),
+  share: async () => { const u = location.href; try { if (navigator.share) await navigator.share({ title: '열어 보시지!', url: u }); else { await navigator.clipboard.writeText(u); toast('주소를 복사했어요.') } } catch { } },
+  start: () => send({ op: 'start' }), ok: () => { ui.ok = V.step + '-' + V.me; dlg.close(); render() },
+  menu: () => open(`<h2>메뉴</h2><button class="btn" data-do="rules">놀이 방법</button>${mode === 'net' ? `<button class="btn" data-do="share">초대 주소 보내기 (${V.code})</button>` : ''}<button class="btn" data-do="home">처음 화면으로<small>${mode === 'net' ? '방 코드로 다시 들어올 수 있어요' : '이어서 할 수 있어요'}</small></button><button class="btn go" data-do="close">계속하기</button>`),
+  swap: d => { const i = +d.i; if (ui.sw == null) ui.sw = i; else { [ui.lay[ui.sw], ui.lay[i]] = [ui.lay[i], ui.lay[ui.sw]]; ui.sw = null } keep() },
+  pick: d => { const c = +d.c; if (ui.pick.includes(c)) ui.pick = ui.pick.filter(x => x !== c); else if (ui.pick.length < 3) ui.pick.push(c); else return toast('세 장까지예요. 하나를 빼고 고르세요.'); keep() },
+  auto: () => { const w = aiHide(V.s[V.me].hand); ui.lay = [...w.lay]; ui.pick = [...w.claims]; ui.sw = null; keep() }, hide: () => send({ op: 'hide', claims: ui.pick, lay: ui.lay.join('') }),
+  sel: d => { ui.sel = { op: d.op, q: +d.q, i: +d.i }; render() }, go: () => send({ op: ui.sel.op, q: ui.sel.q, i: ui.sel.i }), dare: d => send({ op: 'dare', yes: d.v === '1' }), face: d => send({ op: 'face', yes: d.v === '1' }), next: () => send({ op: 'next' }), say: d => send({ op: 'say', say: +d.v }), cover: d => send({ op: 'cover', id: +d.v })
+}
+const keep = () => { const y = scrollY; hiding(); scrollTo(0, y) }
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do]?.(b.dataset, b) })
+const invite = location.hash.slice(1).toUpperCase(); home()
+if (ONLINE && /^[A-Z2-9]{6}$/.test(invite)) onlineForm(invite)
+}
+</script>
+</body>
+</html>
