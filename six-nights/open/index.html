@@ -463,7 +463,7 @@ function home() {
   <button class="btn" data-do="online" ${ONLINE ? '' : 'disabled'}>온라인으로 함께<small>${ONLINE ? room ? '하던 방 ' + room + '에 다시 들어가거나 새로 만들기' : '방을 만들어 친구를 초대해요' : '공개 사이트에 올리면 열려요'}</small></button><button class="btn" data-do="rules">놀이 방법</button></main>`
 }
 const onlineForm = (code = store.get('room') || '') => open(`<h2>온라인으로 함께</h2><label class="field">내 별명<input id="nick" maxlength="8" value="${esc(opt.nick)}" placeholder="비워 두면 동물 이름"></label><button class="btn go" data-do="make">${opt.size}인 방 만들기</button><label class="field" style="margin-top:16px">방 코드<input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(code)}"></label><button class="btn go" data-do="join">이 방에 들어가기</button><button class="btn" data-do="close">닫기</button>`)
-const rules = () => open(`<h2>놀이 방법</h2><p>보석 10개로 시작해, 세 사건이 끝났을 때 보석이 가장 많은 사람이 이겨요.</p>
+const rules = () => open(`<h2>놀이 방법</h2><p>보석 10개로 시작해요. 한 라운드를 ‘사건’이라고 불러요. 사건 세 번이 끝났을 때 보석이 가장 많은 사람이 이겨요.</p>
   <h3>1. 숨기기</h3><p>진술 4장을 무작위로 받아요. 거기에 맞춰 보석 2장, 경보 2장, 빈 서랍 1장을 서랍 다섯 칸에 몰래 놓고, 진술 3장을 골라 공개해요. <b>둘은 참, 하나는 거짓말</b>이어야 해요.</p>
   <h3>2. 털기</h3><p>돌아가며 세 번씩 차례가 와요. 차례에는 하나만 해요. 거짓말이 다 밝혀져도 세 번씩 끝날 때까지 계속해요.</p><ul><li><b>서랍 열기:</b> 다른 사람의 서랍 하나를 가리켜요.</li><li><b>거짓말 지목:</b> 거짓말 같은 진술을 짚어요. 맞히면 주인에게 보석 1개를 받고, 틀리면 1개를 줘요.</li></ul>
   <div class="leg">${pic('G')}<p>주인에게 보석 1개를 받아요.</p>${pic('R')}<p>주인에게 보석 1개를 줘요.</p>${pic('E')}<p>아무 일도 없어요.</p></div>
