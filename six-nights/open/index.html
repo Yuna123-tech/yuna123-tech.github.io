@@ -48,7 +48,7 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;color:#fff}h
 /* 숨기기 */
 .hide{background:#fff;margin:0 8px 9px;border-radius:12px;padding:12px;border-top:6px solid var(--c)}.hide h3{font-size:21px}.hide p{font-size:15px;color:var(--soft)}.hide .d{height:74px}.hide .dr{margin:10px 0 14px}
 .hide .c{border:2px solid #c4cfce;min-height:46px;margin-top:6px}.hide .c[aria-pressed=true]{border-color:var(--ink);background:#fff4cf}.hide .c .ck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font:16px 'Do Hyeon'}
-dialog{border:0;border-radius:14px;padding:20px 18px;max-width:min(540px,94vw);width:100%;color:var(--ink);max-height:88dvh;overflow:auto}dialog::backdrop{background:rgba(4,24,26,.72)}dialog h2{font-size:28px;margin-bottom:6px}dialog h3{font-size:20px;margin:14px 0 2px}dialog ul{padding-left:1.2em;margin:4px 0}dialog .btn{margin-top:11px}dialog .hd{width:120px;height:120px;display:block;margin:4px auto}
+dialog{border:0;border-radius:14px;padding:20px 18px;max-width:min(540px,94vw);width:100%;color:var(--ink);max-height:88dvh;overflow:auto}dialog::backdrop{background:rgba(4,24,26,.72)}dialog h2{font-size:28px;margin-bottom:6px}dialog h3{font-size:20px;margin:14px 0 2px}dialog ul{padding-left:1.2em;margin:4px 0}dialog .btn{margin-top:11px}dialog video{display:block;width:100%;aspect-ratio:4/5;max-height:62dvh;background:#01434a;border-radius:10px}dialog .cap{text-align:center;font-size:15px;color:var(--soft);margin-top:6px}dialog .hd{width:120px;height:120px;display:block;margin:4px auto}
 .leg{display:grid;grid-template-columns:52px 1fr;gap:6px 10px;align-items:center}.leg .pic{width:50px;height:50px}
 table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:7px 4px;border-bottom:1px solid #d4dddc;text-align:center;font-weight:400}td:first-child,th:first-child{text-align:left}th{white-space:nowrap;font-size:15px}td .hd{width:32px;height:32px;vertical-align:middle;margin-right:5px}tr.win{background:#fff4cf}td.num{font-size:21px}
 #link{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;text-align:center;padding:6px 12px;font-size:14px;z-index:19}
@@ -413,6 +413,7 @@ const netKey = (n = 'key') => { let k = store.get(n); if (!k) { k = newKey(); st
 const nm = i => V.ps[i].nick, face = i => head(V.ps[i].id), col = i => `--c:var(--p${V.ps[i].id})`
 function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3000) }
 function open(html, sticky) { dlg.innerHTML = html; dlg.dataset.sticky = sticky ? 1 : ''; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0 }
+dlg.addEventListener('close', () => dlg.querySelector('video')?.pause())
 dlg.addEventListener('cancel', e => { if (dlg.dataset.sticky) e.preventDefault() })
 
 // ── 상태
@@ -460,10 +461,11 @@ function home() {
   app.innerHTML = `<main class="home"><h1>열어 보시지!</h1><p>진술 세 장. 그중 하나는 거짓말.</p><div class="im cover" role="img" aria-label="서랍장을 둘러싸고 서로 눈치를 보는 여우, 너구리, 고양이, 까치"></div>
   ${saved ? '<button class="btn go" data-do="resume">하던 판 이어 하기</button>' : ''}<div class="seg" role="group" aria-label="인원">${[2, 3, 4].map(n => `<button data-do="size" data-v="${n}" aria-pressed="${opt.size === n}">${n}명</button>`).join('')}</div>
   <button class="btn ${saved ? '' : 'go'}" data-do="solo">혼자 AI와 하기</button><button class="btn" data-do="pass">한 기기로 돌려 하기<small>몰래 볼 때만 휴대폰을 넘겨요</small></button>
-  <button class="btn" data-do="online" ${ONLINE ? '' : 'disabled'}>온라인으로 함께<small>${ONLINE ? room ? '하던 방 ' + room + '에 다시 들어가거나 새로 만들기' : '방을 만들어 친구를 초대해요' : '공개 사이트에 올리면 열려요'}</small></button><button class="btn" data-do="rules">놀이 방법</button></main>`
+  <button class="btn" data-do="online" ${ONLINE ? '' : 'disabled'}>온라인으로 함께<small>${ONLINE ? room ? '하던 방 ' + room + '에 다시 들어가거나 새로 만들기' : '방을 만들어 친구를 초대해요' : '공개 사이트에 올리면 열려요'}</small></button><div class="row"><button class="btn" data-do="film">▶ 영상 보기</button><button class="btn" data-do="rules">놀이 방법</button></div></main>`
 }
 const onlineForm = (code = store.get('room') || '') => open(`<h2>온라인으로 함께</h2><label class="field">내 별명<input id="nick" maxlength="8" value="${esc(opt.nick)}" placeholder="비워 두면 동물 이름"></label><button class="btn go" data-do="make">${opt.size}인 방 만들기</button><label class="field" style="margin-top:16px">방 코드<input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(code)}"></label><button class="btn go" data-do="join">이 방에 들어가기</button><button class="btn" data-do="close">닫기</button>`)
-const rules = () => open(`<h2>놀이 방법</h2><p>보석 10개로 시작해요. 한 라운드를 ‘사건’이라고 불러요. 사건 세 번이 끝났을 때 보석이 가장 많은 사람이 이겨요.</p>
+const film = () => open(`<h2>영상으로 배우기</h2><video controls playsinline preload="metadata" poster="rules.jpg" src="rules.mp4" aria-label="놀이 방법 영상. 모든 설명이 화면에 글자로 나옵니다."></video><p class="cap">약 1분 40초. 소리 없이 봐도 돼요.</p><button class="btn" data-do="rules">글로 읽기</button><button class="btn go" data-do="close">닫기</button>`)
+const rules = () => open(`<h2>놀이 방법</h2><button class="btn" data-do="film" style="margin:4px 0 12px">▶ 영상으로 보기</button><p>보석 10개로 시작해요. 한 라운드를 ‘사건’이라고 불러요. 사건 세 번이 끝났을 때 보석이 가장 많은 사람이 이겨요.</p>
   <h3>1. 숨기기</h3><p>진술 4장을 무작위로 받아요. 거기에 맞춰 보석 2장, 경보 2장, 빈 서랍 1장을 서랍 다섯 칸에 몰래 놓고, 진술 3장을 골라 공개해요. <b>둘은 참, 하나는 거짓말</b>이어야 해요.</p>
   <h3>2. 털기</h3><p>돌아가며 세 번씩 차례가 와요. 차례에는 하나만 해요. 거짓말이 다 밝혀져도 세 번씩 끝날 때까지 계속해요.</p><ul><li><b>서랍 열기:</b> 다른 사람의 서랍 하나를 가리켜요.</li><li><b>거짓말 지목:</b> 거짓말 같은 진술을 짚어요. 맞히면 주인에게 보석 1개를 받고, 틀리면 1개를 줘요.</li></ul>
   <div class="leg">${pic('G')}<p>주인에게 보석 1개를 받아요.</p>${pic('R')}<p>주인에게 보석 1개를 줘요.</p>${pic('E')}<p>아무 일도 없어요.</p></div>
@@ -548,7 +550,7 @@ function lobby() {
   ${V.host === V.me ? `<button class="btn go" data-do="start">시작하기${V.ps.length < V.size ? '<small>빈자리는 AI가 맡아요</small>' : ''}</button><p>방장은 끝날 때까지 이 화면을 켜 두세요.</p>` : '<p>방장이 시작하면 바로 열려요.</p>'}<button class="btn" data-do="leave">나가기</button></main>`
 }
 const DO = {
-  size: d => { opt.size = +d.v; home() }, solo: () => { store.set('local', null); startLocal('solo') }, pass: () => { store.set('local', null); startLocal('pass') }, online: () => onlineForm(), rules, close: () => dlg.close(), home,
+  size: d => { opt.size = +d.v; home() }, solo: () => { store.set('local', null); startLocal('solo') }, pass: () => { store.set('local', null); startLocal('pass') }, online: () => onlineForm(), rules, film, close: () => dlg.close(), home,
   resume: () => { const s = store.get('local'); mode = s.mode; G = s.G; ui = {}; const v = localView(); ui = { tag: v.round + '-' + (v.no ?? 'x'), seen: v.log?.length || 0, pick: [], lay: null, ok: '', step: v.step, me: v.me }; sync(v) },
   make: () => enter({ op: 'create' }), join: () => enter({ op: 'join', code: $('#code').value.trim().toUpperCase() }), leave: () => mode === 'net' && !net.host ? send({ op: 'leave' }).then(() => { store.set('room', null); home() }) : home(),
   share: async () => { const u = location.href; try { if (navigator.share) await navigator.share({ title: '열어 보시지!', url: u }); else { await navigator.clipboard.writeText(u); toast('주소를 복사했어요.') } } catch { } },
