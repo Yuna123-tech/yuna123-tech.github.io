@@ -146,7 +146,7 @@ function create(key, { size, nick, id = 0 }) { check(int(size, 2, 4), '2명에�
 function begin(g, now, rnd) {
   const spare = [0, 1, 2, 3].filter(i => !g.ps.some(p => p.id === i)); while (g.ps.length < g.size) g.ps.push(player(spare.shift(), '', ''))
   g.ps.sort((a, b) => a.id - b.id); g.round++; const deck = CLAIMS.map(c => c.id); for (let i = deck.length - 1; i; i--) { const j = Math.floor(rnd() * (i + 1));[deck[i], deck[j]] = [deck[j], deck[i]] }
-  g.b = { n: g.size, no: -1, first: Math.floor(rnd() * g.size), gems: Array(g.size).fill(R.start), deck, past: [] }; deal(g, rnd); g.since = now
+  g.b = { n: g.size, no: -1, first: Math.floor(rnd() * g.size), gems: Array(g.size).fill(R.start), deck, past: [] }; g.b.f0 = g.b.first; deal(g, rnd); g.since = now
 }
 function deal(g, rnd) { // 진술은 36장이라 4명이 사건마다 4장씩 받으면 두 사건 뒤 다시 섞습니다.
   const b = g.b; b.no++; if (b.no) { const f = b.first, gap = i => (i - f - 1 + b.n) % b.n, m = Math.max(...b.gems); b.first = b.gems.map((_, i) => i).filter(i => b.gems[i] === m).sort((x, y) => gap(x) - gap(y))[0] } // 보석이 가장 많은 사람이 선. 같으면 지난 선의 왼쪽에 가까운 사람
@@ -155,6 +155,8 @@ function deal(g, rnd) { // 진술은 36장이라 4명이 사건마다 4장씩 �
   b.s = g.ps.map(() => { let hand = b.deck.splice(0, R.hand); while (!playable(hand)) hand = [...hand.slice(1), b.deck.shift()]; return { hand, claims: null, lay: null, open: [0, 0, 0, 0, 0], known: [0, 0, 0], dare: 1 } })
   g.stage = 'hide'; g.ps.forEach(p => p.say = -1)
 }
+// 우승자. 3·4명이면 동점일 때 첫 사건의 선이 이깁니다(가장 불리한 자리의 보상). 그 밖의 동점은 함께 이깁니다.
+function winners(gems, f0) { const m = Math.max(...gems), w = gems.flatMap((x, i) => x === m ? [i] : []); return gems.length > 2 && w.includes(f0) ? [f0] : w }
 const turn = b => (b.first + b.t) % b.n
 function waiting(g) {
   const b = g.b
@@ -238,7 +240,7 @@ function view(g, key, now = Date.now()) {
   const me = g.ps.findIndex(p => p.key && p.key === key), b = g.b, h = host(g), all = g.stage === 'show' || g.stage === 'end'
   const v = { size: g.size, round: g.round, stage: g.stage, step: g.step, me, host: h ? g.ps.indexOf(h) : -1, stalled: now - g.since >= STALL, ps: g.ps.map(({ id, nick, bot, away, say }) => ({ id, nick, bot, away, say })), waiting: waiting(g) }
   if (!b) return v
-  return Object.assign(v, { n: b.n, no: b.no, t: b.t, first: b.first, base: b.base, gems: b.gems, past: b.past, log: b.log, pend: b.pend, ready: b.ready,
+  return Object.assign(v, { n: b.n, no: b.no, t: b.t, first: b.first, f0: b.f0, base: b.base, gems: b.gems, past: b.past, log: b.log, pend: b.pend, ready: b.ready,
     s: b.s.map((s, i) => ({ placed: !!s.lay, claims: g.stage === 'hide' && i !== me ? null : s.claims, open: s.open, known: s.known, dare: s.dare, lay: all || i === me ? s.lay : null, lie: s.lay && (all || i === me) ? lies(s.lay, s.claims)[0] : null, hand: i === me ? s.hand : null })) })
 }
 
@@ -464,13 +466,13 @@ function home() {
   <button class="btn" data-do="online" ${ONLINE ? '' : 'disabled'}>온라인으로 함께<small>${ONLINE ? room ? '하던 방 ' + room + '에 다시 들어가거나 새로 만들기' : '방을 만들어 친구를 초대해요' : '공개 사이트에 올리면 열려요'}</small></button><div class="row"><button class="btn" data-do="film">▶ 영상 보기</button><button class="btn" data-do="rules">놀이 방법</button></div></main>`
 }
 const onlineForm = (code = store.get('room') || '') => open(`<h2>온라인으로 함께</h2><label class="field">내 별명<input id="nick" maxlength="8" value="${esc(opt.nick)}" placeholder="비워 두면 동물 이름"></label><button class="btn go" data-do="make">${opt.size}인 방 만들기</button><label class="field" style="margin-top:16px">방 코드<input id="code" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(code)}"></label><button class="btn go" data-do="join">이 방에 들어가기</button><button class="btn" data-do="close">닫기</button>`)
-const film = () => open(`<h2>영상으로 배우기</h2><video controls playsinline preload="metadata" poster="rules.jpg" src="rules.mp4" aria-label="놀이 방법 영상. 모든 설명이 화면에 글자로 나옵니다."></video><p class="cap">약 1분 40초. 소리 없이 봐도 돼요.</p><button class="btn" data-do="rules">글로 읽기</button><button class="btn go" data-do="close">닫기</button>`)
+const film = () => open(`<h2>영상으로 배우기</h2><video controls playsinline preload="metadata" poster="rules.jpg" src="rules.mp4" aria-label="놀이 방법 영상. 모든 설명이 화면에 글자로 나옵니다."></video><p class="cap">약 2분. 소리 없이 봐도 돼요.</p><button class="btn" data-do="rules">글로 읽기</button><button class="btn go" data-do="close">닫기</button>`)
 const rules = () => open(`<h2>놀이 방법</h2><button class="btn" data-do="film" style="margin:4px 0 12px">▶ 영상으로 보기</button><p>보석 10개로 시작해요. 한 라운드를 ‘사건’이라고 불러요. 사건 세 번이 끝났을 때 보석이 가장 많은 사람이 이겨요.</p>
-  <h3>1. 숨기기</h3><p>진술 4장을 무작위로 받아요. 그 진술에 맞춰 보석 2장, 경보 2장, 빈 서랍 1장을 서랍 다섯 칸에 몰래 놓고, 진술 3장을 골라 공개해요. 4장을 다 맞출 필요는 없어요. <b>둘은 참, 하나는 거짓말</b>이어야 해요.</p>
+  <h3>1. 숨기기</h3><p>진술 4장을 무작위로 받아요. 그 진술에 맞춰 보석 2장, 경보 2장, 빈 서랍 1장을 서랍 다섯 칸에 몰래 놓고, 진술 3장을 골라 공개해요. 4장을 다 맞출 필요는 없어요. <b>둘은 참, 하나는 거짓말</b>이어야 해요. 어려우면 아무렇게나 놓고 진술을 따져 보세요. 참이 2장, 거짓이 1장 이상 나오면 되고, 아니면 두 칸을 맞바꾸면 돼요.</p>
   <h3>2. 털기</h3><p>돌아가며 세 번씩 차례가 와요. 차례에는 하나만 해요. 거짓말이 다 밝혀져도 세 번씩 끝날 때까지 계속해요.</p><ul><li><b>서랍 열기:</b> 다른 사람의 서랍 하나를 가리켜요.</li><li><b>거짓말 지목:</b> 거짓말 같은 진술을 짚어요. 맞히면 주인에게 보석 1개를 받고, 틀리면 1개를 줘요.</li></ul>
   <div class="leg">${pic('G')}<p>주인에게 보석 1개를 받아요.</p>${pic('R')}<p>주인에게 보석 1개를 줘요.</p>${pic('E')}<p>아무 일도 없어요.</p></div>
   <h3>열어 보시지!</h3><p>누가 내 서랍을 가리키면 도발할 수 있어요. 사건마다 한 번뿐이에요. 도발하면 그 서랍의 판돈이 <b>2개</b>가 돼요. 상대는 그래도 열거나 물러설 수 있어요. 물러서면 서랍은 닫힌 채로 차례가 끝나요.</p>
-  <h3>3. 다음 사건</h3><p>모두 공개하고 새로 숨겨요. 보석이 가장 많은 사람부터 시작해요. <b>마지막 세 번째 사건은 오가는 보석이 두 배</b>예요. 줄 보석이 모자라면 있는 만큼만 줘요.</p><h3>진술 읽는 법</h3><p>“1번이나 2번에 보석이 있다”는 둘 중 한 곳에만 있어도, 두 곳에 다 있어도 참이에요. “바로 옆”은 붙어 있는 양쪽 칸이고, 한쪽만 맞아도 참이에요.</p><button class="btn go" data-do="close">알겠어요</button>`)
+  <h3>3. 다음 사건</h3><p>모두 공개하고 새로 숨겨요. 보석이 가장 많은 사람부터 시작해요. <b>마지막 세 번째 사건은 오가는 보석이 두 배</b>예요. 줄 보석이 모자라면 있는 만큼만 줘요. 끝났을 때 동점이면 함께 이겨요. 단, 3·4명일 때는 첫 사건을 먼저 시작한 사람이 동점에서 이겨요.</p><h3>진술 읽는 법</h3><p>“1번이나 2번에 보석이 있다”는 둘 중 한 곳에만 있어도, 두 곳에 다 있어도 참이에요. “바로 옆”은 붙어 있는 양쪽 칸이고, 한쪽만 맞아도 참이에요.</p><button class="btn go" data-do="close">알겠어요</button>`)
 
 // ── 기록을 차례로 되짚어 화면 상태를 만듭니다.
 function replay(n) {
@@ -536,14 +538,14 @@ function hiding() {
   <div class="dr">${ui.lay.map((v, i) => `<button class="d mine ${ui.sw === i ? 'sel' : ''}" data-do="swap" data-i="${i}" aria-label="${i + 1}번 ${KIND[v]}"><i>${i + 1}</i>${pic(v)}</button>`).join('')}</div>
   <h3>진술 세 장을 고르세요</h3><p>참 둘, 거짓말 하나. 다른 사람에게는 어느 것이 거짓인지 보이지 않아요.</p>
   ${s.hand.map((c, i) => `<button class="c ${tf[i] ? 'T' : 'F'}" aria-pressed="${ui.pick.includes(c)}" data-do="pick" data-c="${c}"><span class="ck">${ui.pick.includes(c) ? '✓' : ''}</span><span>${CLAIMS[c].t}</span><em>${tf[i] ? '참' : '거짓'}</em></button>`).join('')}</div>
-  <div class="act"><p>고른 진술: 참 ${t}장, 거짓 ${f}장</p><div class="row"><button class="btn" data-do="auto">알아서 놓기</button><button class="btn go" data-do="hide" ${ok ? '' : 'disabled'}>다 숨겼어요</button></div></div>`
+  <div class="act"><p>${ok ? '좋아요! 참 둘, 거짓말 하나예요.' : tf.filter(x => x).length < 2 ? '참이 모자라요. 서랍 두 칸을 맞바꿔 보세요.' : tf.every(x => x) ? '거짓말이 없어요. 서랍 두 칸을 맞바꿔 보세요.' : `참 2장과 거짓 1장을 고르세요. (지금 참 ${t}, 거짓 ${f})`}</p><div class="row"><button class="btn" data-do="auto">알아서 놓기</button><button class="btn go" data-do="hide" ${ok ? '' : 'disabled'}>다 숨겼어요</button></div></div>`
 }
 function reveal(st) {
   app.innerHTML = top('서랍 공개') + V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('') + `<div class="act">${V.no === 1 ? '<p>다음은 마지막 사건이에요. 오가는 보석이 두 배예요.</p>' : ''}<button class="btn go" data-do="next" ${V.waiting.includes(V.me) ? '' : 'disabled'}>${V.waiting.includes(V.me) ? '다음 사건으로' : '친구를 기다리고 있어요'}</button></div>`
 }
 function finish(st) {
-  const m = Math.max(...V.gems), o = V.ps.map((_, i) => i).sort((a, b) => V.gems[b] - V.gems[a]), w = o.filter(i => V.gems[i] === m)
-  app.innerHTML = top('') + `<div class="hide" style="${col(w[0])}"><div class="champ" style="text-align:center">${w.map(i => face(i)).join('')}<h3 style="font-size:28px">${w.map(i => esc(nm(i))).join(', ')} ${w.length > 1 ? '공동 승리!' : '승리!'}</h3></div><table><tr><th></th><th>시작</th>${V.past.map((_, k) => `<th>사건 ${k + 1}</th>`).join('')}</tr>${o.map(i => `<tr class="${V.gems[i] === m ? 'win' : ''}"><td>${face(i)}${esc(nm(i))}</td><td>10</td>${V.past.map((p, k) => `<td class="${k === 2 ? 'num' : ''}">${p[i]}</td>`).join('')}</tr>`).join('')}</table></div>${V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('')}<div class="act"><div class="row"><button class="btn" data-do="home">처음으로</button>${mode !== 'net' || V.host === V.me ? '<button class="btn go" data-do="start">한 판 더</button>' : '<button class="btn" disabled>방장을 기다려요</button>'}</div></div>`
+  const m = Math.max(...V.gems), o = V.ps.map((_, i) => i).sort((a, b) => V.gems[b] - V.gems[a]), w = winners(V.gems, V.f0), tb = V.gems.filter(x => x === m).length > w.length
+  app.innerHTML = top('') + `<div class="hide" style="${col(w[0])}"><div class="champ" style="text-align:center">${w.map(i => face(i)).join('')}<h3 style="font-size:28px">${w.map(i => esc(nm(i))).join(', ')} ${w.length > 1 ? '공동 승리!' : '승리!'}</h3>${tb ? '<p>보석 수가 같아서 첫 사건을 먼저 시작한 사람이 이겨요.</p>' : ''}</div><table><tr><th></th><th>시작</th>${V.past.map((_, k) => `<th>사건 ${k + 1}</th>`).join('')}</tr>${o.map(i => `<tr class="${w.includes(i) ? 'win' : ''}"><td>${face(i)}${esc(nm(i))}</td><td>10</td>${V.past.map((p, k) => `<td class="${k === 2 ? 'num' : ''}">${p[i]}</td>`).join('')}</tr>`).join('')}</table></div>${V.ps.map((_, i) => board(i, { ...st, diff: null, last: null, pt: null }, false, 1)).join('')}<div class="act"><div class="row"><button class="btn" data-do="home">처음으로</button>${mode !== 'net' || V.host === V.me ? '<button class="btn go" data-do="start">한 판 더</button>' : '<button class="btn" disabled>방장을 기다려요</button>'}</div></div>`
 }
 function lobby() {
   app.innerHTML = `<main class="home"><h1 style="font-size:44px">방 ${V.code}</h1><p>코드를 알려 주거나 주소를 보내세요.</p><button class="btn go" data-do="share">초대 주소 보내기</button>${Array.from({ length: V.size }, (_, i) => V.ps[i] ? `<div class="bd" style="margin:0;${col(i)}"><div class="top">${face(i)}<b>${esc(nm(i))}</b></div></div>` : '<div class="bd" style="margin:0;--c:#9db3b1"><div class="top"><b>빈자리</b></div></div>').join('')}
