@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>나를 소개하는 동물 친구 · 개굴쌤</title><meta name="description" content="18가지 질문에 답하고 나를 소개하는 동물 친구 카드를 만들어요. 이름을 묻지 않고 저장하지 않아요."><meta property="og:title" content="나를 소개하는 동물 친구 · 개굴쌤"><meta property="og:description" content="18가지 질문에 답하고 나를 소개하는 동물 친구 카드를 만들어요. 이름을 묻지 않고 저장하지 않아요."><link rel="icon" href="../frog.png">
+<style>:root{color-scheme:light;--ink:#1f3b34;--mute:#4f6f65;--g:#18785c;--g2:#2bb58a;--y:#ffd54a;--r:#d64f38;--bg:#fffaf0;--card:#fff;--hero:#ffe27a}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:4px solid #f0a81f;outline-offset:3px}[data-f]:focus{outline:0}
+.wrap{max-width:720px;margin:auto;padding:0 18px}
+.hero{background:var(--hero);padding:34px 18px 40px;border-radius:0 0 50% 50%/0 0 36px 36px}.hero-in{max-width:720px;margin:auto;display:flex;align-items:center;gap:24px}.hero .art{flex:0 0 210px;width:210px}.art svg,.art img{width:100%;height:auto;display:block}
+h1{font-size:clamp(30px,7.5vw,44px);line-height:1.18;margin:0 0 10px;letter-spacing:-.5px}h2{font-size:22px;line-height:1.35;margin:0 0 10px}h3{font-size:17px;margin:0 0 4px}
+.lead{margin:0 0 18px;font-size:18px}.tiny{font-size:14px;color:var(--mute);margin:10px 0 0}
+.go{display:inline-block;border:0;background:var(--g);color:#fff;font-weight:800;font-size:19px;padding:14px 30px;border-radius:999px;min-height:54px;text-decoration:none;text-align:center}.go.alt{background:var(--y);color:var(--ink)}.go:disabled{opacity:.6}
+.box{background:var(--card);border-radius:24px;padding:20px;margin:16px 0}.box p{margin:0 0 8px}.box ul{margin:0;padding-left:20px}.box li{margin:4px 0}a{color:var(--g);font-weight:700}
+details{background:var(--card);border-radius:20px;padding:14px 20px;margin:16px 0}summary{font-weight:800;min-height:32px;cursor:pointer}
+.quiz{padding-top:26px;padding-bottom:40px}.pond{position:relative;height:16px;border-radius:9px;background:#d3e9e0;margin:44px 24px 10px}.fill{height:100%;border-radius:9px;background:var(--g2)}.hop{position:absolute;bottom:8px;width:56px;margin-left:-28px;animation:hop .45s}@keyframes hop{0%{transform:translate(-18px,0)}50%{transform:translate(-8px,-22px)}100%{transform:none}}
+.cnt{text-align:center;font-weight:800;color:var(--g);margin:0 0 12px}.qcard{background:var(--card);border-radius:30px;padding:28px 22px;text-align:center}.qcard h2{font-size:clamp(22px,5.8vw,28px);min-height:3.9em;display:flex;align-items:center;justify-content:center;margin:0 0 16px}.qcard .sub{margin:-8px 0 16px;color:var(--mute)}
+.opts{display:grid;gap:10px}.op,.pk{width:100%;min-height:58px;border:3px solid #cfe6dd;background:#fff;border-radius:20px;font-weight:800;font-size:18px;padding:10px 16px}@media(hover:hover){.op:hover,.pk:hover{border-color:var(--g2)}}.op.sel,.op[aria-pressed=true]{background:var(--y);border-color:#e0ae12}.o0{background:#dff5ec}
+.picks{display:grid;gap:12px}.pk{text-align:center;line-height:1.4}.back{display:block;margin:16px auto 0;border:0;background:none;color:var(--mute);font-weight:700;min-height:44px;padding:0 16px}
+.res{padding-top:10px;padding-bottom:50px}.rh{background:var(--hero);border-radius:0 0 36px 36px;padding:26px 18px 30px;text-align:center}.rh .art{width:210px;margin:auto}.rh p{margin:4px 0 0}.tag{display:inline-block;background:var(--ink);color:#fff;font-weight:800;border-radius:999px;padding:3px 16px;font-size:16px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.duo>div{border-radius:22px;padding:16px;background:#dff5ec}.duo>.no{background:#ffe9e4}.duo h3{color:var(--g)}.duo .no h3{color:var(--r)}.duo p{margin:0}@media(max-width:430px){.duo{grid-template-columns:1fr}.hero-in{flex-direction:column;text-align:center}}
+.br{display:grid;grid-template-columns:8.2em 1fr 1.6em;gap:10px;align-items:center;font-size:15px;margin:7px 0}.bt{height:16px;border-radius:8px;background:#e4f0eb;overflow:hidden}.bt i{display:block;height:100%;border-radius:8px;background:#9fd6c2}.me{font-weight:800}.me .bt i{background:#f0a81f}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0}.ln{border:3px solid var(--g);background:#fff;color:var(--g);border-radius:999px;min-height:54px;padding:0 24px;font-weight:800}
+.warn{background:#fff6d8;border-radius:22px;padding:16px 20px;margin:16px 0}.warn p{margin:0}
+dialog{border:0;border-radius:28px;padding:20px;max-width:min(440px,92vw);text-align:center;color:var(--ink)}dialog img{width:100%;border-radius:16px;margin:10px 0}dialog p{margin:0}dialog::backdrop{background:rgba(16,40,32,.6)}
+footer{text-align:center;font-size:14px;color:var(--mute);padding:20px 18px 40px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.acts,footer,.np,details{display:none!important}body{background:#fff}.rh,.duo>div,.warn,.bt i,.bt,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}.box,.duo,.warn{break-inside:avoid;margin:8px 0;padding:10px 14px}body{font-size:14px}.rh{padding:12px}.rh .art{width:130px}}
+</style></head><body>
+<main id="app"></main><dialog id="dlg" aria-label="결과 카드"></dialog><noscript><p style="padding:30px">자바스크립트를 켜야 점검할 수 있어요.</p></noscript>
+<script>
+// 직접 그린 동물 친구 9종 (공통 얼굴 + 귀와 무늬)
+const A=(bg,ears,face,extra='',eye='#2b2b2b')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="동물 친구"><circle cx="150" cy="150" r="146" fill="${bg}"/>${ears}${face}<circle cx="112" cy="155" r="12" fill="${eye}"/><circle cx="188" cy="155" r="12" fill="${eye}"/><circle cx="116" cy="151" r="4" fill="#fff"/><circle cx="192" cy="151" r="4" fill="#fff"/><circle cx="88" cy="186" r="14" fill="#ff9c8f" opacity=".55"/><circle cx="212" cy="186" r="14" fill="#ff9c8f" opacity=".55"/>${extra}</svg>`;
+const smile=(y=196)=>`<path d="M132 ${y}q18 20 36 0" fill="none" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>`,nose=(c='#2b2b2b',y=178)=>`<ellipse cx="150" cy="${y}" rx="12" ry="9" fill="${c}"/>`,head=c=>`<ellipse cx="150" cy="168" rx="98" ry="90" fill="${c}"/>`;
+const ANIMAL={
+1:A('#cfe5f7','',`<ellipse cx="150" cy="166" rx="96" ry="100" fill="#33475b"/><path d="M150 128c-20-34-76-18-76 40 0 50 36 82 76 82s76-32 76-82c0-58-56-74-76-40z" fill="#fff"/>`,`<path d="M130 176h40l-20 24z" fill="#ffb02e"/>`),
+2:A('#ffe7c2','',`${head('#f2c48a')}<path d="M70 104c-40 0-44 96-10 110 24 6 30-60 34-96zM230 104c40 0 44 96 10 110-24 6-30-60-34-96z" fill="#b9783f"/><ellipse cx="150" cy="200" rx="44" ry="34" fill="#fff3e0"/>`,nose('#3a2a1e',186)+smile(204)+`<path d="M142 216h16v14q-8 10-16 0z" fill="#ff7d6e"/>`),
+3:A('#fff0b8',`<g fill="#c9742b">${Array(12).fill(0).map((_,i)=>`<circle cx="${150+98*Math.cos(i*Math.PI/6)}" cy="${164+92*Math.sin(i*Math.PI/6)}" r="34"/>`).join('')}</g>`,`<ellipse cx="150" cy="168" rx="86" ry="80" fill="#ffc659"/>`,nose('#7a3f12')+smile()),
+4:A('#e7dcfa',`<path d="M62 150L66 54l66 42zM238 150l-4-96-66 42z" fill="#8d79b8"/><path d="M76 118l4-38 32 22zM224 118l-4-38-32 22z" fill="#ffc2d1"/>`,head('#a794d0'),nose('#ff8aa5')+smile()+`<path d="M52 176l-32-6M52 194l-32 6M248 176l32-6M248 194l32 6" stroke="#5f4f88" stroke-width="5" stroke-linecap="round"/>`),
+5:A('#dfe6d2',`<path d="M70 112L60 50l52 30zM230 112l10-62-52 30z" fill="#7b5b3a"/>`,`${head('#95714a')}<circle cx="110" cy="154" r="42" fill="#fff7e6"/><circle cx="190" cy="154" r="42" fill="#fff7e6"/>`,`<path d="M136 178h28l-14 24z" fill="#ffb02e"/><path d="M118 222q12 12 22 0M160 222q12 12 22 0" stroke="#fff7e6" stroke-width="6" fill="none" stroke-linecap="round"/>`),
+6:A('#ffe3d3',`<path d="M214 262c70-8 74-92 44-140-22-34-62-22-54 10 6 24 30 18 26 50z" fill="#9c5526"/><path d="M226 236c36-14 38-66 20-98" stroke="#e8a873" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M84 120L74 38l46 50zM216 120l10-82-46 50z" fill="#b8642e"/><path d="M90 100l-5-34 20 24zM210 100l5-34-20 24z" fill="#ffd9c2"/>`,`<ellipse cx="150" cy="166" rx="86" ry="84" fill="#cf7a3e"/><path d="M150 84v52M130 88v36M170 88v36" stroke="#8a4a20" stroke-width="9" stroke-linecap="round"/><ellipse cx="108" cy="192" rx="38" ry="32" fill="#fff0e2"/><ellipse cx="192" cy="192" rx="38" ry="32" fill="#fff0e2"/><ellipse cx="150" cy="200" rx="34" ry="30" fill="#fff0e2"/>`,nose('#5a3418')+`<path d="M134 194q16 12 32 0" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linecap="round"/><rect x="142" y="199" width="16" height="15" rx="4" fill="#fff" stroke="#2b2b2b" stroke-width="3"/><ellipse cx="150" cy="260" rx="24" ry="22" fill="#a5672f"/><path d="M122 252q28-26 56 0z" fill="#6b4320"/>`),
+7:A('#d6f3da',`<circle cx="48" cy="160" r="34" fill="#7a4f33"/><circle cx="252" cy="160" r="34" fill="#7a4f33"/><circle cx="48" cy="160" r="18" fill="#f5cfa6"/><circle cx="252" cy="160" r="18" fill="#f5cfa6"/>`,`${head('#8f5d3c')}<path d="M150 122c-30-22-70 2-66 40 2 50 34 78 66 78s64-28 66-78c4-38-36-62-66-40z" fill="#f5cfa6"/>`,`<path d="M114 194q36 42 72 0z" fill="#a8413a"/><circle cx="143" cy="180" r="3.5" fill="#6b4320"/><circle cx="157" cy="180" r="3.5" fill="#6b4320"/>`),
+8:A('#ffdcb8',`<circle cx="76" cy="92" r="32" fill="#f09a35"/><circle cx="224" cy="92" r="32" fill="#f09a35"/><circle cx="76" cy="94" r="16" fill="#fff"/><circle cx="224" cy="94" r="16" fill="#fff"/>`,`${head('#f9a944')}<path d="M150 84v36M126 90l8 26M174 90l-8 26M56 150l28 8M244 150l-28 8M54 192l28-4M246 192l-28-4" stroke="#3b2a1a" stroke-width="10" stroke-linecap="round"/><ellipse cx="150" cy="200" rx="46" ry="32" fill="#fff"/>`,nose('#d9544d',186)+smile(202)),
+9:A('#dce6ee',`<circle cx="62" cy="112" r="46" fill="#8b9aa8"/><circle cx="238" cy="112" r="46" fill="#8b9aa8"/><circle cx="62" cy="114" r="26" fill="#f7d5dc"/><circle cx="238" cy="114" r="26" fill="#f7d5dc"/>`,head('#a9b7c3'),`<ellipse cx="150" cy="182" rx="20" ry="28" fill="#3b4650"/>`+smile(218))};
+const s=(n,name,am,pick,good,up,hard,short)=>({name,am,pick,good,up,hard,short});
+const C={file:'나의동물친구_',frog:'../frog.png',near:0,bonus:1,max:4,
+h1:'나를 소개하는 동물 친구',lead:'나는 어떤 친구일까? 18가지 질문에 답하고 내 카드를 만들어요.',go:'시작하기',meta:'3분이면 끝나요 · 이름은 묻지 않아요 · 답은 저장되지 않아요',
+heroArt:`<div class="art">${ANIMAL[7]}</div>`,
+opts:[['딱 나예요',2],['조금 그래요',1],['나랑 달라요',0]],
+items:[[1,'약속한 규칙은 꼭 지키고 싶어요'],[1,'글씨나 그림이 마음에 안 들면 다시 하고 싶어요'],[2,'친구가 힘들어 보이면 먼저 다가가요'],[2,'“고마워”라는 말을 들으면 힘이 나요'],[3,'목표를 정하고 해내면 정말 신나요'],[3,'발표나 대회에서 잘하고 싶어요'],[4,'남들과 다른 나만의 작품을 만들고 싶어요'],[4,'기쁘거나 슬픈 마음을 크게 느껴요'],[5,'궁금한 게 생기면 끝까지 알아보고 싶어요'],[5,'혼자 조용히 있는 시간이 좋아요'],[6,'새로운 일을 하기 전에 먼저 물어보고 확인해요'],[6,'믿는 친구와 함께 있으면 마음이 편해요'],[7,'재미있는 생각이 떠오르면 바로 해 보고 싶어요'],[7,'하고 싶은 게 아주 많아요'],[8,'하고 싶은 말은 씩씩하게 해요'],[8,'친구가 억울한 일을 당하면 나서서 도와줘요'],[9,'친구들이 다투면 마음이 불편해요'],[9,'친구가 하고 싶은 것에 잘 맞춰 줘요']],
+order:[12,2,8,16,0,6,14,4,10,9,17,5,1,13,7,3,15,11],
+pickQ:'내 마음과 가장 비슷한 말은?',pickSub:'정답은 없어요. 끌리는 걸 골라요.',
+helpQ:'선생님이 이렇게 해 주시면 좋아요',helps:['천천히 기다려 주세요','먼저 말을 걸어 주세요','잘한 점을 말해 주세요','할 일을 차근차근 알려 주세요','혼자 쉴 시간을 주세요','새로운 걸 해 보게 해 주세요'],
+T:{1:s(1,'반듯한 펭귄','펭귄','바르고 멋지게 하고 싶어요',['약속을 잘 지켜요','맡은 일을 꼼꼼하게 해요','무엇이 옳은지 생각해요'],'규칙이 분명할 때','실수했을 때','펭귄'),2:s(2,'다정한 강아지','강아지','친구들에게 사랑받고 싶어요',['친구를 잘 도와줘요','따뜻한 말을 해요','마음을 잘 알아줘요'],'고맙다는 말을 들을 때','내 마음을 몰라줄 때','강아지'),3:s(3,'반짝이는 사자','사자','열심히 해서 인정받고 싶어요',['목표를 향해 힘껏 달려요','발표할 때 빛나요','모둠에 힘을 줘요'],'해낸 일을 알아줄 때','열심히 했는데 잘 안될 때','사자'),4:s(4,'특별한 고양이','고양이','나만의 특별함을 갖고 싶어요',['생각이 새롭고 독특해요','마음을 글과 그림에 담아요','친구 마음을 깊이 느껴요'],'내 생각을 존중해 줄 때','남과 비교당할 때','고양이'),5:s(5,'궁금한 부엉이','부엉이','많이 알고 잘 이해하고 싶어요',['끝까지 알아봐요','차분하게 생각해요','아는 것이 많아요'],'혼자 집중할 때','갑자기 시킬 때','부엉이'),6:s(6,'준비된 다람쥐','다람쥐','믿을 수 있는 사람과 함께하고 싶어요',['미리 준비를 잘해요','약속과 친구를 소중히 해요','조심할 점을 잘 찾아요'],'무엇을 할지 미리 알 때','갑자기 바뀔 때','다람쥐'),7:s(7,'신나는 원숭이','원숭이','재미있고 자유롭게 지내고 싶어요',['모두를 웃게 해요','새로운 생각이 많아요','금방 기운을 차려요'],'새로운 걸 해 볼 때','오래 가만히 있을 때','원숭이'),8:s(8,'용감한 호랑이','호랑이','내 힘으로 씩씩하게 해내고 싶어요',['하고 싶은 말을 분명히 해요','약한 친구 편이 되어 줘요','앞장서서 시작해요'],'스스로 정할 수 있을 때','억울할 때','호랑이'),9:s(9,'평화로운 코알라','코알라','모두와 편안하게 지내고 싶어요',['친구 말을 잘 들어줘요','누구와도 잘 어울려요','느긋하게 기다려 줘요'],'편안한 분위기일 때','친구들이 다툴 때','코알라')},
+intro:`<div class="box"><h2>이렇게 해요</h2><ul><li>맞고 틀린 답은 없어요. 평소의 나를 떠올려요.</li><li>아홉 동물 모두 멋진 친구예요. 더 좋은 동물은 없어요.</li><li>결과가 나랑 다르면 “나는 달라요”라고 말해도 돼요.</li></ul></div><p style="text-align:center"><a href="guide.html">선생님용 수업 안내</a></p><details class="src"><summary>출처와 한계</summary><ul><li><b>유형 설명의 출처:</b> <a href="https://enneagraminstitute.com/how-the-enneagram-system-works" rel="noopener">The Enneagram Institute</a>, <a href="https://en.wikipedia.org/wiki/Enneagram_of_Personality" rel="noopener">위키백과(영문) 유형표</a></li><li><b>문항의 출처:</b> 위 설명을 바탕으로 개굴쌤이 아이들 눈높이에 맞춰 새로 쓴 문항이에요(AI 도움을 받음). 기존 검사의 문항을 옮기지 않았고, 표준화나 신뢰도 검증은 거치지 않았어요.</li><li><b>정식 검사:</b> 한국형 에니어그램 검사(KEPTI, 윤운성, 81문항)와 청소년용 KEPTI-J가 따로 있어요. 저작권이 있는 검사라 여기에 싣지 않았어요.</li><li><b>연구 근거:</b> 연구 104건을 살핀 <a href="https://pubmed.ncbi.nlm.nih.gov/33332604/" rel="noopener">Hook 외(2021)</a>는 에니어그램의 신뢰도와 타당도 근거가 엇갈리고, 날개와 방향은 근거가 적다고 했어요.</li><li><b>개인정보:</b> 답과 결과를 저장하거나 보내지 않아요. 창을 닫으면 사라져요.</li></ul></details><footer>만든 사람 개굴쌤</footer>`,
+resultHTML:(r,t,h)=>`<div class="rh"><div class="art">${ANIMAL[r.me]}</div><span class="tag">나의 동물 친구</span><h1 data-f>${t.name}</h1></div><div class="wrap res">
+<div class="box"><h2>나는 이런 게 멋져요</h2><ul>${t.good.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="duo"><div><h3>이럴 때 힘이 나요</h3><p>${t.up}</p></div><div class="no"><h3>이럴 때 힘들어요</h3><p>${t.hard}</p></div></div>
+<div class="warn"><h3>선생님께 부탁해요</h3><p style="font-size:20px;font-weight:800">“${h.esc(h.help)}”</p></div>
+<p class="tiny" style="text-align:center">내 속에는 다른 동물 친구도 함께 살아요. 이 카드는 나의 한 부분이에요.</p>
+<div class="acts"><button class="go" id="dl">내 카드 받기</button><button class="ln" id="pr">인쇄하기</button><button class="ln" id="again">다시 하기</button></div><p class="tiny np" style="text-align:center">선생님께: 이 동물은 에니어그램 ${r.me}번과 이어져요. <a href="guide.html">수업 안내</a></p></div>`,
+card:async(g,p,r,t,h)=>{p.box(0,0,1080,1350,'#ffe27a',0);p.box(50,50,980,1250,'#fff',50);p.text('나를 소개하는 동물 친구',540,130,{size:36,align:'center',color:'#8a6a00',weight:800});const a=await h.svgImg(ANIMAL[r.me]);g.drawImage(a,375,160,330,330);p.text(t.name,540,570,{size:70,align:'center',weight:900});
+ p.box(90,610,900,240,'#f3fbf7',28);p.text('나는 이런 게 멋져요',540,662,{size:30,align:'center',color:'#18785c',weight:800});t.good.forEach((x,i)=>p.text(x,540,716+i*50,{size:36,align:'center',weight:800}));
+ const b=(x,c,ti,tx,tc)=>{p.box(x,875,435,130,c,28);p.text(ti,x+217,922,{size:28,align:'center',color:tc,weight:800});p.text(tx,x+217,972,{size:34,align:'center',weight:800,w:400})};b(90,'#dff5ec','이럴 때 힘이 나요',t.up,'#18785c');b(555,'#ffe9e4','이럴 때 힘들어요',t.hard,'#d64f38');
+ p.box(90,1030,900,130,'#fff3c4',28);p.text('선생님께 부탁해요',540,1078,{size:28,align:'center',color:'#8a6a00',weight:800});p.text(h.help,540,1130,{size:40,align:'center',weight:900,w:840});
+ p.text('이름',110,1232,{size:32,weight:800});g.fillStyle='#1f3b34';g.fillRect(190,1236,330,4);p.text('이 카드는 나의 한 부분이에요',970,1232,{size:26,align:'right',color:'#4f6f65'})}};
+{
+const $=s=>document.querySelector(s), app=$('#app'), ORDER=C.order, N=ORDER.length;
+let ans=[], i=0, lock=false, pick=0, help='', res=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pt=(n,r)=>{const a=(n%9)*40*Math.PI/180;return[150+r*Math.sin(a),150-r*Math.cos(a)]};
+const figure=(me,to)=>{const L=[[1,4],[4,2],[2,8],[8,5],[5,7],[7,1],[3,6],[6,9],[9,3]],ln=(a,b,c,w)=>{const p=pt(a,118),q=pt(b,118);return`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${c}" stroke-width="${w}"/>`};
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="에니어그램 도형, ${me}번 표시"><circle cx="150" cy="150" r="118" fill="none" stroke="#a9d3c4" stroke-width="4"/>${L.map(([a,b])=>ln(a,b,'#bcdccf',3)).join('')}${to?ln(me,to[0],'#f0614f',7)+ln(me,to[1],'#2bb58a',7):''}${[1,2,3,4,5,6,7,8,9].map(n=>{const[x,y]=pt(n,118),m=n==me,s=to&&n==to[0],g=to&&n==to[1];return`<circle cx="${x}" cy="${y}" r="${m?26:19}" fill="${m?'#ffd54a':s?'#f0614f':g?'#2bb58a':'#fff'}" stroke="#27473e" stroke-width="3"/><text x="${x}" y="${y+(m?10:8)}" text-anchor="middle" font-family="sans-serif" font-size="${m?28:22}" font-weight="900" fill="${s||g?'#fff':'#1f3b34'}">${n}</text>`}).join('')}</svg>`};
+const show=(h,f)=>{app.innerHTML=h;scrollTo(0,0);const t=app.querySelector('[data-f]');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}f&&f()};
+const on=(s,f)=>app.querySelectorAll(s).forEach(b=>b.addEventListener('click',()=>f(b)));
+function start(){ans=[];i=0;pick=0;help='';res=null;lock=false;
+ show(`<section class="hero"><div class="hero-in">${C.heroArt}<div><h1 data-f>${C.h1}</h1><p class="lead">${C.lead}</p><button class="go" id="go">${C.go}</button><p class="tiny">${C.meta}</p></div></div></section><div class="wrap">${C.intro}</div>`);on('#go',()=>ask())}
+function ask(){lock=false;const q=ORDER[i],p=i/N*100;
+ show(`<div class="wrap quiz"><div class="pond" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${i}" aria-label="진행"><div class="fill" style="width:${p}%"></div><img class="hop" src="${C.frog}" alt="" style="left:${p}%"></div><p class="cnt">${i+1} / ${N}</p><div class="qcard"><h2 data-f>${esc(C.items[q][1])}</h2><div class="opts">${C.opts.map(([t,v],k)=>`<button class="op o${k}" data-v="${v}"${ans[i]===v?' aria-pressed="true"':''}>${t}</button>`).join('')}</div></div><button class="back" id="bk">${i?'← 이전 문항':'← 처음으로'}</button></div>`);
+ on('.op',b=>{if(lock)return;lock=true;b.classList.add('sel');ans[i]=+b.dataset.v;setTimeout(()=>{i++;i<N?ask():choose()},170)});on('#bk',()=>{if(lock)return;if(i){i--;ask()}else start()})}
+const score=()=>{const s=Array(10).fill(0);ORDER.forEach((q,k)=>s[C.items[q][0]]+=ans[k]);return s};
+function choose(){const s=score(),top=[1,2,3,4,5,6,7,8,9].sort((a,b)=>s[b]-s[a]||a-b),cut=s[top[2]];const cand=top.filter((n,k)=>k<3||s[n]===cut).sort((a,b)=>a-b);
+ show(`<div class="wrap quiz"><p class="cnt">마지막 질문</p><div class="qcard"><h2 data-f>${C.pickQ}</h2><p class="sub">${C.pickSub}</p><div class="picks">${cand.map(n=>`<button class="pk" data-n="${n}">${C.T[n].pick}</button>`).join('')}</div></div><button class="back" id="bk">← 이전 문항</button></div>`);
+ on('.pk',b=>{pick=+b.dataset.n;C.helps?askHelp(s):result(s)});on('#bk',()=>{i=N-1;ask()})}
+function askHelp(s){show(`<div class="wrap quiz"><p class="cnt">선생님께 부탁</p><div class="qcard"><h2 data-f>${C.helpQ}</h2><p class="sub">하나만 골라요. 결과 카드에 들어가요.</p><div class="picks">${C.helps.map(h=>`<button class="pk">${h}</button>`).join('')}</div></div><button class="back" id="bk">← 이전</button></div>`);
+ on('.pk',b=>{help=b.textContent;result(s)});on('#bk',()=>choose())}
+function decide(s){const f=s.slice();f[pick]+=C.bonus;const o=[1,2,3,4,5,6,7,8,9].sort((a,b)=>f[b]-f[a]||(b===pick)-(a===pick)||a-b);const me=o[0],l=me===1?9:me-1,r=me===9?1:me+1;
+ return{me,s,f,near:o.slice(1,3).filter(n=>f[me]-f[n]<=C.near),wing:s[l]===s[r]?0:s[l]>s[r]?l:r,l,r,flat:Math.max(...s.slice(1))-Math.min(...s.slice(1))<=1}}
+const bars=r=>{const M=C.max;return`<div class="bars">${[1,2,3,4,5,6,7,8,9].map(n=>`<div class="br${n===r.me?' me':''}"><span class="bn">${n}번 ${C.T[n].short}</span><span class="bt"><i style="width:${Math.max(2,r.s[n]/M*100)}%"></i></span><b>${r.s[n]}</b></div>`).join('')}</div><p class="tiny">문항 점수예요(최대 ${M}점). 결과는 마지막 질문의 답을 더해 정해요.</p>`};
+function result(s){const r=res=decide(s),t=C.T[r.me];
+ show(C.resultHTML(r,t,{figure,bars,help,esc}),()=>{});
+ on('#dl',save);on('#pr',()=>print());on('#again',start)}
+// ---------- 결과 이미지 ----------
+const F='"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+const img=src=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(m);m.onerror=no;m.src=src});
+const svgImg=s=>img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s));
+function pen(g){return{
+ text(t,x,y,o={}){let z=o.size||36;g.textAlign=o.align||'left';g.fillStyle=o.color||'#1f3b34';const W=o.w||1e4;const set=()=>g.font=`${o.weight||700} ${z}px ${F}`;set();
+  const lines=[];String(t).split('\n').forEach(p=>{let c='';p.split(' ').forEach(w=>{const n=c?c+' '+w:w;if(g.measureText(n).width>W&&c){lines.push(c);c=w}else c=n});lines.push(c)});
+  lines.forEach((l,k)=>{while(g.measureText(l).width>W&&z>20){z--;set()}g.fillText(l,x,y+k*z*(o.lh||1.4))});return y+lines.length*z*(o.lh||1.4)},
+ box(x,y,w,h,c,r=32,st){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fillStyle=c;g.fill();if(st){g.strokeStyle=st;g.lineWidth=5;g.stroke()}}}}
+async function save(b){const old=b.textContent;b.disabled=true;b.textContent='만드는 중…';try{
+ const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');await C.card(g,pen(g),res,C.T[res.me],{figure,svgImg,img,help});
+ const blob=await new Promise(k=>c.toBlob(k,'image/png')),name=C.file+res.me+'번.png',url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ const d=$('#dlg');d.innerHTML=`<p><b>결과 카드가 나왔어요</b></p><p class="tiny">저장되지 않았다면 그림을 길게 눌러 저장하세요.</p><img alt="결과 카드 이미지" src="${c.toDataURL('image/png')}"><button class="go" id="cl">닫기</button>`;d.querySelector('#cl').onclick=()=>d.close();d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }catch(e){b.textContent='저장하지 못했어요. 화면을 캡처해 주세요';b.disabled=false;return}b.disabled=false;b.textContent=old}
+window.__t={score:()=>res};
+start();
+}
+</script>
+</body></html>
